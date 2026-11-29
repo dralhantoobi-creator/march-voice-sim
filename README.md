@@ -37,21 +37,25 @@ Anyone with the link can open the app, so share it only with the people you want
 
 Open it once while online so it is saved for offline use.
 
-## 3. Use the microphone
+## 3. Talk to it
 
-Choose **Input** on the device panel:
+**Conversation mode (default):** press **Start** once. The app reads each prompt, gives a short **beep**, then listens for your answer, so there's no need to touch the screen again. If you say nothing, it repeats the prompt after 15 seconds (30 under fire), up to twice. Tap the mic bar to stop or restart the conversation.
 
-- **Tap (simulated noise):** the original mode. Recognition errors are simulated from the noise slider.
-- **Microphone, push to talk:** tap the mic bar (or press Space on a keyboard), say the keyword.
-- **Microphone, hands-free:** the app listens between its own spoken prompts and pauses while it is talking.
+You can answer with:
+- the **keyword** on the button ("bleeding", "controlled" / "نزيف"، "مسيطر"), or a natural variant ("still bleeding", "under control", "ما في", "يسولف", "خلها")
+- the **option number**: "one", "two", "three" / "واحد"، "اثنين"، "ثلاثة"
+- **"affirm / negative"** (also "yes", "correct" / "نعم"، "تمام"، "ايوه") when it reads a critical action back
+- **"say again" / "أعد"** to hear the prompt again, **"quiet" / "صمت"** to mute it for 2 minutes
 
-Allow microphone access when the phone asks. The app listens in the language you have selected: English (en-US) or Arabic (ar-AE). It also accepts the keyword in the other language, plus a few common variants (for example "ما في" for "لا يوجد", "تمام" for "مؤكد").
+If it isn't sure what it heard (a close but not exact match), it asks you to confirm instead of guessing.
 
-How it decides what it heard:
-- Confidence 0.85 or higher on a non-critical step: accepted.
-- 0.60–0.85, or any critical action (tourniquet, chest seal, needle decompression, airway, TXA, blood, conversion): read back, and you answer **affirm / negative** (**مؤكد / سلبي**).
-- Below 0.60, or no keyword matched: "say again".
-- Anytime: "say again" / "أعد" repeats the prompt; "quiet" / "صمت" mutes everything except critical alerts for 2 minutes.
+**For clearer recognition:**
+- wait for the beep, then say **one** keyword
+- hold the phone about a hand-width from your mouth, or use a headset
+- keep the app language the same as the language you speak (English or عربي button)
+- on iPhone, add the language you speak to dictation: Settings → General → Keyboard → Dictation Languages
+
+Other input modes: **Microphone, push to talk** (tap the mic bar for each answer) and **Tap (simulated noise)**.
 
 ## If the app does not respond to your voice
 
