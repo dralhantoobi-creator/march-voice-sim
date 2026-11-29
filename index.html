@@ -207,7 +207,7 @@ const UI={
  sub:['A hands-free cueing engine for TCCC lanes: run casualties through the voice tree under simulated noise, with live tourniquet, chest-seal and TXA rules, then compare AI-guided against card-based care.','محرك توجيه صوتي دون استخدام اليدين لمسارات تدريب TCCC: عالج المصابين عبر شجرة التوجيه الصوتي تحت ضجيج محاكى، مع قواعد حية للعاصبة ولاصقة الصدر وحمض الترانيكساميك، ثم قارن الرعاية الموجهة بالذكاء الاصطناعي بالرعاية المعتمدة على البطاقة.'],
  navSim:['Simulator','المحاكي'],navTree:['Prompt tree','شجرة التوجيه'],navCue:['Cueing logic','منطق التوجيه'],navRules:['Error rules','قواعد الأخطاء'],navMx:['AI vs card matrix','مصفوفة الذكاء الاصطناعي والبطاقة'],
  clock:['INJURY CLOCK','ساعة الإصابة'],lScn:['Scenario','السيناريو'],lTier:['Tier','المستوى'],lClk:['Clock','السرعة'],lNoise:['Noise','الضجيج'],lTrain:['Training','التدريب'],lVoice:['Spoken prompts','توجيهات منطوقة'],
- reset:['Reset','إعادة ضبط'],start:['Start','ابدأ'],pause:['Pause','إيقاف مؤقت'],resume:['Resume','استئناف'],
+ reset:['Reset','بدء من جديد'],start:['Start','ابدأ'],pause:['Pause','إيقاف مؤقت'],resume:['Resume','استئناف'],
  medic:['Combat medic / CPP','مسعف قتالي / مقدم رعاية'],cls:['ASM / CLS','عنصر غير طبي / مسعف قتالي مساند'],
  tOn:['Scored','مع التقييم'],tBlind:['Scored, no hints','مع التقييم، دون تلميحات'],tOff:['Off','إيقاف'],
  simNote:['In Conversation mode, press Start once: the app reads each prompt, beeps, and listens for your answer. Say the keyword or the option number, or tap a pad. In tap mode, recognition errors are simulated from the noise level; with the microphone, the real recognition confidence decides whether to accept, confirm or ask you to say again. Voice recognition uses your phone\u2019s speech service and may need a network connection. Arabic speech depends on an Arabic voice being installed on your device. Training tool for lane design and research only, not a clinical device; local protocol and medical direction govern.','في وضع المحادثة اضغط "ابدأ" مرة واحدة: يقرأ التطبيق كل توجيه ثم يصدر نغمة ويستمع لإجابتك. قل الكلمة المفتاحية أو رقم الخيار، أو اضغط على الزر. في وضع اللمس تُحاكى أخطاء التعرف بحسب مستوى الضجيج؛ ومع الميكروفون تحدد ثقة التعرف الفعلية القبول أو التأكيد أو طلب الإعادة. يستخدم التعرف الصوتي خدمة الكلام في هاتفك وقد يحتاج إلى اتصال بالشبكة. يعتمد النطق العربي على وجود صوت عربي مثبت في جهازك. أداة تدريب لتصميم المسارات والبحث فقط، وليست جهازاً سريرياً؛ والمرجع هو البروتوكول المحلي والتوجيه الطبي.'],
@@ -378,7 +378,7 @@ const N={
 };
 
 function log(w,x){S.log.push({t:S.t,w,x});renderLog()}
-function speak(x,pri){if(!$('#voice').checked){setTimeout(spoke,50);return}if(Date.now()<quietUntil&&!pri)return;try{const ss=window.speechSynthesis;if(!ss){setTimeout(spoke,50);return}if(pri)ss.cancel();const txt=sayText(tr(x)),parts=chunks(txt),v=pickVoice();if(inMode()!=='hands')stopRec();speaking=true;clearTimeout(repT);micUI();clearTimeout(spkT);spkT=setTimeout(spoke,txt.length*95+3000);parts.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang=v?v.lang:(LANG==='ar'?'ar-SA':'en-US');if(v)u.voice=v;u.rate=vRate();u.pitch=1;if(i===parts.length-1)u.onend=u.onerror=()=>setTimeout(()=>{if(!ss.speaking&&!ss.pending)spoke()},150);ss.speak(u)})}catch(e){speaking=false}}
+function speak(x,pri){if(!$('#voice').checked){setTimeout(spoke,50);return}if(Date.now()<quietUntil&&!pri)return;try{const ss=window.speechSynthesis;if(!ss){setTimeout(spoke,50);return}if(pri)ss.cancel();const txt=sayText(tr(x)),v=pickVoice();if(inMode()!=='hands')stopRec();speaking=true;clearTimeout(repT);micUI();clearTimeout(spkT);spkT=setTimeout(spoke,txt.length*95+3000);const u=new SpeechSynthesisUtterance(txt);u.lang=v?v.lang:(LANG==='ar'?'ar-SA':'en-US');if(v)u.voice=v;u.rate=vRate();u.pitch=1;u.onend=u.onerror=()=>setTimeout(()=>{if(!ss.speaking&&!ss.pending)spoke()},150);ss.speak(u)}catch(e){speaking=false}}
 function spoke(){clearTimeout(spkT);const was=speaking;speaking=false;ignoreUntil=Date.now()+700;micUI();if(inMode()==='hands'&&conv&&S.run){if(was)setTimeout(()=>beep(880,.09,.12),350);if(!listening)startRec();armReprompt()}}
 function flag(id){const r=RULES[id];S.errs.push({id,t:S.t,sev:r.sev,live:r.live!==0});if(r.live===0)return;S.alert={id,sev:r.sev,msg:r.say,at:Date.now()};try{navigator.vibrate&&navigator.vibrate(r.sev==='critical'?[220,90,220,90,220]:[140])}catch(e){}log('RULE',r.say);speak(r.say,r.sev==='critical'||id==='SEAL_CHECK');renderAlert()}
 function once(key,id){if(S.fired[key])return;S.fired[key]=1;flag(id)}
@@ -471,8 +471,10 @@ function render(){
   $('#pads').innerHTML=`<button class="pad crit" data-a="1"><kbd>1</kbd>${tr(UI.affirm)}<small>${tr(UI.logIt)}</small></button><button class="pad" data-a="0"><kbd>2</kbd>${tr(UI.negative)}<small>${tr(UI.cancel)}</small></button>`}
  else{$('#say').textContent=tr(n.p);
   $('#pads').innerHTML=n.o.map((o,i)=>`<button class="pad${o.crit?' crit':''}" data-i="${i}"><kbd>${i+1}</kbd>${esc(tr(o.k))}${o.h?`<small>${esc(tr(o.h))}</small>`:''}</button>`).join('')}
- runLbl();renderAlert();renderLive();renderLog();
+ runLbl();renderAlert();renderLive();renderLog();saveState();
 }
+function saveState(){try{if(!S)return;const o=Object.assign({},S,{sc:null,f:null,run:false,savedAt:Date.now(),pend:S.pend?{node:S.node,i:N[S.node].o.indexOf(S.pend.o),wrong:S.pend.wrong,t:S.pend.t}:null});localStorage.setItem('march-run',JSON.stringify(o))}catch(e){}}
+function loadState(){try{const o=JSON.parse(localStorage.getItem('march-run')||'null');if(!o||!SCN[o.k]||!N[o.node]||Date.now()-o.savedAt>12*3600e3||!o.tierAt)return false;o.sc=SCN[o.k];o.f=o.sc.f;if(o.pend){const op=N[o.pend.node]&&N[o.pend.node].o[o.pend.i];o.pend=op?{o:op,wrong:o.pend.wrong,t:o.pend.t}:null}o.run=false;S=o;$('#scn').value=o.k;S.log.push({t:S.t,w:'SYS',x:K('Resumed where you left off. Press Resume or tap the mic bar to carry on.','استُكمل من حيث توقفت. اضغط "استئناف" أو شريط الميكروفون للمتابعة.')});return true}catch(e){return false}}
 function renderLog(){$('#log').innerHTML=S.log.slice(-80).reverse().map(l=>`<li><time>${fmt(l.t)}</time><span class="w ${l.w}">${tr(WHO[l.w])}</span><span>${esc(tr(l.x))}</span></li>`).join('')}
 function cardText(){
  const L=[];S.tqs.forEach(q=>L.push([`TQ${q.n} ${q.site[0]} at ${fmt(q.t)}${q.re!=null?', reassessed '+fmt(q.re):''}${q.conv!=null?', converted '+fmt(q.conv):''}`,`عاصبة ${q.n}: ${q.site[1]} عند ${fmt(q.t)}${q.re!=null?'، أُعيد تقييمها '+fmt(q.re):''}${q.conv!=null?'، حُوّلت '+fmt(q.conv):''}`]));
@@ -841,11 +843,13 @@ window.marchHear=(t,c)=>onHeard([{t,c:c==null?.95:c}]);
 /* --- natural speech output --- */
 const VPREF={ar:['ar-ae','ar-sa','ar-001','ar-kw','ar-qa','ar-bh','ar-om','ar-eg','ar'],en:['en-us','en-gb','en-au','en-in','en']};
 function voicesFor(l){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').startsWith(l))}catch(e){return []}}
-function vScore(v,l){const n=(v.name+' '+v.voiceURI).toLowerCase(),lg=v.lang.toLowerCase().replace('_','-');let s=0;const i=VPREF[l].findIndex(p=>lg.startsWith(p));s+=i<0?0:(VPREF[l].length-i);if(/premium|enhanced|neural|natural|wavenet|studio|online/.test(n))s+=12;if(/siri/.test(n))s+=8;if(/google/.test(n))s+=5;if(/compact|eloquence|espeak|robot/.test(n))s-=8;return s}
+const NOVELTY=/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|pipe organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|fred|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley)\b/;
+function hq(v){return /premium|enhanced|neural|natural|wavenet|studio|siri/.test((v.name+' '+v.voiceURI).toLowerCase())}
+function vScore(v,l){const n=(v.name+' '+v.voiceURI).toLowerCase(),lg=v.lang.toLowerCase().replace('_','-');let s=0;const i=VPREF[l].findIndex(p=>lg.startsWith(p));s+=i<0?0:(VPREF[l].length-i);if(hq(v))s+=12;if(v.default)s+=6;if(/google/.test(n))s+=4;if(/samantha|karen|daniel|moira|tessa|majed|maged|laila|tarik/.test(n))s+=3;if(/compact|eloquence|espeak|robot/.test(n))s-=8;if(NOVELTY.test(n))s-=60;return s}
 function vGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function vSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function pickVoice(){const vs=voicesFor(LANG);if(!vs.length)return null;const id=vGet('march-voice-'+LANG);const c=id&&vs.find(v=>v.voiceURI===id);return c||vs.slice().sort((a,b)=>vScore(b,LANG)-vScore(a,LANG))[0]}
-const vRate=()=>{const r=vGet('march-rate-'+LANG);return r?+r:(LANG==='ar'?.92:1.02)};
+function pickVoice(){const vs=voicesFor(LANG);if(!vs.length)return null;const id=vGet('march-voice-'+LANG);const c=id&&vs.find(v=>v.voiceURI===id);if(c)return c;const best=vs.filter(v=>!NOVELTY.test((v.name+' '+v.voiceURI).toLowerCase())).sort((a,b)=>vScore(b,LANG)-vScore(a,LANG))[0];return best&&hq(best)?best:null}
+const vRate=()=>{const r=vGet('march-rate-'+LANG);return r?+r:(LANG==='ar'?.95:1)};
 function spT(sec,ar){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60,p=[];
  if(ar){const w=(n,one,two,few,many)=>n===1?one:n===2?two:n<=10?n+' '+few:n+' '+many;
   if(h)p.push(w(h,'ساعة واحدة','ساعتين','ساعات','ساعة'));if(m)p.push(w(m,'دقيقة واحدة','دقيقتين','دقائق','دقيقة'));if(s)p.push(w(s,'ثانية واحدة','ثانيتين','ثوانٍ','ثانية'));return p.length?p.join(' و'):'صفر'}
@@ -862,11 +866,11 @@ function sayText(t){
 }
 function chunks(t){const p=t.split(/(?<=[.!?؟؛])\s+/).filter(Boolean),out=[];for(const s of p){if(out.length&&out[out.length-1].length<14)out[out.length-1]+=' '+s;else out.push(s)}return out.length?out:[t]}
 function fillVoices(){
- const sel=$('#vsel');if(!sel)return;const vs=voicesFor(LANG).sort((a,b)=>vScore(b,LANG)-vScore(a,LANG)),id=vGet('march-voice-'+LANG)||'';
- sel.innerHTML=`<option value="">${tr(K('Automatic (best available)','تلقائي (أفضل صوت متاح)'))}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}"${v.voiceURI===id?' selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+ const sel=$('#vsel');if(!sel)return;const vs=voicesFor(LANG).filter(v=>!NOVELTY.test((v.name+' '+v.voiceURI).toLowerCase())).sort((a,b)=>vScore(b,LANG)-vScore(a,LANG)),id=vGet('march-voice-'+LANG)||'';
+ sel.innerHTML=`<option value="">${tr(K('Phone default','الصوت الافتراضي للهاتف'))}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}"${v.voiceURI===id?' selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
  $('#vrate').value=vRate();$('#vrv').textContent=(+vRate()).toFixed(2)+'×';
  const best=pickVoice();
- $('#vnote').textContent=tr(!vs.length?(LANG==='ar'?K('','لا يوجد صوت عربي مثبت في هذا الجهاز. ثبّت صوتاً عربياً (انظر أدناه) ثم أعد فتح التطبيق.'):K('No English voice is installed on this device.','')):K('',''))+' '+tr(LANG==='ar'?K('','لصوت عربي أكثر طبيعية: في آيفون الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية، ثم نزّل صوتاً "محسّناً" مثل ماجد. في أندرويد الإعدادات ← تحويل النص إلى كلام ← محرك Google ← ثبّت العربية واختر صوتاً عالي الجودة.'):K('For a more natural voice: iPhone Settings → Accessibility → Spoken Content → Voices, download an Enhanced or Premium voice. Android: Settings → Text-to-speech → Google → choose a high-quality voice.',''))+(best?' '+tr(K('Now using: ','الصوت الحالي: '))+best.name+'.':'');
+ $('#vnote').textContent=tr(!vs.length?(LANG==='ar'?K('','لا يوجد صوت عربي مثبت في هذا الجهاز. ثبّت صوتاً عربياً (انظر أدناه) ثم أعد فتح التطبيق.'):K('No English voice is installed on this device.','')):K('',''))+' '+tr(LANG==='ar'?K('','لصوت عربي أكثر طبيعية: في آيفون الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية، ثم نزّل صوتاً "محسّناً" مثل ماجد. في أندرويد الإعدادات ← تحويل النص إلى كلام ← محرك Google ← ثبّت العربية واختر صوتاً عالي الجودة.'):K('For a more natural voice: iPhone Settings → Accessibility → Spoken Content → Voices, download an Enhanced or Premium voice. Android: Settings → Text-to-speech → Google → choose a high-quality voice.',''))+' '+tr(K('Now using: ','الصوت الحالي: '))+(best?best.name:tr(K('the phone default voice','الصوت الافتراضي للهاتف')))+'.';
 }
 try{speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}
 $('#vsel').addEventListener('change',()=>{vSet('march-voice-'+LANG,$('#vsel').value);fillVoices()});
@@ -888,7 +892,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 $('#lgEn').addEventListener('click',()=>setLang('en'));$('#lgAr').addEventListener('click',()=>setLang('ar'));
 $('#pads').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b)return;if(b.dataset.a!=null)answer(b.dataset.a==='1');else press(+b.dataset.i)});
 $('#run').addEventListener('click',()=>{if(S.run){S.run=false;conv=false;stopRec();clearTimeout(repT);runLbl();micUI();try{speechSynthesis.cancel()}catch(e){}}else{beep(1,.01,.001);start()}});
-$('#reset').addEventListener('click',()=>{try{speechSynthesis.cancel()}catch(e){}newRun()});
+let rsT=0;$('#reset').addEventListener('click',()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent=tr(K('Tap again to reset','اضغط مجدداً للبدء من جديد'));clearTimeout(rsT);rsT=setTimeout(()=>{delete b.dataset.arm;b.textContent=tr(UI.reset)},3000);return}delete b.dataset.arm;clearTimeout(rsT);b.textContent=tr(UI.reset);conv=false;stopRec();clearTimeout(repT);try{speechSynthesis.cancel()}catch(e){}newRun()});
 $('#scn').addEventListener('change',()=>newRun());
 $('#noise').addEventListener('input',()=>{$('#nz').textContent=$('#noise').value+' dB';$('#asrq').textContent=tr(UI.asr)+' '+Math.round(pErr()*100)+'%'});
 $('#train').addEventListener('change',()=>render());
@@ -905,8 +909,8 @@ const views=['sim','tree','cueing','rules','matrix'];
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'sim';views.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
 window.addEventListener('hashchange',route);
 try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
-const tick=setInterval(()=>{if(!S.run)return;S.t+=.25*speed();checkTimed();renderLive()},250);
-renderStatic();newRun();setLang(LANG);route();
+let tk=0;const tick=setInterval(()=>{if(!S.run)return;S.t+=.25*speed();checkTimed();renderLive();if(++tk%8===0)saveState()},250);
+renderStatic();if(!loadState())newRun();setLang(LANG);route();
 }
 </script>
 </body></html>
