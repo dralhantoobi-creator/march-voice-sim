@@ -133,10 +133,14 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
    <label><span data-t="lIn"></span> <select id="inmode"><option value="hands"></option><option value="ptt"></option><option value="tap"></option></select></label>
    <label><span data-t="lTrain"></span> <select id="train"><option value="on" selected></option><option value="blind"></option><option value="off"></option></select></label>
    <label><input type="checkbox" id="voice" checked> <span data-t="lVoice"></span></label>
+   <label><span data-t="lVsel"></span> <select id="vsel" style="max-width:220px"></select></label>
+   <label><span data-t="lVrate"></span> <input type="range" id="vrate" min="0.7" max="1.3" step="0.05" aria-label="Speech rate"><span id="vrv"></span></label>
+   <button class="btn" id="vtest" data-t="vtest"></button>
    <button class="btn go" id="run"></button><button class="btn" id="reset" data-t="reset"></button>
   </div>
  </div>
  <p class="note" data-t="simNote"></p>
+ <p class="note" id="vnote"></p>
 </div>
 <div>
  <div class="card"><h3 data-t="hCas"></h3><p class="brief" id="brief"></p><div class="vit" id="vit"></div><ul class="wl" id="wounds"></ul></div>
@@ -207,7 +211,7 @@ const UI={
  medic:['Combat medic / CPP','مسعف قتالي / مقدم رعاية'],cls:['ASM / CLS','عنصر غير طبي / مسعف قتالي مساند'],
  tOn:['Scored','مع التقييم'],tBlind:['Scored, no hints','مع التقييم، دون تلميحات'],tOff:['Off','إيقاف'],
  simNote:['In Conversation mode, press Start once: the app reads each prompt, beeps, and listens for your answer. Say the keyword or the option number, or tap a pad. In tap mode, recognition errors are simulated from the noise level; with the microphone, the real recognition confidence decides whether to accept, confirm or ask you to say again. Voice recognition uses your phone\u2019s speech service and may need a network connection. Arabic speech depends on an Arabic voice being installed on your device. Training tool for lane design and research only, not a clinical device; local protocol and medical direction govern.','في وضع المحادثة اضغط "ابدأ" مرة واحدة: يقرأ التطبيق كل توجيه ثم يصدر نغمة ويستمع لإجابتك. قل الكلمة المفتاحية أو رقم الخيار، أو اضغط على الزر. في وضع اللمس تُحاكى أخطاء التعرف بحسب مستوى الضجيج؛ ومع الميكروفون تحدد ثقة التعرف الفعلية القبول أو التأكيد أو طلب الإعادة. يستخدم التعرف الصوتي خدمة الكلام في هاتفك وقد يحتاج إلى اتصال بالشبكة. يعتمد النطق العربي على وجود صوت عربي مثبت في جهازك. أداة تدريب لتصميم المسارات والبحث فقط، وليست جهازاً سريرياً؛ والمرجع هو البروتوكول المحلي والتوجيه الطبي.'],
- lIn:['Input','الإدخال'],inTap:['Tap (simulated noise)','لمس (ضجيج محاكى)'],inPtt:['Microphone, push to talk','الميكروفون، اضغط للتحدث'],inHands:['Conversation (hands-free)','محادثة (دون استخدام اليدين)'],
+ lIn:['Input','الإدخال'],lVsel:['Voice','الصوت'],lVrate:['Speed','السرعة'],vtest:['Test voice','جرّب الصوت'],inTap:['Tap (simulated noise)','لمس (ضجيج محاكى)'],inPtt:['Microphone, push to talk','الميكروفون، اضغط للتحدث'],inHands:['Conversation (hands-free)','محادثة (دون استخدام اليدين)'],
  micTap:['Tap to talk (or Space)','اضغط للتحدث (أو المسافة)'],micOn:['Listening…','يستمع…'],micHands:['Hands-free: listening between prompts','دون يدين: يستمع بين التوجيهات'],micPaused:['Paused while speaking','متوقف أثناء النطق'],
  micNo:['Speech recognition is not available in this browser. Use taps, or open the app in Chrome or Safari.','التعرف على الكلام غير متاح في هذا المتصفح. استخدم اللمس، أو افتح التطبيق في كروم أو سفاري.'],
  micDenied:['Microphone blocked. Allow it in the browser or phone settings; switched to taps.','الميكروفون محظور. اسمح به من إعدادات المتصفح أو الهاتف؛ تم التحويل إلى اللمس.'],
@@ -374,7 +378,7 @@ const N={
 };
 
 function log(w,x){S.log.push({t:S.t,w,x});renderLog()}
-function speak(x,pri){if(!$('#voice').checked){setTimeout(spoke,50);return}if(Date.now()<quietUntil&&!pri)return;try{const ss=window.speechSynthesis;if(!ss){setTimeout(spoke,50);return}if(pri)ss.cancel();const txt=tr(x);const u=new SpeechSynthesisUtterance(txt);u.lang=LANG==='ar'?'ar-SA':'en-US';const v=ss.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(LANG));if(v)u.voice=v;u.rate=LANG==='ar'?1:1.05;if(inMode()!=='hands')stopRec();speaking=true;clearTimeout(repT);micUI();clearTimeout(spkT);spkT=setTimeout(spoke,txt.length*85+2500);u.onend=u.onerror=()=>setTimeout(()=>{if(!ss.speaking&&!ss.pending)spoke()},150);ss.speak(u)}catch(e){speaking=false}}
+function speak(x,pri){if(!$('#voice').checked){setTimeout(spoke,50);return}if(Date.now()<quietUntil&&!pri)return;try{const ss=window.speechSynthesis;if(!ss){setTimeout(spoke,50);return}if(pri)ss.cancel();const txt=sayText(tr(x)),parts=chunks(txt),v=pickVoice();if(inMode()!=='hands')stopRec();speaking=true;clearTimeout(repT);micUI();clearTimeout(spkT);spkT=setTimeout(spoke,txt.length*95+3000);parts.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang=v?v.lang:(LANG==='ar'?'ar-SA':'en-US');if(v)u.voice=v;u.rate=vRate();u.pitch=1;if(i===parts.length-1)u.onend=u.onerror=()=>setTimeout(()=>{if(!ss.speaking&&!ss.pending)spoke()},150);ss.speak(u)})}catch(e){speaking=false}}
 function spoke(){clearTimeout(spkT);const was=speaking;speaking=false;ignoreUntil=Date.now()+700;micUI();if(inMode()==='hands'&&conv&&S.run){if(was)setTimeout(()=>beep(880,.09,.12),350);if(!listening)startRec();armReprompt()}}
 function flag(id){const r=RULES[id];S.errs.push({id,t:S.t,sev:r.sev,live:r.live!==0});if(r.live===0)return;S.alert={id,sev:r.sev,msg:r.say,at:Date.now()};try{navigator.vibrate&&navigator.vibrate(r.sev==='critical'?[220,90,220,90,220]:[140])}catch(e){}log('RULE',r.say);speak(r.say,r.sev==='critical'||id==='SEAL_CHECK');renderAlert()}
 function once(key,id){if(S.fired[key])return;S.fired[key]=1;flag(id)}
@@ -662,7 +666,7 @@ function setLang(l){
  const h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';document.title=l==='ar'?'محاكي MARCH الصوتي':'MARCH voice simulator';
  $('#lgEn').setAttribute('aria-pressed',l==='en');$('#lgAr').setAttribute('aria-pressed',l==='ar');
  try{speechSynthesis.cancel()}catch(e){}
- stopRec();renderStatic();renderMatrix();render();renderHist();renderScore();micUI();instUI();if(conv&&inMode()==='hands'){startRec();if(S.run){const n=N[S.node];speak(S.pend?J(S.pend.t,K('Affirm or negative?','مؤكد أم سلبي؟')):J(n.p,n.dyn?n.dyn():''),1)}}if($('#debrief').dataset.on&&!$('#debrief').hidden)debrief();
+ stopRec();renderStatic();renderMatrix();render();renderHist();renderScore();micUI();instUI();fillVoices();if(conv&&inMode()==='hands'){startRec();if(S.run){const n=N[S.node];speak(S.pend?J(S.pend.t,K('Affirm or negative?','مؤكد أم سلبي؟')):J(n.p,n.dyn?n.dyn():''),1)}}if($('#debrief').dataset.on&&!$('#debrief').hidden)debrief();
 }
 
 
@@ -834,6 +838,41 @@ $('#inmode').addEventListener('change',()=>{conv=false;stopRec();clearTimeout(re
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&inMode()!=='tap'&&!e.target.matches('input,select,textarea,button')){e.preventDefault();$('#mic').click()}});
 try{const v=localStorage.getItem('march-in2');$('#inmode').value=v||(micBlock()?'tap':'hands')}catch(e){$('#inmode').value=micBlock()?'tap':'hands'}
 window.marchHear=(t,c)=>onHeard([{t,c:c==null?.95:c}]);
+/* --- natural speech output --- */
+const VPREF={ar:['ar-ae','ar-sa','ar-001','ar-kw','ar-qa','ar-bh','ar-om','ar-eg','ar'],en:['en-us','en-gb','en-au','en-in','en']};
+function voicesFor(l){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').startsWith(l))}catch(e){return []}}
+function vScore(v,l){const n=(v.name+' '+v.voiceURI).toLowerCase(),lg=v.lang.toLowerCase().replace('_','-');let s=0;const i=VPREF[l].findIndex(p=>lg.startsWith(p));s+=i<0?0:(VPREF[l].length-i);if(/premium|enhanced|neural|natural|wavenet|studio|online/.test(n))s+=12;if(/siri/.test(n))s+=8;if(/google/.test(n))s+=5;if(/compact|eloquence|espeak|robot/.test(n))s-=8;return s}
+function vGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function vSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function pickVoice(){const vs=voicesFor(LANG);if(!vs.length)return null;const id=vGet('march-voice-'+LANG);const c=id&&vs.find(v=>v.voiceURI===id);return c||vs.slice().sort((a,b)=>vScore(b,LANG)-vScore(a,LANG))[0]}
+const vRate=()=>{const r=vGet('march-rate-'+LANG);return r?+r:(LANG==='ar'?.92:1.02)};
+function spT(sec,ar){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60,p=[];
+ if(ar){const w=(n,one,two,few,many)=>n===1?one:n===2?two:n<=10?n+' '+few:n+' '+many;
+  if(h)p.push(w(h,'ساعة واحدة','ساعتين','ساعات','ساعة'));if(m)p.push(w(m,'دقيقة واحدة','دقيقتين','دقائق','دقيقة'));if(s)p.push(w(s,'ثانية واحدة','ثانيتين','ثوانٍ','ثانية'));return p.length?p.join(' و'):'صفر'}
+ if(h)p.push(h+(h===1?' hour':' hours'));if(m)p.push(m+(m===1?' minute':' minutes'));if(s)p.push(s+(s===1?' second':' seconds'));return p.length?p.join(' '):'zero'}
+function sayText(t){
+ const ar=LANG==='ar';
+ t=String(t).replace(/\s*\([^)]*\)/g,'');
+ t=t.replace(/(\d+):(\d{2}):(\d{2})/g,(x,h,m,s)=>spT(+h*3600+ +m*60+ +s,ar)).replace(/(\d{1,2}):(\d{2})/g,(x,m,s)=>spT(+m*60+ +s,ar));
+ t=t.replace(/(\d+) س (\d+) د/g,(x,h,m)=>spT(+h*3600+ +m*60,true)).replace(/(\d+) h (\d+) min/g,(x,h,m)=>spT(+h*3600+ +m*60,false));
+ const A=ar?[[/TXA/g,'تي إكس إيه'],[/SpO2/g,'تشبع الأكسجين'],[/MARCH/g,'مارتش'],[/GCS/g,'غلاسكو'],[/DD1380/g,'بطاقة الإصابة'],[/\bIV\b/g,'الوريد'],[/\bIO\b/g,'داخل العظم'],[/NPA/g,'الأنبوب الأنفي'],[/%/g,' بالمئة'],[/×/g,' مرات ']]
+  :[[/TXA/g,'T X A'],[/SpO2/g,'oxygen saturation'],[/\bIV\b/g,'I V'],[/\bIO\b/g,'I O'],[/NPA/g,'nasal airway'],[/GCS/g,'G C S'],[/×/g,' times ']];
+ for(const [r,s] of A)t=t.replace(r,s);
+ return t.replace(/["“”«»]/g,'').replace(/\s*[·—–]\s*/g,ar?'، ':', ').replace(/\s+/g,' ').trim();
+}
+function chunks(t){const p=t.split(/(?<=[.!?؟؛])\s+/).filter(Boolean),out=[];for(const s of p){if(out.length&&out[out.length-1].length<14)out[out.length-1]+=' '+s;else out.push(s)}return out.length?out:[t]}
+function fillVoices(){
+ const sel=$('#vsel');if(!sel)return;const vs=voicesFor(LANG).sort((a,b)=>vScore(b,LANG)-vScore(a,LANG)),id=vGet('march-voice-'+LANG)||'';
+ sel.innerHTML=`<option value="">${tr(K('Automatic (best available)','تلقائي (أفضل صوت متاح)'))}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}"${v.voiceURI===id?' selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+ $('#vrate').value=vRate();$('#vrv').textContent=(+vRate()).toFixed(2)+'×';
+ const best=pickVoice();
+ $('#vnote').textContent=tr(!vs.length?(LANG==='ar'?K('','لا يوجد صوت عربي مثبت في هذا الجهاز. ثبّت صوتاً عربياً (انظر أدناه) ثم أعد فتح التطبيق.'):K('No English voice is installed on this device.','')):K('',''))+' '+tr(LANG==='ar'?K('','لصوت عربي أكثر طبيعية: في آيفون الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية، ثم نزّل صوتاً "محسّناً" مثل ماجد. في أندرويد الإعدادات ← تحويل النص إلى كلام ← محرك Google ← ثبّت العربية واختر صوتاً عالي الجودة.'):K('For a more natural voice: iPhone Settings → Accessibility → Spoken Content → Voices, download an Enhanced or Premium voice. Android: Settings → Text-to-speech → Google → choose a high-quality voice.',''))+(best?' '+tr(K('Now using: ','الصوت الحالي: '))+best.name+'.':'');
+}
+try{speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}
+$('#vsel').addEventListener('change',()=>{vSet('march-voice-'+LANG,$('#vsel').value);fillVoices()});
+$('#vrate').addEventListener('input',()=>{vSet('march-rate-'+LANG,$('#vrate').value);$('#vrv').textContent=(+$('#vrate').value).toFixed(2)+'×'});
+$('#vtest').addEventListener('click',()=>{const v=$('#voice').checked;$('#voice').checked=true;speak(K('This is the assistant voice. Tourniquet, high and tight, over the uniform. Say on.','هذا صوت المساعد. عاصبة، عالية ومشدودة، فوق الزي. قل: مركّبة.'),1);$('#voice').checked=v});
+setTimeout(fillVoices,300);
 /* install + offline */
 let deferred=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
