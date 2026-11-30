@@ -28,6 +28,8 @@ const SC={
  facegsw:{face:1},airburn:{burn:1,soot:1},neckwound:{neck:1},vomit:{vomit:1},faceprotect:{face:2},
  blunttension:{ptx:'R'},ndcfail:{ptx:'L'},arrest:{chest:'R',abd:1},exitwound:{chest:'R'},blastlung:{soot:1},flail:{flail:'L'},
  severetbi:{head:1},headpen:{headPen:1},botheyes:{eye:2},fall:{},femur:{femur:'legR'},opentib:{limbs:[{limb:'legL',wound:{seg:'lower',u:.5}}],bone:1},crush:{crush:1},
+ axilla:{axilla:'R'},neckbleed:{neck:1},scalp:{scalp:1},longtq:{limb:'armL',prior:1},smallburn:{burnHF:1},circburn:{circ:'armR'},
+ wetcold:{junc:'L',night:1},heat:{},immersion:{},chem:{limbs:[{limb:'legL',wound:{seg:'upper',u:.55}}]},dogbite:{bite:'armR'},painfight:{},
  pelvis:{pelvic:1},
  evis:{evis:1},
  eye:{eye:1},
@@ -171,6 +173,11 @@ function build(){
  if(sc.ptx){flat(surf(sideX(sc.ptx)*.15,.36,[torso]),.06,MAT.bruise,1,1.3)}
  if(sc.flail){flat(surf(sideX(sc.flail)*.15,.33,[torso]),.07,MAT.bruise,1,1.4)}
  if(sc.abd){wmark(surf(.03,.16,[torso]),.016)}
+ if(sc.axilla){const p=limbPt('armR','upper',.08).add(P(-.015,.035,-.035));wmark(p,.03);woundPts.junc=p}
+ if(sc.scalp){wmark(P(.075,.175,.84),.03).scale.set(1.7,.5,1.2)}
+ if(sc.bite){for(const u of[.8,.88,.95])wmark(limbPt('armR','lower',u).add(P((u-.88)*.1,.04,0)),.015)}
+ if(sc.circ){const [a,b]=segEnds(sc.circ,'lower');const c=capsule(a.clone().lerp(b,.12),a.clone().lerp(b,.95),segR(sc.circ,'lower')*1.07,MAT.burnt);noPick(c);fig.add(c)}
+ if(sc.burnHF){flat(P(0,.212,.79),.04,MAT.burnt,1.2,1);for(const l of['armR','armL'])flat(limbPt(l,'lower',1).add(P(0,.03,0)),.035,MAT.burnt)}
  if(sc.headPen){wmark(P(-.085,.17,.83),.024).scale.set(1,.6,1.3)}
  if(sc.femur){const a=limbPt(sc.femur,'upper',.55);flat(a.clone().add(P(0,.075,0)),.075,MAT.bruise,1.1,1.8)}
  if(sc.bone){const b=new T.Mesh(new T.CylinderGeometry(.007,.009,.05,8),MAT.white||MAT.seal);b.position.copy(limbPt('legL','lower',.5).add(P(0,.055,0)));b.rotation.set(.6,0,.3);noPick(b);fig.add(b)}
@@ -365,8 +372,10 @@ const ACT={
   return notNow(K('Tourniquets belong to M.','العاصبات من خطوة M.'))},
  gauze(h){const st=S(),sc=SC[st.k]||{},n=st.node;
   if(M.bleedingLimbs().length&&(h.part==='limb'||h.part==='hand'))return wrong('WRONG_TOOL',K('Limb bleeding: use a tourniquet first.','نزيف الطرف: استخدم العاصبة أولاً.'));
-  if(!sc.junc&&!sc.neck)return wrong('WRONG_TOOL',K('There is no junctional wound to pack.','لا يوجد جرح وصلي لحشوه.'));
-  if(sc.neck){if(h.part!=='neck')return wrong('WRONG_SITE',K('Pack the wound in the front of the neck.','احشُ الجرح في مقدمة الرقبة.'))}
+  if(st.f.dressBleed&&!sc.junc&&!sc.neck&&!sc.axilla)return wrong('WRONG_TOOL',K('This bleeding needs a pressure dressing, not packing.','هذا النزيف يحتاج إلى ضماد ضاغط، لا حشو.'));
+  if(!sc.junc&&!sc.neck&&!sc.axilla)return wrong('WRONG_TOOL',K('There is no junctional wound to pack.','لا يوجد جرح وصلي لحشوه.'));
+  if(sc.neck){if(h.part!=='neck')return wrong('WRONG_SITE',K('Pack the neck wound.','احشُ جرح الرقبة.'))}
+  else if(sc.axilla){if(!((h.part==='limb'&&h.limb==='armR'&&h.seg==='upper'&&h.u<.3)||(h.part==='torso'&&h.side==='R')))return wrong('WRONG_SITE',K('Pack the wound high in the right armpit.','احشُ الجرح في أعلى الإبط الأيمن.'))}
   else if(h.part!=='pelvis'||!h.groin||h.side!==sc.junc)return wrong('WRONG_SITE',[`Pack the wound in the ${SIDE[sc.junc][0]} groin.`,`احشُ الجرح في الأربية ${sc.junc==='R'?'اليمنى':'اليسرى'}.`]);
   if(n==='tfc_start')return chain(['Junctional','Packed'])&&ok(K('Packed. Now hold firm pressure for 3 minutes.','حُشي. اضغط بقوة 3 دقائق الآن.'));
   if(n==='m_junc')return doOpt('Packed')&&ok(K('Packed. Now hold firm pressure for 3 minutes.','حُشي. اضغط بقوة 3 دقائق الآن.'));
@@ -376,12 +385,14 @@ const ACT={
   if(n==='h_pen'){if(h.part!=='head')return wrong('WRONG_SITE',K('Cover the head wound.','غطِّ جرح الرأس.'));return doOpt('Dressed')}
   if(n==='p_wounds')return doOpt('Dressed');
   if(n==='m_conv'||n==='m_conv_do'){{const q=st.tqs.find(q=>!q.conv);if((h.part!=='limb'&&h.part!=='hand')||(q&&q.limb&&h.limb!==q.limb))return wrong('WRONG_SITE',K('Dress the wound under the tourniquet.','ضمّد الجرح الذي تحت العاصبة.'))}return n==='m_conv'?chain(['Convert'])&&(S().node==='m_conv_do'?doOpt('Converted'):false):doOpt('Converted')}
+  if(n==='m_jchk'&&sc.axilla)return doOpt('Controlled');
+  if(n==='tfc_start'&&st.f.dressBleed){const want=sc.scalp?'head':'hand';if(!(h.part===want||(want==='hand'&&h.part==='limb'&&h.limb==='armR'&&h.seg==='lower')))return wrong('WRONG_SITE',sc.scalp?K('Dress the scalp wound.','ضمّد جرح فروة الرأس.'):K('Dress the bitten right hand.','ضمّد اليد اليمنى المعضوضة.'));return chain(['Dressing'])}
   if(n==='m_jchk'&&sc.neck){if(h.part!=='neck')return wrong('WRONG_SITE',K('Dress over the neck packing.','ضمّد فوق حشو الرقبة.'));return doOpt('Controlled')}
   if(n==='m_jchk'&&sc.junc){if(h.part!=='pelvis')return wrong('WRONG_SITE',K('Dress over the groin packing.','ضمّد فوق حشو الأربية.'));return doOpt('Controlled')}
   return notNow(K('A pressure dressing is for converting a tourniquet or covering packing.','الضماد الضاغط لتحويل العاصبة أو لتغطية الحشو.'))},
  hand(h){const st=S(),sc=SC[st.k]||{},n=st.node,v=V();
   if(n==='m_rebleed'&&(h.part==='limb'||h.part==='hand')&&st.failQ&&h.limb===st.failQ.limb)return doOpt('Tightened');
-  if(n==='m_press'&&(h.part==='pelvis'||(sc.neck&&h.part==='neck'))){if(st.t-st.press>=180)return doOpt('Released');return ok([`Holding pressure — ${M.fmt(180-(st.t-st.press))} to go.`,`تضغط — متبقٍ ${M.fmt(180-(st.t-st.press))}.`])}
+  if(n==='m_press'&&(h.part==='pelvis'||(sc.neck&&h.part==='neck')||(sc.axilla&&(h.part==='limb'||h.part==='torso')))){if(st.t-st.press>=180)return doOpt('Released');return ok([`Holding pressure — ${M.fmt(180-(st.t-st.press))} to go.`,`تضغط — متبقٍ ${M.fmt(180-(st.t-st.press))}.`])}
   if(n==='r_back'&&h.part==='torso'){setVis(x=>x.roll=1);if(st.f.exit)return ok(K('Log-rolled: an exit wound below the right shoulder blade, bubbling. Seal it.','قُلب ككتلة: مخرج تحت لوح الكتف الأيمن مع فقاعات. أغلقه.'));return doOpt('None')&&ok(K('Log-rolled: back and armpits clear.','قُلب ككتلة: الظهر والإبطان سليمان.'))}
   if(h.part==='torso'&&st.f.flail&&h.side===sc.flail&&h.region==='chest')return ok(K('A segment of the left chest moves in as he breathes in; crackling under your fingers.','جزء من الجهة اليسرى من الصدر ينخفض مع الشهيق؛ مع طقطقة تحت أصابعك.'));
   if(h.part==='neck'&&sc.neck&&!st.jctl&&st.press==null)return ok(K('Blood welling from the neck wound; the swelling is getting bigger.','دم يتدفق من جرح الرقبة؛ والتورم يكبر.'));
@@ -440,7 +451,7 @@ const ACT={
  txa(){const st=S(),n=st.node;if(n==='c_txaq'){chain(['Indicated']);return wrong('OUT_OF_ORDER',K('Get IV or IO access first.','ركّب خطاً وريدياً أو داخل العظم أولاً.'))}if(n==='c_txa')return doOpt('Given');if(st.access==null)return notNow(K('TXA needs IV/IO access, in C.','حمض الترانيكساميك يحتاج إلى خط، في خطوة C.'));return notNow()},
  blood(){const st=S(),n=st.node;if(n==='c_blood'||n==='t_blood')return doOpt('Unit started');if(n==='c_txa')return wrong('OUT_OF_ORDER',K('TXA first, then blood.','حمض الترانيكساميك أولاً، ثم الدم.'));if(!st.f.shock&&/^c_/.test(n))return wrong('WRONG_TOOL',K('No signs of shock — blood is not needed.','لا علامات صدمة — لا حاجة إلى الدم.'));return notNow(K('Blood belongs to C.','الدم من خطوة C.'))},
  calcium(){const n=S().node;if(n==='c_ca')return doOpt('Given');return notNow(K('Calcium comes after the first unit of blood.','الكالسيوم بعد وحدة الدم الأولى.'))},
- blanket(){const n=S().node;if(S().phase==='TACEVAC'&&S().hypo!=null)return ok(K('Still wrapped. Keep him warm in flight.','لا يزال مغطى. أبقِه دافئاً أثناء النقل.'));if(n==='h_start')return doOpt('Wrapped');if(S().hypo!=null)return ok(K('Already wrapped.','مغطى بالفعل.'));return notNow(K('Hypothermia prevention is H.','الوقاية من انخفاض الحرارة في خطوة H.'))},
+ blanket(){const n=S().node;if(S().f.heat&&n==='h_start')return wrong('WRONG_TOOL',K('He is overheating — strip his gear and cool him instead. Say: cooling.','حرارته مرتفعة — انزع معداته وبرّده بدلاً من ذلك. قل: تبريد.'));if(S().phase==='TACEVAC'&&S().hypo!=null)return ok(K('Still wrapped. Keep him warm in flight.','لا يزال مغطى. أبقِه دافئاً أثناء النقل.'));if(n==='h_start')return doOpt('Wrapped');if(S().hypo!=null)return ok(K('Already wrapped.','مغطى بالفعل.'));return notNow(K('Hypothermia prevention is H.','الوقاية من انخفاض الحرارة في خطوة H.'))},
  card(){M.readback();return true},
  binder(h){const n=S().node;if(h.part&&h.part!=='pelvis'&&!(h.part==='torso'&&h.region==='abdomen'))return wrong('WRONG_SITE',K('The binder goes around the hips, over the greater trochanters.','يوضع الحزام حول الوركين فوق المدور الكبير.'));if(n==='c_pelvis')return doOpt('Binder');if(S().binder!=null)return ok(K('The binder is already on.','الحزام مركّب بالفعل.'));return notNow(K('The pelvic binder is part of C.','حزام الحوض جزء من خطوة C.'))},
  splint(h){const n=S().node;if(h.part&&h.part!=='limb')return wrong('WRONG_SITE',K('Splints go on a limb.','الجبيرة توضع على طرف.'));if(n==='p_splint')return doOpt('Splinted');return notNow()},
