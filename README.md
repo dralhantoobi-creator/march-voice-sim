@@ -51,7 +51,11 @@ Every case now runs through the three TCCC phases:
 
 **Debrief:** a vital-sign timeline (heart rate, systolic BP, SpO2) with markers for each intervention, plus scores for all seven sections (M, A, R, C, H, PAWS, EVAC). If the casualty dies, the debrief gives the cause and the score is capped at 40.
 
-**11 cases:** dismounted IED amputation, arm gunshot wound, groin gunshot wound, chest gunshot wound with tension, vehicle rollover (unconscious with TBI), night blast with multiple wounds, mounted IED pelvic fracture, abdominal evisceration, eye fragment, vehicle fire with 30% burns, and delayed evacuation with a buddy tourniquet. The full 61-case TCCC library and build order are in the separate case-library document.
+**17 cases:** dismounted IED amputation, arm gunshot wound, groin gunshot wound, chest gunshot wound with tension, vehicle rollover (unconscious with TBI), night blast with multiple wounds, mounted IED pelvic fracture, abdominal evisceration, eye fragment, vehicle fire with 30% burns, delayed evacuation with a buddy tourniquet, bilateral leg amputations, triple amputation, thigh wound with tourniquet failure during the drag, near-amputation of the lower leg, burns with a leg bleed, and head injury with hemorrhagic shock.
+
+**Several bleeding limbs:** bleeding, tourniquets and timing are tracked per limb. Under fire you keep placing tourniquets until every bleeding limb is controlled; the speed score counts the time until *all* bleeding stops (target 60 s plus 30 s for each extra limb). In the tourniquet-failure case the tourniquet loosens while he is dragged to cover: the app interrupts with "fresh bleeding below the tourniquet", and you tighten it or add a second one side by side above it. Fractures must be splinted. Burn fluid choices follow the burn size.
+
+The full 61-case TCCC library and build order are in the separate case-library document.
 
 Clinical content follows the TCCC Guidelines dated 01 May 2026. Local protocol and medical direction govern.
 

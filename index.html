@@ -275,9 +275,9 @@ const SECS=['CUF','M','A','R','C','H','P','E'];
 const SECLBL={CUF:['CUF','نيران'],M:['M','M'],A:['A','A'],R:['R','R'],C:['C','C'],H:['H','H'],P:['PAWS','PAWS'],E:['EVAC','إخلاء']};
 
 const SCN={
- ied:{name:['Dismounted IED, still in contact','عبوة ناسفة لدورية راجلة، تحت الاشتباك'],start:'cuf_start',t0:20,f:{limb:1,amp:1,chest:1,tensionAfter:420,shock:1,airway:'talking',lost0:1.3,binder:1,open:1,pain:'severe'},L:{limb:['Right leg','الساق اليمنى'],chest:['Left chest','الصدر الأيسر']},
+ ied:{name:['Dismounted IED, still in contact','عبوة ناسفة لدورية راجلة، تحت الاشتباك'],start:'cuf_start',t0:20,f:{limb:1,amp:1,limbs:[{id:'legR',amp:1,r:.0042}],chest:1,tensionAfter:420,shock:1,airway:'talking',lost0:1.3,binder:1,open:1,pain:'severe'},L:{limb:['Right leg','الساق اليمنى'],chest:['Left chest','الصدر الأيسر']},
   brief:['IED strike. Right leg amputated above the knee, bright red bleeding. Small wound to the left upper chest. The unit is still taking fire.','انفجار عبوة ناسفة. بتر في الساق اليمنى فوق الركبة مع نزيف أحمر قانٍ. جرح صغير في أعلى الصدر الأيسر. الوحدة لا تزال تحت النيران.']},
- arm:{name:['Arm gunshot wound, walking wounded','طلق ناري في الذراع، مصاب يمشي'],start:'cuf_start',t0:15,f:{limb:1,airway:'talking',lost0:.35,open:1,pain:'mild'},L:{limb:['Right arm','الذراع اليمنى']},
+ arm:{name:['Arm gunshot wound, walking wounded','طلق ناري في الذراع، مصاب يمشي'],start:'cuf_start',t0:15,f:{limb:1,limbs:[{id:'armR',r:.0028}],airway:'talking',lost0:.35,open:1,pain:'mild'},L:{limb:['Right arm','الذراع اليمنى']},
   brief:['Single gunshot wound to the right upper arm during a patrol contact. Bright red blood soaking the sleeve. He is talking and walked to you.','طلق ناري واحد في أعلى الذراع اليمنى أثناء اشتباك دورية. دم أحمر قانٍ يبلل الكم. يتكلم ومشى إليك بنفسه.']},
  groin:{name:['Groin gunshot wound, behind cover','طلق ناري في الأربية، خلف ساتر'],start:'tfc_start',t0:180,f:{junc:1,shock:1,airway:'unresponsive',lost0:1.5,open:1,pain:'none'},L:{junc:['Right groin','الأربية اليمنى']},
   brief:['Dragged behind a wall. Gunshot wound to the right groin with blood pooling under him. Responds only to pain, snoring breathing.','سُحب خلف جدار. طلق ناري في الأربية اليمنى والدم يتجمع تحته. يستجيب للألم فقط، مع تنفس شخيري.']},
@@ -287,6 +287,18 @@ const SCN={
   brief:['Driver thrown out in a vehicle rollover. Unconscious with snoring breathing and a large scalp wound that has stopped bleeding. No limb bleeding.','سائق قُذف خارج المركبة في حادث انقلاب. فاقد الوعي مع تنفس شخيري وجرح كبير في فروة الرأس توقف نزيفه. لا نزيف في الأطراف.']},
  blast:{name:['Night blast, multiple wounds','انفجار ليلي، إصابات متعددة'],start:'tfc_start',t0:240,f:{junc:1,chest:1,tensionAfter:240,shock:1,tbi:1,airway:'talking',lost0:1.4,binder:1,open:1,pain:'severe'},L:{junc:['Left groin','الأربية اليسرى'],chest:['Right chest','الصدر الأيمن']},
   brief:['Blast at night. Left groin wound bleeding heavily, a small wound to the right chest, and he was knocked out briefly. Now confused but talking.','انفجار ليلاً. جرح في الأربية اليسرى ينزف بغزارة، وجرح صغير في الجهة اليمنى من الصدر، وفقد الوعي لفترة قصيرة. الآن مشوش لكنه يتكلم.']},
+ bilat:{name:['Bilateral leg amputations','بتر الساقين'],start:'cuf_start',t0:20,f:{limb:1,amp:1,limbs:[{id:'legR',amp:1,r:.0038},{id:'legL',amp:1,r:.003}],shock:1,binder:1,airway:'talking',lost0:1.2,open:1,pain:'severe'},
+  brief:['Pressure-plate IED. Both legs amputated: the right above the knee, the left below it. Pale, talking but fading. The unit is still in contact.','عبوة ناسفة بلوحة ضغط. بتر الساقين: اليمنى فوق الركبة، واليسرى تحتها. شاحب، يتكلم لكنه يضعف. الوحدة لا تزال تحت الاشتباك.']},
+ triple:{name:['Triple amputation','بتر ثلاثي'],start:'cuf_start',t0:15,f:{limb:1,amp:1,limbs:[{id:'legR',amp:1,r:.0034},{id:'legL',amp:1,r:.0028},{id:'armL',amp:1,r:.0018}],shock:1,binder:1,airway:'unresponsive',lost0:1.25,open:1,pain:'none'},
+  brief:['Dismounted IED. Both legs and the left forearm amputated. Unresponsive, snoring. The unit is still in contact.','عبوة ناسفة لدورية راجلة. بتر الساقين والساعد الأيسر. لا يستجيب، مع شخير. الوحدة لا تزال تحت الاشتباك.']},
+ tqfail:{name:['Thigh wound, tourniquet failure','جرح في الفخذ، فشل العاصبة'],start:'cuf_start',t0:15,f:{limb:1,limbs:[{id:'legR',r:.0032}],tqFail:{limb:'legR',after:150,snap:1},airway:'talking',lost0:.6,open:1,pain:'severe'},
+  brief:['Gunshot wound to the right thigh, bright red blood spurting. The unit is in contact and you will have to drag him to cover.','طلق ناري في الفخذ الأيمن، دم أحمر قانٍ يندفع. الوحدة تحت الاشتباك وعليك سحبه إلى الساتر.']},
+ nearamp:{name:['Near amputation of the lower leg','شبه بتر في أسفل الساق'],start:'cuf_start',t0:20,f:{limb:1,limbs:[{id:'legL',near:1,r:.0034}],fracture:1,shock:1,binder:1,airway:'talking',lost0:1.1,open:1,pain:'severe'},
+  brief:['RPG fragment. The left lower leg hangs by skin and muscle, foot pointing the wrong way, bleeding heavily. The unit is in contact.','شظية قذيفة RPG. أسفل الساق اليسرى معلق بالجلد والعضلات، والقدم متجهة بالاتجاه الخاطئ، مع نزيف غزير. الوحدة تحت الاشتباك.']},
+ burnbleed:{name:['Burns with a leg bleed','حروق مع نزيف في الساق'],start:'cuf_start',t0:25,f:{limb:1,limbs:[{id:'legR',r:.0028}],burn:25,airway:'talking',lost0:.5,open:1,pain:'severe'},
+  brief:['An IED set the vehicle on fire. Burns to both arms and the chest (about 25%) and a fragment wound to the right thigh pumping blood. He weighs 75 kg. Still under fire.','عبوة ناسفة أشعلت المركبة. حروق في الذراعين والصدر (نحو 25%) وجرح شظية في الفخذ الأيمن يضخ الدم. وزنه 75 كغ. لا يزال تحت النيران.']},
+ tbishock:{name:['Head injury with hemorrhagic shock','إصابة رأس مع صدمة نزفية'],start:'cuf_start',t0:20,f:{limb:1,amp:1,limbs:[{id:'legL',amp:1,r:.0032}],tbi:1,shock:1,binder:1,airway:'talking',lost0:1.2,open:1,pain:'severe'},
+  brief:['Blast. Left leg amputated below the knee, a scalp wound, knocked out briefly and now confused. The unit is in contact.','انفجار. بتر الساق اليسرى تحت الركبة، وجرح في فروة الرأس، فقد الوعي لفترة قصيرة وهو الآن مشوش. الوحدة تحت الاشتباك.']},
  pelvis:{name:['Mounted IED, pelvic fracture','عبوة ناسفة على مركبة، كسر في الحوض'],start:'tfc_start',t0:240,f:{internal:.0011,shock:1,binder:1,airway:'talking',lost0:1.2,open:0,pain:'severe'},
   brief:['IED under a vehicle. The gunner was thrown against the hatch. Severe pain in the pelvis and lower back, pale and sweaty. No external bleeding.','عبوة ناسفة تحت مركبة. ارتطم الرامي بفتحة البرج. ألم شديد في الحوض وأسفل الظهر، شاحب ومتعرق. لا نزيف خارجي.']},
  evis:{name:['Abdominal fragment wound, evisceration','جرح شظية في البطن مع خروج الأحشاء'],start:'tfc_start',t0:200,f:{internal:.0008,evis:1,shock:1,binder:1,airway:'talking',lost0:1.3,open:1,pain:'severe'},
@@ -328,6 +340,8 @@ const RULES={
  WRONG_SITE:{sev:'major',kind:'Gate',trig:['Item placed in the wrong place (wrong limb, not high and tight under fire, wrong chest side or landmark)','وضع الأداة في مكان خاطئ (طرف خاطئ، أو ليست عالية ومشدودة تحت النيران، أو جهة أو علامة صدرية خاطئة)'],say:['Wrong place.','مكان خاطئ.'],resp:['Not applied; explains the right place','لا تُطبَّق؛ ويشرح المكان الصحيح'],basis:['TCCC placement rules','قواعد التطبيق في TCCC']},
  WRONG_TOOL:{sev:'advisory',kind:'Gate',trig:['Item that does not treat this problem','أداة لا تعالج هذه المشكلة'],say:['That item does not treat this.','هذه الأداة لا تعالج هذه المشكلة.'],resp:['Not applied; suggests the right item','لا تُطبَّق؛ ويقترح الأداة الصحيحة'],basis:['TCCC','TCCC']},
  OUT_OF_ORDER:{sev:'advisory',kind:'Sequence',trig:['Intervention chosen for a different MARCH step','تدخل لخطوة أخرى من MARCH'],say:['Not this step.','ليست هذه الخطوة.'],resp:['Not applied; names the current step','لا يُطبَّق؛ ويذكر الخطوة الحالية'],basis:['MARCH order','ترتيب MARCH']},
+ TQ_FAIL:{sev:'critical',kind:'Event',trig:['A tourniquet loosens (scenario event)','ارتخاء عاصبة (حدث في السيناريو)'],say:['Fresh bleeding below the tourniquet!','نزيف جديد تحت العاصبة!'],resp:['P1 interrupt to the rebleed step, then back to where you were','مقاطعة P1 إلى خطوة عودة النزيف، ثم العودة إلى موضعك'],basis:['TCCC: reassess tourniquets; second tourniquet side by side if not effective','TCCC: أعد تقييم العاصبات؛ وعاصبة ثانية بجانب الأولى إن لم تكن فعالة']},
+ MISSED_SPLINT:{sev:'advisory',kind:'Instructor',live:0,trig:['Fracture not splinted','كسر لم يُجبَّر'],say:['Fracture not splinted.','كسر لم يُجبَّر.']},
  PO_UNSAFE:{sev:'major',kind:'Instructor',live:0,trig:['Medication by mouth to a casualty who cannot swallow (unconscious or in shock)','دواء بالفم لمصاب لا يستطيع البلع (فاقد الوعي أو في صدمة)'],say:['Oral medication given to a casualty who cannot swallow.','دواء بالفم لمصاب لا يستطيع البلع.']},
  MISSED_PAIN:{sev:'advisory',kind:'Instructor',live:0,trig:['No analgesia for a conscious casualty in pain','لا تسكين لمصاب واعٍ يتألم'],say:['Pain left untreated.','ألم لم يُعالَج.']},
  MISSED_ABX:{sev:'major',kind:'Instructor',live:0,trig:['No antibiotics for an open combat wound','لا مضادات حيوية لجرح قتالي مفتوح'],say:['Antibiotics missed for an open wound.','فاتت المضادات الحيوية لجرح مفتوح.']},
@@ -350,12 +364,16 @@ const tqAge=q=>S.t-q.t;
 const live=q=>!q.conv;
 const nextUnre=()=>S.tqs.find(q=>!q.re&&!q.conv);
 const tensionActive=()=>!!(S.f.chest&&S.seal&&!S.decomp&&S.t>=S.seal.t+S.f.tensionAfter);
-const bleeding=()=>!!((S.f.limb&&!S.tqs.length)||(S.f.junc&&!S.jctl));
+const LIMBNM={legR:K('Right leg','الساق اليمنى'),legL:K('Left leg','الساق اليسرى'),armR:K('Right arm','الذراع اليمنى'),armL:K('Left arm','الذراع اليسرى')};
+const limbs=()=>S.f.limbs||[];
+const limbBleeding=l=>!S.tqs.some(q=>q.limb===l.id&&!q.fail);
+const bleedingLimbs=()=>limbs().filter(limbBleeding);
+const bleeding=()=>!!(bleedingLimbs().length||(S.f.junc&&!S.jctl));
 const BV=5.0;
 const pct=()=>S.ph?Math.max(0,(S.ph.lost-S.ph.given)/BV*100):0;
 const airwayBad=()=>S.f.airway==='unresponsive'&&S.npa==null&&!(S.vis&&S.vis.npa);
 function rates(){const f=S.f;let r=0;
- if(f.limb&&!S.tqs.length)r+=f.amp?.0042:.0028;
+ for(const l of bleedingLimbs())r+=l.r||.0028;
  if(f.junc&&!S.jctl)r+=S.press!=null?(S.node==='m_press'?.0003:.0008):.0035;
  if(f.internal)r+=f.internal*(S.binder!=null?.4:1)*(S.txa!=null?.7:1);
  return r}
@@ -382,7 +400,7 @@ function advance(sec){let left=sec;while(left>0&&!(S.ph&&S.ph.dead)){const d=Mat
 function ff(sec){S.ff=1;const wasShock=shockActive();let left=sec;while(left>0&&!(S.ph&&S.ph.dead)){advance(Math.min(15,left));left-=15;if((S.ph.tens>=.3)||(!wasShock&&shockActive())){S.ffCut=1;break}}S.ff=0}
 const mark=p=>{if(S.marks[p]==null)S.marks[p]=S.t};
 const back=()=>{if(S.ret){const r=S.ret;S.ret=null;return r}return 'c_pelvis'};
-function addTQ(site){S.tqs.push({n:S.tqs.length+1,t:S.t,site,re:null,conv:null});if(S.first.tq==null)S.first.tq=S.t}
+function addTQ(site,limb){const hint=S.tqLimbHint;S.tqLimbHint=null;const l=limb||hint||(bleedingLimbs()[0]||limbs()[0]||{}).id||(S.f.priorTQ?'armL':null);S.tqs.push({n:S.tqs.length+1,t:S.t,site,re:null,conv:null,limb:l});if(S.first.tq==null)S.first.tq=S.t;if(S.first.allTq==null&&limbs().length&&!bleedingLimbs().length)S.first.allTq=S.t}
 const tqRb=()=>[`Tourniquet ${S.tqs.length+1} on at ${fmt(S.t)}. Mark the time on the tourniquet and the card.`,`العاصبة ${S.tqs.length+1} مركّبة عند ${fmt(S.t)}. اكتب الوقت على العاصبة والبطاقة.`];
 const toC=()=>{mark('C');return 'h_start'};
 
@@ -391,11 +409,11 @@ const N={
  cuf_start:{sec:'CUF',sp:K('Care under fire. Massive bleeding? Say: bleeding, or none.','رعاية تحت النيران. هل يوجد نزيف شديد؟ قل: نزيف، أو لا يوجد.'),p:K('Care under fire. Return fire, take cover. Massive bleeding?','رعاية تحت النيران. رُدّ النيران واحتمِ. هل يوجد نزيف شديد؟'),o:[
   {k:K('Bleeding','نزيف'),h:K('life-threatening limb bleed','نزيف طرفي مهدد للحياة'),go:'cuf_tq'},
   {k:K('None','لا يوجد'),h:K('no massive bleed seen','لا نزيف شديد'),chk:()=>bleeding()?'MISSED_HEM':null,go:'cuf_move'}]},
- cuf_tq:{sec:'CUF',sp:K('Tourniquet, high and tight, over the uniform. Say: on.','عاصبة، عالية ومشدودة، فوق الزي. قل: مركّبة.'),hold:1,p:K('Tourniquet. High and tight, over the uniform. Say "on".','عاصبة. عالية ومشدودة، فوق الزي. قل "مركّبة".'),o:[
+ cuf_tq:{sec:'CUF',dyn:()=>limbDyn(),sp:K('Tourniquet, high and tight, over the uniform. Say: on.','عاصبة، عالية ومشدودة، فوق الزي. قل: مركّبة.'),hold:1,p:K('Tourniquet. High and tight, over the uniform. Say "on".','عاصبة. عالية ومشدودة، فوق الزي. قل "مركّبة".'),o:[
   {k:K('On','مركّبة'),h:K('tourniquet applied','وُضعت العاصبة'),crit:1,rb:tqRb,act:()=>addTQ(K('High and tight, care under fire','عالية ومشدودة، تحت النيران')),go:'cuf_chk'}]},
- cuf_chk:{sec:'CUF',sp:K('Bleeding stopped? Say: stopped, or bleeding.','هل توقف النزيف؟ قل: توقف، أو نزيف.'),p:K('Bleeding stopped?','هل توقف النزيف؟'),o:[{k:K('Stopped','توقف'),go:'cuf_move'},{k:K('Bleeding','نزيف'),h:K('still bleeding','لا يزال ينزف'),go:'cuf_tq2'}]},
- cuf_tq2:{sec:'CUF',sp:K('Tighten, or add a second tourniquet above the first. Say: on, or stopped.','شُدّها أكثر، أو ضع عاصبة ثانية فوق الأولى. قل: مركّبة، أو توقف.'),hold:1,p:K('Tighten. Still bleeding: second tourniquet side by side, above the first. Say "on".','شُدّها أكثر. إن استمر النزيف: عاصبة ثانية بجانب الأولى وفوقها. قل "مركّبة".'),o:[
-  {k:K('On','مركّبة'),h:K('second tourniquet','عاصبة ثانية'),crit:1,rb:tqRb,act:()=>addTQ(K('Second, above the first, care under fire','ثانية فوق الأولى، تحت النيران')),go:'cuf_move'},{k:K('Stopped','توقف'),h:K('tightening worked','نجح الشد'),go:'cuf_move'}]},
+ cuf_chk:{sec:'CUF',sp:K('Bleeding stopped? Say: stopped, or bleeding.','هل توقف النزيف؟ قل: توقف، أو نزيف.'),p:K('Bleeding stopped?','هل توقف النزيف؟'),o:[{k:K('Stopped','توقف'),chk:()=>bleedingLimbs().length?'MISSED_HEM':null,go:'cuf_move'},{k:K('Bleeding','نزيف'),h:K('still bleeding','لا يزال ينزف'),go:'cuf_tq2'}]},
+ cuf_tq2:{sec:'CUF',dyn:()=>limbDyn(),sp:K('Next tourniquet, high and tight on the next bleeding limb. Say: on, or stopped.','العاصبة التالية، عالية ومشدودة على الطرف النازف التالي. قل: مركّبة، أو توقف.'),hold:1,p:K('Another limb bleeding: tourniquet high and tight on it. Same limb still bleeding: tighten, then a second tourniquet side by side above the first. Say "on".','طرف آخر ينزف: عاصبة عالية ومشدودة عليه. الطرف نفسه لا يزال ينزف: شدّها، ثم عاصبة ثانية بجانب الأولى وفوقها. قل "مركّبة".'),o:[
+  {k:K('On','مركّبة'),h:K('next tourniquet','العاصبة التالية'),crit:1,rb:tqRb,act:()=>addTQ(K('Next tourniquet, care under fire','العاصبة التالية، تحت النيران')),go:'cuf_chk'},{k:K('Stopped','توقف'),h:K('tightening worked','نجح الشد'),go:'cuf_move'}]},
  cuf_move:{sec:'CUF',sp:K('Move to cover. Say: cover.','انتقل إلى الساتر. قل: ساتر.'),p:K('Move the casualty to cover. Say "cover" when you are clear.','انقل المصاب إلى الساتر. قل "ساتر" عندما تصبح بأمان.'),o:[
   {k:K('Cover','ساتر'),act:()=>{S.phase='TFC';mark('CUF')},go:'tfc_start'}]},
  tfc_start:{sec:'M',sp:K('Field care. Sweep for massive bleeding. Say: limb, junctional, check, or none.','رعاية ميدانية. ابحث عن نزيف شديد. قل: طرف، أو وصلي، أو فحص، أو لا يوجد.'),p:K('Tactical field care. Sweep for massive bleeding, head to toe. Report.','رعاية ميدانية تكتيكية. امسح الجسم من الرأس إلى القدم بحثاً عن نزيف شديد. أبلِغ.'),o:[
@@ -403,17 +421,20 @@ const N={
   {k:K('Junctional','وصلي'),h:K('groin, armpit or neck','الأربية أو الإبط أو الرقبة'),go:'m_junc'},
   {k:K('Check','فحص'),h:K('reassess tourniquets','إعادة تقييم العاصبات'),to:'m_reass / m_conv',go:()=>nextUnre()?'m_reass':S.tqs.some(live)?'m_conv':'tfc_start'},
   {k:K('None','لا يوجد'),h:K('no massive bleed','لا نزيف شديد'),to:'a_start (m_reass)',chk:()=>bleeding()?'MISSED_HEM':null,go:()=>{if(nextUnre()){flag('SEQ_TQ_REASSESS');return 'm_reass'}mark('M');return 'a_start'}}]},
- m_limb:{sec:'M',sp:K('Tourniquet on skin, two to three inches above the wound. Say: on.','عاصبة على الجلد، فوق الجرح بإنشين إلى ثلاثة. قل: مركّبة.'),hold:1,p:K('Limb bleed. Tourniquet on skin, 2 to 3 inches above the wound. Say "on".','نزيف طرف. عاصبة على الجلد، على بعد 2 إلى 3 إنش (5 إلى 7 سم) فوق الجرح. قل "مركّبة".'),o:[
+ m_limb:{sec:'M',dyn:()=>limbDyn(),sp:K('Tourniquet on skin, two to three inches above the wound. Say: on.','عاصبة على الجلد، فوق الجرح بإنشين إلى ثلاثة. قل: مركّبة.'),hold:1,p:K('Limb bleed. Tourniquet on skin, 2 to 3 inches above the wound. Say "on".','نزيف طرف. عاصبة على الجلد، على بعد 2 إلى 3 إنش (5 إلى 7 سم) فوق الجرح. قل "مركّبة".'),o:[
   {k:K('On','مركّبة'),crit:1,rb:tqRb,act:()=>addTQ(K('2–3 in above the wound, on skin','2–3 إنش فوق الجرح، على الجلد')),go:'m_reass'}]},
  m_reass:{sec:'M',sp:K('Expose and reassess the tourniquet. Say: controlled, bleeding, over uniform, or not needed.','اكشف وأعد تقييم العاصبة. قل: مسيطر، أو نزيف، أو فوق الزي، أو غير لازمة.'),p:K('Expose the wound. Is the tourniquet needed? Bleeding stopped, and if there is no amputation, distal pulse gone?','اكشف الجرح. هل العاصبة لازمة؟ هل توقف النزيف، وغاب النبض الطرفي إن لم يكن هناك بتر؟'),dyn:()=>{const q=nextUnre();return q?[`Tourniquet ${q.n}: ${q.site[0]}, on for ${hm(tqAge(q),0)}.`,`العاصبة ${q.n}: ${q.site[1]}، مركّبة منذ ${hm(tqAge(q),1)}.`]:''},o:[
-  {k:K('Controlled','مسيطر'),h:K('no bleeding, no distal pulse','لا نزيف ولا نبض طرفي'),to:'m_reass / m_conv',act:()=>{const q=nextUnre();if(q)q.re=S.t},go:()=>nextUnre()?'m_reass':'m_conv'},
+  {k:K('Controlled','مسيطر'),h:K('no bleeding, no distal pulse','لا نزيف ولا نبض طرفي'),to:'m_reass / m_limb / m_conv',act:()=>{const q=nextUnre();if(q)q.re=S.t},go:()=>nextUnre()?'m_reass':bleedingLimbs().length?'m_limb':'m_conv'},
   {k:K('Bleeding','نزيف'),h:K('or distal pulse present','أو النبض الطرفي موجود'),go:'m_fix'},
   {k:K('Over uniform','فوق الزي'),h:K('placed over clothing','وُضعت فوق الملابس'),go:'m_repos'},
   {k:K('Not needed','غير لازمة'),h:K('remove it','أزِلها'),crit:1,rb:()=>[`Tourniquet ${nextUnre()?.n} removed at ${fmt(S.t)}. Note the time on the card.`,`أُزيلت العاصبة ${nextUnre()?.n} عند ${fmt(S.t)}. سجّل الوقت على البطاقة.`],block:()=>S.f.amp?'CONV_CONTRA':null,to:'m_reass / m_conv',act:()=>{const q=nextUnre();if(q){q.re=S.t;q.conv=S.t;q.site=[q.site[0]+' (removed, not needed)',q.site[1]+' (أُزيلت، غير لازمة)']}},go:()=>nextUnre()?'m_reass':S.tqs.some(live)?'m_conv':(mark('M'),'a_start')}]},
  m_repos:{sec:'M',sp:K('Second tourniquet on skin above the wound, then loosen the first. Say: repositioned.','عاصبة ثانية على الجلد فوق الجرح، ثم أرخِ الأولى. قل: نُقلت.'),hold:1,p:K('Reposition. Second tourniquet directly on skin, 2 to 3 inches above the wound, then loosen the first. Say "repositioned".','إعادة تموضع. عاصبة ثانية مباشرة على الجلد، 2 إلى 3 إنش فوق الجرح، ثم أرخِ الأولى. قل "نُقلت".'),o:[
   {k:K('Repositioned','نُقلت'),crit:1,rb:()=>[`Tourniquet ${nextUnre()?.n} repositioned on skin at ${fmt(S.t)}. Ischaemia time runs from the first application.`,`نُقلت العاصبة ${nextUnre()?.n} إلى الجلد عند ${fmt(S.t)}. يُحسب زمن نقص التروية من التركيب الأول.`],act:()=>{const q=nextUnre();if(q){q.site=K('Repositioned on skin, 2–3 in above the wound','نُقلت إلى الجلد، 2–3 إنش فوق الجرح');q.repos=S.t}},go:'m_reass'}]},
+ m_rebleed:{sec:'M',dyn:()=>S.failQ?[`${LIMBNM[S.failQ.limb][0]}.`,`${LIMBNM[S.failQ.limb][1]}.`]:'',sp:K('Fresh bleeding below the tourniquet. Tighten it, or put a second one side by side above it. Say: tightened, or second.','نزيف جديد تحت العاصبة. شدّها، أو ضع ثانية بجانبها وفوقها. قل: شُدّت، أو ثانية.'),p:K('Rebleeding: the tourniquet loosened while he was dragged. Tighten it; if it still bleeds, apply a second tourniquet side by side, directly above the first.','عودة النزيف: ارتخت العاصبة أثناء سحبه. شدّها؛ وإن استمر النزيف، ضع عاصبة ثانية بجانبها وفوقها مباشرة.'),o:[
+  {k:K('Tightened','شُدّت'),act:()=>{if(S.f.tqFail.snap&&!S.tightTried){S.tightTried=1;log('SYS',K('The windlass strap has snapped; it still bleeds.','انقطع حزام الملف؛ ولا يزال ينزف.'))}else{S.failQ.fail=0;S.failDone=1;S.failFix=S.t}},go:()=>S.failDone?retFrom():'m_rebleed'},
+  {k:K('Second','ثانية'),crit:1,rb:tqRb,act:()=>{addTQ(K('Second, side by side above the first','ثانية بجانب الأولى وفوقها'),S.failQ.limb);S.failDone=1;S.failFix=S.t},go:()=>retFrom()}]},
  m_fix:{sec:'M',sp:K('Tighten, or add a second tourniquet. Say: tightened, or second.','شُدّها، أو أضف عاصبة ثانية. قل: شُدّت، أو ثانية.'),p:K('Tighten. If still not controlled, put a second tourniquet side by side, directly above the first.','شُدّ أكثر. إن لم يتوقف، ضع عاصبة ثانية بجانب الأولى مباشرة وفوقها.'),o:[
-  {k:K('Tightened','شُدّت'),go:'m_reass'},{k:K('Second','ثانية'),h:K('second tourniquet on','وُضعت عاصبة ثانية'),crit:1,rb:tqRb,act:()=>addTQ(K('Side by side, above the first','بجانب الأولى وفوقها')),go:'m_reass'}]},
+  {k:K('Tightened','شُدّت'),go:'m_reass'},{k:K('Second','ثانية'),h:K('second tourniquet on','وُضعت عاصبة ثانية'),crit:1,rb:tqRb,act:()=>addTQ(K('Side by side, above the first','بجانب الأولى وفوقها'),(nextUnre()||{}).limb),go:'m_reass'}]},
  m_conv:{sec:'M',sp:K('Convert the tourniquet, or keep it? Say: convert, or keep.','هل تحوّل العاصبة أم تبقيها؟ قل: تحويل، أو إبقاء.'),p:K('Conversion. Only if not in shock, the wound can be watched closely, and it is not an amputation. Convert to a hemostatic or pressure dressing, or keep the tourniquet?','التحويل. فقط إذا لم يكن في صدمة، وأمكن مراقبة الجرح عن قرب، ولم تكن الإصابة بتراً. حوّل إلى ضماد مرقئ أو ضاغط، أم أبقِ العاصبة؟'),dyn:()=>{const q=S.tqs.find(live);if(!q)return '';const a=tqAge(q);return J([`Oldest tourniquet ${hm(a,0)}.`,`أقدم عاصبة ${hm(a,1)}.`],a<7200?K('Under 2 h: lowest-risk window.','أقل من ساعتين: أدنى نافذة خطر.'):a<21600?K('2–6 h: medic or CPP only, with continuous monitoring and resuscitation.','من 2 إلى 6 ساعات: للمسعف القتالي أو مقدم الرعاية فقط، مع مراقبة مستمرة وإنعاش.'):K('Over 6 h: do not remove unless close monitoring and lab capability.','أكثر من 6 ساعات: لا تُزل إلا مع مراقبة دقيقة وقدرة مخبرية.'))},o:[
   {k:K('Convert','تحويل'),h:K('try conversion','محاولة التحويل'),to:'m_conv_do (gated)',go:()=>{const q=S.tqs.find(live);if(!q)return 'a_start';const a=tqAge(q);if(a>=21600){flag('TQ_6H_CONV');return 'm_conv'}if(a>=7200&&tier()==='cls'){flag('TQ_CONV_TIER');return 'm_conv'}if(S.f.amp||shockActive()){flag('CONV_CONTRA');return 'm_conv'}return 'm_conv_do'}},
   {k:K('Keep','إبقاء'),h:K('leave it on','اتركها مركّبة'),to:'a_start',go:()=>{mark('M');return 'a_start'}}]},
@@ -462,8 +483,8 @@ const N={
  c_txaq:{sec:'C',sp:K('Is TXA indicated? Say: indicated, or not indicated.','هل حمض الترانيكساميك مستطب؟ قل: مستطب، أو غير مستطب.'),p:K('Is TXA indicated? Transfusion expected, or a significant head injury.','هل حمض الترانيكساميك مستطب؟ نقل دم متوقع، أو إصابة رأس كبيرة.'),o:[
   {k:K('Indicated','مستطب'),go:'c_access'},{k:K('Not indicated','غير مستطب'),to:'h_start',chk:()=>txaInd()&&S.txa==null?'MISSED_TXA':null,go:toC}]},
  c_txa:{sec:'C',sp:K('TXA, two grams, slow push. Say: given, or skip.','حمض الترانيكساميك، غرامان، حقن بطيء. قل: أُعطي، أو تخطَّ.'),p:K('TXA 2 grams, slow IV or IO push. Say "given" or "skip".','حمض الترانيكساميك 2 غرام، حقن بطيء وريدياً أو داخل العظم. قل "أُعطي" أو "تخطَّ".'),dyn:()=>[`${hm(S.t,0)} since injury. The window closes at 3 h.`,`${hm(S.t,1)} منذ الإصابة. تُغلق النافذة عند 3 ساعات.`],o:[
-  {k:K('Given','أُعطي'),crit:1,block:()=>S.t>10800?'TXA_WINDOW':null,rb:()=>[`TXA 2 grams at ${fmt(S.t)}. Write it on the card.`,`حمض الترانيكساميك 2 غرام عند ${fmt(S.t)}. سجّله على البطاقة.`],act:()=>{S.txa=S.t},to:'c_blood / h_start',go:()=>shockActive()?'c_blood':toC()},
-  {k:K('Skip','تخطَّ'),to:'c_blood / h_start',go:()=>shockActive()?'c_blood':toC()}]},
+  {k:K('Given','أُعطي'),crit:1,block:()=>S.t>10800?'TXA_WINDOW':null,rb:()=>[`TXA 2 grams at ${fmt(S.t)}. Write it on the card.`,`حمض الترانيكساميك 2 غرام عند ${fmt(S.t)}. سجّله على البطاقة.`],act:()=>{S.txa=S.t},to:'c_blood / h_start',go:()=>(S.cShock=shockActive())?'c_blood':toC()},
+  {k:K('Skip','تخطَّ'),to:'c_blood / h_start',go:()=>(S.cShock=shockActive())?'c_blood':toC()}]},
  c_blood:{sec:'C',sp:K('Whole blood. Say: unit started, or none.','دم كامل. قل: بدأت الوحدة، أو غير متوفر.'),p:K('Shock. Whole blood under theatre protocol. Say "unit started", or "none".','صدمة. دم كامل وفق بروتوكول مسرح العمليات. قل "بدأت الوحدة" أو "غير متوفر".'),o:[
   {k:K('Unit started','بدأت الوحدة'),crit:1,rb:()=>[`Whole blood unit one started at ${fmt(S.t)}.`,`بدأت وحدة الدم الكامل الأولى عند ${fmt(S.t)}.`],act:()=>{S.blood=S.t;S.ph.units=(S.ph.units||0)+1},go:'c_ca'},
   {k:K('None','غير متوفر'),h:K('no blood available','لا يتوفر دم'),to:'h_start',act:()=>log('VA',K('No blood. Follow local resuscitation protocol and push for evacuation.','لا يتوفر دم. اتبع بروتوكول الإنعاش المحلي وعجّل الإخلاء.')),go:toC}]},
@@ -495,13 +516,10 @@ const N={
   {k:K('Start fluids','ابدأ السوائل'),go:()=>S.access==null?'p_access':'p_rate'},
   {k:K('Not needed','لا حاجة'),chk:()=>S.f.burn>20?'BURN_FLUIDS':null,go:'p_wounds'}]},
  p_access:{sec:'P',sp:K('IV or IO access for burn fluids. Say: access.','خط وريدي أو داخل العظم لسوائل الحروق. قل: خط.'),p:K('IV or IO access for burn resuscitation.','خط وريدي أو داخل العظم لإنعاش الحروق.'),o:[{k:K('Access','خط'),act:()=>{S.access=S.t},go:'p_rate'}]},
- p_rate:{sec:'P',sp:K('Starting rate: percent burned times ten, in millilitres per hour. He weighs 75 kilograms. Say the rate.','معدل البدء: نسبة الحروق ضرب عشرة، بالمليلتر في الساعة. وزنه 75 كيلوغراماً. قل المعدل.'),p:K('Initial rate = %TBSA × 10 ml/hr for 40–80 kg; add 100 ml/hr for every 10 kg above 80 kg. He weighs 75 kg.','المعدل الأولي = نسبة المساحة المحروقة × 10 مل/ساعة لوزن 40–80 كغ؛ وأضف 100 مل/ساعة لكل 10 كغ فوق 80 كغ. وزنه 75 كغ.'),o:[
-  {k:K('Three hundred','ثلاثمئة'),h:K('300 ml/hr','300 مل/ساعة'),act:()=>{S.burnRate=300},chk:()=>S.f.burn*10===300?null:'BURN_FLUIDS',go:'p_wounds'},
-  {k:K('One fifty','مئة وخمسون'),h:K('150 ml/hr','150 مل/ساعة'),act:()=>{S.burnRate=150},chk:()=>S.f.burn*10===150?null:'BURN_FLUIDS',go:'p_wounds'},
-  {k:K('Six hundred','ستمئة'),h:K('600 ml/hr','600 مل/ساعة'),act:()=>{S.burnRate=600},chk:()=>S.f.burn*10===600?null:'BURN_FLUIDS',go:'p_wounds'}]},
+ p_rate:{sec:'P',sp:K('Starting rate: percent burned times ten, in millilitres per hour. He weighs 75 kilograms. Say the rate.','معدل البدء: نسبة الحروق ضرب عشرة، بالمليلتر في الساعة. وزنه 75 كيلوغراماً. قل المعدل.'),p:K('Initial rate = %TBSA × 10 ml/hr for 40–80 kg; add 100 ml/hr for every 10 kg above 80 kg. He weighs 75 kg.','المعدل الأولي = نسبة المساحة المحروقة × 10 مل/ساعة لوزن 40–80 كغ؛ وأضف 100 مل/ساعة لكل 10 كغ فوق 80 كغ. وزنه 75 كغ.'),get o(){return rateOpts()}},
  p_wounds:{sec:'P',sp:K('Inspect and dress all wounds, and check for wounds you missed. Say: dressed.','افحص كل الجروح وضمّدها، وابحث عن جروح فاتتك. قل: ضُمّدت.'),p:K('Inspect and dress known wounds, then check for additional wounds: roll him, check the back, armpits and groin.','افحص الجروح المعروفة وضمّدها، ثم ابحث عن جروح إضافية: اقلبه، وافحص الظهر والإبطين والأربية.'),o:[{k:K('Dressed','ضُمّدت'),act:()=>{S.dressed=S.t},go:'p_splint'}]},
  p_splint:{sec:'P',sp:K('Splint fractures and recheck pulses. Say: splinted, or none.','جبّر الكسور وأعد فحص النبض. قل: جبيرة، أو لا يوجد.'),p:K('Splint fractures and recheck distal pulses.','جبّر الكسور وأعد فحص النبض الطرفي.'),o:[
-  {k:K('Splinted','جبيرة'),act:()=>{S.splint=S.t},go:'p_comm'},{k:K('None','لا يوجد'),h:K('no fractures','لا كسور'),go:'p_comm'}]},
+  {k:K('Splinted','جبيرة'),act:()=>{S.splint=S.t},go:'p_comm'},{k:K('None','لا يوجد'),h:K('no fractures','لا كسور'),chk:()=>S.f.fracture?'MISSED_SPLINT':null,go:'p_comm'}]},
  p_comm:{sec:'P',sp:K('Tell your leader, send the evacuation request and MIST report, and complete the casualty card. Say: sent.','أبلغ قائدك، وأرسل طلب الإخلاء وتقرير MIST، وأكمل بطاقة الإصابة. قل: أُرسل.'),p:K('Communication and documentation: brief tactical leadership, send the 9-line evacuation request and MIST report, complete the TCCC card (DD 1380), and prepare for evacuation. The platform is about 15 minutes out.','التواصل والتوثيق: أبلغ القيادة التكتيكية، وأرسل طلب الإخلاء بتسعة أسطر وتقرير MIST، وأكمل بطاقة TCCC (DD 1380)، واستعد للإخلاء. وسيلة الإخلاء على بعد نحو 15 دقيقة.'),o:[{k:K('Sent','أُرسل'),act:()=>{mark('P');S.evacReq=S.t;S.ffCut=0;ff(900);S.phase='TACEVAC';if(S.ffCut)log('SYS',K('While you waited for the aircraft, his condition changed. Re-assess him now.','أثناء انتظار الطائرة تغيرت حالته. أعد تقييمه الآن.'))},go:()=>S.ph.dead?'dead':'t_reassess'}]},
  t_reassess:{sec:'E',sp:K('Tactical evacuation care. Re-assess every injury and intervention. Say: reassessed, tension, or shock.','رعاية الإخلاء التكتيكي. أعد تقييم كل إصابة وكل تدخل. قل: أُعيد التقييم، أو استرواح، أو صدمة.'),p:K('Evacuation platform on scene. TACEVAC personnel re-assess the casualty and re-evaluate all injuries and previous interventions: tourniquets, packing, seal, airway, access and blood.','وصلت وسيلة الإخلاء. يعيد فريق الإخلاء تقييم المصاب وكل الإصابات والتدخلات السابقة: العاصبات والحشو واللاصقة ومجرى الهواء والخط والدم.'),dyn:()=>{const v=phys();return [`HR ${v.hr}, BP ${v.sbp}/${v.dbp}, SpO2 ${v.spo2}%, temp ${v.temp.toFixed(1)}.`,`النبض ${v.hr}، الضغط ${v.sbp}/${v.dbp}، التشبع ${v.spo2}%، الحرارة ${v.temp.toFixed(1)}.`]},o:[
   {k:K('Reassessed','أُعيد التقييم'),chk:()=>tensionActive()?'MISSED_TENSION':shockActive()?'MISSED_RESHOCK':null,go:'t_o2'},
@@ -523,6 +541,12 @@ const N={
 };
 
 const PS=n=>J(n.sp||n.p,n.dyn&&!n.sp?n.dyn():(S.node==='m_conv'||S.node==='m_press'?n.dyn():''));
+function tqFailCheck(force){const tf=S.f.tqFail;if(!tf||S.failQ||S.ff||(S.ph&&S.ph.dead))return false;const q=S.tqs.find(q=>q.limb===tf.limb&&!q.conv);if(!q||/^cuf_/.test(S.node)||S.pend||S.node==='dead'||S.node==='m_rebleed')return false;if(!force&&S.t-q.t<tf.after)return false;q.fail=1;S.failQ=q;S.failAt=S.t;flag('TQ_FAIL');S.ret=S.node;goTo('m_rebleed');return true}
+function retFrom(){const r=S.ret||'a_start';S.ret=null;return r}
+function limbDyn(){const l=bleedingLimbs()[0];return l?[`Bleeding: ${LIMBNM[l.id][0]}${bleedingLimbs().length>1?` (+${bleedingLimbs().length-1} more)`:''}.`,`النزيف: ${LIMBNM[l.id][1]}${bleedingLimbs().length>1?` (+${bleedingLimbs().length-1})`:''}.`]:''}
+const RW={125:K('One twenty five','مئة وخمسة وعشرون'),150:K('One fifty','مئة وخمسون'),250:K('Two fifty','مئتان وخمسون'),300:K('Three hundred','ثلاثمئة'),500:K('Five hundred','خمسمئة'),600:K('Six hundred','ستمئة')};
+const RATEMEMO={};
+function rateOpts(){const b=(typeof S!=='undefined'&&S&&S.f&&S.f.burn)||30;if(RATEMEMO[b])return RATEMEMO[b];return RATEMEMO[b]=[b*10,b*5,b*20].map(v=>({k:RW[v]||K(String(v),String(v)),h:K(v+' ml/hr',v+' مل/ساعة'),val:v,act:()=>{S.burnRate=v},chk:()=>v===S.f.burn*10?null:'BURN_FLUIDS',go:'p_wounds'}))}
 function nextH(){mark('H');return S.f.eye?'h_eye':'p_mon'}
 function nextAbx(){return S.f.evis?'p_evis':S.f.burn?'p_burn':'p_wounds'}
 function mist(){const v=phys(),L=cardText();return [0,1].map(i=>(i?'الآلية: ':'Mechanism: ')+tr0x(S.sc.name,i)+(i?'. العلامات: النبض ':'. Signs: HR ')+v.hr+(i?'، الضغط ':', BP ')+v.sbp+'/'+v.dbp+(i?'، التشبع ':', SpO2 ')+v.spo2+'%'+(i?'. العلاج: ':'. Treatment: ')+L.map(x=>x[i]).join(i?'؛ ':'; ')+'.')}
@@ -536,12 +560,12 @@ function once(key,id){if(S.fired[key])return;S.fired[key]=1;flag(id)}
 function newRun(){
  const k=$('#scn').value,sc=SCN[k];
  S={seen:{},vis:{tq:[],ndc:[],access:null,npa:0,burp:0,hold:0},ph:{lost:sc.f.lost0||0,given:0,units:0,tens:0,temp:36.6,hyp:0,hpx:0},hist:[],mon:0,o2:null,binder:null,k,sc,f:sc.f,t:sc.t0,node:sc.start,ret:null,run:false,phase:sc.start.startsWith('cuf')?'CUF':'TFC',tqs:[],seal:null,ndc:0,decomp:0,press:null,pressAnn:0,jctl:null,txa:null,access:null,blood:null,ca:null,hypo:null,npa:null,marks:{},errs:[],fired:{},log:[],asr:{again:0,conf:0,mis:0,caught:0},pend:null,alert:null,done:false,first:{},id:Date.now(),seq:[{sec:N[sc.start].sec,t:sc.t0}],score:null};
- if(sc.f.priorTQ){S.tqs.push({n:1,t:0,site:K('Left arm, buddy, under fire','الذراع اليسرى، وضعها زميل تحت النيران'),re:null,conv:null})}
+ if(sc.f.priorTQ){S.tqs.push({n:1,t:0,site:K('Left arm, buddy, under fire','الذراع اليسرى، وضعها زميل تحت النيران'),re:null,conv:null,limb:'armL'})}
  $('#debrief').hidden=true;$('#score').hidden=true;
  log('SYS',J(sc.name,[`Injury clock at ${fmt(S.t)}.`,`ساعة الإصابة عند ${fmt(S.t)}.`]));
  render();
 }
-function goTo(id){S.node=id;S.pend=null;const n=N[id];if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});log('VA',J(n.p,n.dyn?n.dyn():''));speak(PS(n));render();if(id==='end'&&!S.done){S.done=true;if($('#train').value==='off')debrief();else scoreRun()}}
+function goTo(id){if(id==='tfc_start'&&S.f&&S.f.tqFail&&!S.failQ&&!S.ff){S.node=id;if(tqFailCheck(1))return}S.node=id;S.pend=null;const n=N[id];if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});log('VA',J(n.p,n.dyn?n.dyn():''));speak(PS(n));render();if(id==='end'&&!S.done){S.done=true;if($('#train').value==='off')debrief();else scoreRun()}}
 function start(silent){if(S.run)return;S.run=true;wake();if(inMode()==='hands'&&!micBlock()&&!conv){conv=true;startRec()}if(S.tierAt==null){S.tierAt=tier();S.noiseAt=$('#inmode')&&$('#inmode').value!=='tap'?'mic':noise()}runLbl();const n=N[S.node];if(!silent)speak(PS(n),1)}
 const runLbl=()=>$('#run').textContent=tr(S.run?UI.pause:S.tierAt!=null?UI.resume:UI.start);
 function press(i){
@@ -568,6 +592,7 @@ function commit(o){
 }
 function checkTimed(){
  if(S.ph&&S.ph.dead)return;
+ tqFailCheck(0);
  for(const q of S.tqs){if(q.conv)continue;const a=tqAge(q);
   if(!q.re&&a>=6300)once('w'+q.n,'TQ_REASSESS_WARN');
   if(!q.re&&a>=7200)once('o'+q.n+'_'+Math.floor((a-7200)/300),'TQ_REASSESS_OVERDUE');
@@ -585,8 +610,8 @@ function vitals(){const v=phys(),p=v.pct,dead=S.ph&&S.ph.dead;
 }
 function wounds(){
  const w=[],L=S.sc.L||{},site=(k,d)=>L[k]||d,fmtW=(st,inj)=>[st[0]+': '+inj[0],st[1]+': '+inj[1]];
- if(S.f.limb){const st=site('limb',K('Right leg','الساق اليمنى')),inj=S.f.amp?K('amputation','بتر'):K('gunshot wound','طلق ناري');const conv=S.tqs.length&&S.tqs.every(q=>q.conv);
-  w.push(J(fmtW(st,inj),!S.tqs.length?K('— bright red bleeding, pulsing','— نزيف أحمر قانٍ نابض'):conv?K('— tourniquet converted to a pressure dressing, no rebleed','— حُوّلت العاصبة إلى ضماد ضاغط، لا نزيف'):K('— tourniquet on, bleeding controlled','— العاصبة مركّبة، والنزيف تحت السيطرة')))}
+ for(const l of limbs()){const st=LIMBNM[l.id],inj=l.amp?K('amputation','بتر'):l.near?K('near amputation, foot turned out','شبه بتر، القدم ملتوية'):K('gunshot wound','طلق ناري'),on=S.tqs.filter(q=>q.limb===l.id),conv=on.length&&on.every(q=>q.conv),fail=on.some(q=>q.fail)&&limbBleeding(l);
+  w.push(J(fmtW(st,inj),limbBleeding(l)?(fail?K('— fresh bleeding below the loosened tourniquet','— نزيف جديد تحت العاصبة المرتخية'):K('— bright red bleeding, pulsing','— نزيف أحمر قانٍ نابض')):conv?K('— tourniquet converted to a pressure dressing, no rebleed','— حُوّلت العاصبة إلى ضماد ضاغط، لا نزيف'):K('— tourniquet on, bleeding controlled','— العاصبة مركّبة، والنزيف تحت السيطرة')))}
  if(S.f.junc){const st=site('junc',K('Right groin','الأربية اليمنى'));w.push(J(fmtW(st,K('gunshot wound','طلق ناري')),S.jctl?K('— packed, dressing on','— محشو ومضمد'):S.press!=null?K('— packed, pressure being held','— محشو، والضغط مستمر'):K('— heavy bleeding, cannot take a tourniquet','— نزيف غزير، لا تصلح له عاصبة')))}
  if(S.f.priorTQ){const q=S.tqs[0];w.push(q.conv?K('Left arm: tourniquet converted or removed','الذراع اليسرى: حُوّلت العاصبة أو أُزيلت'):q.re?K('Left arm: tourniquet on, reassessed, no bleeding','الذراع اليسرى: العاصبة مركّبة وأُعيد تقييمها، لا نزيف'):K('Left arm: tourniquet on, no bleeding seen','الذراع اليسرى: العاصبة مركّبة، لا نزيف ظاهر'))}
  if(S.f.chest){const st=site('chest',K('Left chest','الصدر الأيسر'));
@@ -646,7 +671,7 @@ function debrief(){
  const score=Math.max(0,100-25*cnt('critical')-10*cnt('major')-3*cnt('advisory'));
  const onset=S.f.chest&&S.seal?S.seal.t+S.f.tensionAfter:null,nd=K('not done','لم يُنفَّذ');
  const m=[];
- if(S.f.limb)m.push([K('Injury to first tourniquet','من الإصابة حتى أول عاصبة'),S.first.tq!=null?fmt(S.first.tq):nd]);
+ if(S.f.limb)m.push([K('Injury to bleeding controlled','من الإصابة حتى السيطرة على النزيف'),S.first.allTq!=null?fmt(S.first.allTq):nd]);
  if(S.f.junc)m.push([K('Injury to packing','من الإصابة حتى الحشو'),S.press!=null?fmt(S.press):nd]);
  if(S.f.chest)m.push([K('Injury to chest seal','من الإصابة حتى لاصقة الصدر'),S.first.seal!=null?fmt(S.first.seal):nd]);
  if(onset!=null&&S.t>=onset)m.push([K('Tension onset to decompression','من بدء الاسترواح حتى التخفيف'),S.first.ndc!=null?fmt(S.first.ndc-onset):nd]);
@@ -679,7 +704,8 @@ function trainScore(){
  const add=(ph,label,max,got,note)=>it.push({ph,label,max,got:clamp(Math.round(got),0,max),note});
  const OK=K('Correct call.','قرار صحيح.');
  add('M',K('Found or cleared massive bleeding','اكتشاف النزيف الشديد أو استبعاده'),10,n('MISSED_HEM')?0:10,n('MISSED_HEM')?K('Said "none" with massive bleeding present.','قال "لا يوجد" مع وجود نزيف شديد.'):OK);
- if(f.limb){const d=S.first.tq==null?null:S.first.tq-t0;add('M',K('Tourniquet speed, target 60 s','سرعة العاصبة، الهدف 60 ث'),8,d==null?0:d<=60?8:d<=120?4:1,d==null?K('No tourniquet applied.','لم تُوضع عاصبة.'):[`Tourniquet ${fmt(d)} after first contact.`,`العاصبة بعد ${fmt(d)} من أول تماس.`])}
+ if(f.limb){const nL=Math.max(1,(f.limbs||[]).length),tgt=60+30*(nL-1),d=S.first.allTq==null?null:S.first.allTq-t0;add('M',[`Tourniquet speed${nL>1?' (all '+nL+' limbs)':''}, target ${tgt} s`,`سرعة العاصبات${nL>1?' ('+nL+' أطراف)':''}، الهدف ${tgt} ث`],8,d==null?0:d<=tgt?8:d<=tgt*2?4:1,d==null?K('Not every bleeding limb was controlled.','لم يُسيطر على كل الأطراف النازفة.'):[`All bleeding controlled ${fmt(d)} after first contact.`,`سُيطر على كل النزيف بعد ${fmt(d)} من أول تماس.`])}
+ if(f.tqFail){const d=S.failFix!=null&&S.failAt!=null?S.failFix-S.failAt:null;add('M',K('Rebleed control after tourniquet failure','السيطرة على النزيف بعد فشل العاصبة'),4,d==null?0:d<=60?4:d<=120?2:0,d==null?(S.failAt!=null?K('Not controlled.','لم يُسيطر عليه.'):K('Failure did not occur in this run.','لم يحدث الفشل في هذا التمرين.')):[`Controlled ${fmt(d)} after it started.`,`سُيطر عليه بعد ${fmt(d)} من بدايته.`])}
  else if(f.junc){const d=S.press==null?null:S.press-t0;add('M',K('Packing speed, target 90 s','سرعة الحشو، الهدف 90 ث'),8,d==null?0:d<=90?8:d<=180?4:1,d==null?K('Wound not packed.','لم يُحشَ الجرح.'):[`Packed ${fmt(d)} after first contact.`,`الحشو بعد ${fmt(d)} من أول تماس.`])}
  else if(f.priorTQ){const q=S.tqs[0];add('M',K('Tourniquet reassessed within 2 h','إعادة تقييم العاصبة خلال ساعتين'),8,q.re!=null&&q.re<=7200?8:q.re!=null?3:0,q.re!=null?[`Reassessed ${hm(q.re,0)} after application.`,`أُعيد التقييم بعد ${hm(q.re,1)} من التركيب.`]:K('Not reassessed.','لم يُعد التقييم.'))}
  else add('M',K('Hemorrhage control','السيطرة على النزيف'),8,8,K('Nothing to control.','لا شيء يستدعي السيطرة.'));
@@ -696,7 +722,7 @@ function trainScore(){
  add('C',K('Shock recognition','اكتشاف الصدمة'),8,n('MISSED_SHOCK')?0:8,n('MISSED_SHOCK')?K('Said "no shock" with shock present.','قال "لا صدمة" مع وجود صدمة.'):OK);
  const ind=txaInd();
  add('C',K('TXA decision','قرار حمض الترانيكساميك'),9,ind?(S.txa!=null&&!n('TXA_WINDOW')?9:0):(S.txa!=null?6:9),ind?(S.txa!=null?[`Given ${hm(S.txa,0)} after injury.`,`أُعطي بعد ${hm(S.txa,1)} من الإصابة.`]:K('Indicated but not given.','مستطب ولم يُعطَ.')):(S.txa!=null?K('Given without a clear indication.','أُعطي دون استطباب واضح.'):K('Correctly withheld.','حُجب بشكل صحيح.')));
- add('C',K('Resuscitation','الإنعاش'),8,f.shock?(S.blood!=null?8:S.access!=null?4:0):8,f.shock?(S.blood!=null?K('Access and whole blood.','خط ودم كامل.'):S.access!=null?K('Access but no blood.','خط دون دم.'):K('No access or blood.','لا خط ولا دم.')):K('None needed.','لا حاجة.'));
+ const shk=S.cShock!=null?S.cShock:f.shock;add('C',K('Resuscitation','الإنعاش'),8,shk?(S.blood!=null?8:S.access!=null?4:0):8,shk?(S.blood!=null?K('Access and whole blood.','خط ودم كامل.'):S.access!=null?K('Access but no blood.','خط دون دم.'):K('No access or blood.','لا خط ولا دم.')):K('None needed.','لا حاجة.'));
  add('H',K('Hypothermia prevention','الوقاية من انخفاض الحرارة'),7,S.hypo!=null?7:0,S.hypo!=null?K('Wrapped.','غُطّي.'):K('Not wrapped.','لم يُغطَّ.'));
  add('H',K('Head injury recognised','اكتشاف إصابة الرأس'),8,n('MISSED_TBI')?0:8,n('MISSED_TBI')?K('Missed the head injury.','فات اكتشاف إصابة الرأس.'):f.tbi?K('Recognised.','اكتُشفت.'):K('Correctly cleared.','استُبعدت بشكل صحيح.'));
  add('C',K('Pelvic binder decision','قرار حزام الحوض'),3,n('MISSED_BINDER')?0:3,n('MISSED_BINDER')?K('Binder indicated but not applied.','الحزام مستطب ولم يُطبَّق.'):f.binder?K('Binder applied.','طُبّق الحزام.'):K('Correctly not applied.','لم يُطبَّق بشكل صحيح.'));
@@ -704,7 +730,7 @@ function trainScore(){
  const reachedP=S.marks.P!=null||S.node==='p_comm',reachedE=S.phase==='TACEVAC',nr=K('Not reached.','لم يُبلغ.');
  add('P',K('Analgesia','تسكين الألم'),3,!reachedP?0:3-2*n('MISSED_PAIN')-(n('PO_UNSAFE')&&S.pain&&S.pain.d==='cwmp'?3:0),!reachedP?nr:n('MISSED_PAIN')?K('Pain left untreated.','الألم لم يُعالَج.'):K('Appropriate.','مناسب.'));
  add('P',K('Antibiotics','المضادات الحيوية'),3,!reachedP?0:3-3*n('MISSED_ABX')-(n('PO_UNSAFE')&&S.abx&&S.abx.d==='po'?3:0),!reachedP?nr:n('MISSED_ABX')?K('Missed for an open wound.','فاتت لجرح مفتوح.'):K('Appropriate.','مناسب.'));
- add('P',K('Wounds, burns, evisceration','الجروح والحروق والأحشاء'),3,!reachedP?0:3-3*Math.min(1,n('EVIS_FORCE')+n('BURN_FLUIDS')),!reachedP?nr:n('EVIS_FORCE')?K('Bowel forced back in.','أُدخلت الأمعاء بالقوة.'):n('BURN_FLUIDS')?K('Burn fluids wrong.','سوائل الحروق خاطئة.'):K('Appropriate.','مناسب.'));
+ add('P',K('Wounds, burns, evisceration, splints','الجروح والحروق والأحشاء والجبائر'),3,!reachedP?0:3-3*Math.min(1,n('EVIS_FORCE')+n('BURN_FLUIDS'))-(n('MISSED_SPLINT')?2:0),!reachedP?nr:n('EVIS_FORCE')?K('Bowel forced back in.','أُدخلت الأمعاء بالقوة.'):n('BURN_FLUIDS')?K('Burn fluids wrong.','سوائل الحروق خاطئة.'):n('MISSED_SPLINT')?K('Fracture not splinted.','كسر لم يُجبَّر.'):K('Appropriate.','مناسب.'));
  add('P',K('Evacuation request and card','طلب الإخلاء والبطاقة'),3,S.evacReq!=null?3:0,S.evacReq!=null?K('Sent.','أُرسل.'):nr);
  add('E',K('Re-assessment in evacuation','إعادة التقييم في الإخلاء'),4,!reachedE?0:4-4*Math.min(1,n('MISSED_RESHOCK')),!reachedE?nr:n('MISSED_RESHOCK')?K('Recurrent shock missed.','فاتت الصدمة المتكررة.'):K('Correct.','صحيح.'));
  add('E',K('Oxygen decision','قرار الأكسجين'),2,!reachedE?0:2-2*n('MISSED_O2'),!reachedE?nr:n('MISSED_O2')?K('Oxygen was indicated.','كان الأكسجين مستطباً.'):K('Correct.','صحيح.'));
@@ -900,6 +926,7 @@ const ALT={
  'Monitor on':[['monitor on','monitor','monitoring'],['المراقبه','مراقبه','الشاشه']],Mild:[['mild','minor','can fight'],['خفيف','بسيط']],Severe:[['severe','bad','cannot fight'],['شديد','قوي']],
  'Ketamine given':[['ketamine given','ketamine'],['اعطي الكيتامين','كيتامين']],Oral:[['oral','by mouth','cefadroxil','pills'],['بالفم','فموي','حبوب']],IV:[['iv','i v','intravenous','ceftriaxone','injection'],['وريدي','بالوريد','ابره','سيفترياكسون']],
  Covered:[['covered','cover it'],['غطيت','غطيتها']],'Pushed back':[['pushed back','push back','put back'],['اعيدت','رجعتها']],'Start fluids':[['start fluids','fluids'],['ابدا السوائل','سوائل']],
+ 'Two fifty':[['two fifty','250','two hundred fifty'],['مئتان وخمسون','ميتين وخمسين','250']],'One twenty five':[['one twenty five','125','one hundred twenty five'],['مئه وخمسه وعشرون','125']],'Five hundred':[['five hundred','500'],['خمسمئه','خمسمية','500']],
  'Three hundred':[['three hundred','300'],['ثلاثمئه','ثلاثمية','300']],'One fifty':[['one fifty','150','one hundred fifty'],['مئه وخمسون','ميه وخمسين','150']],'Six hundred':[['six hundred','600'],['ستمئه','ستمية','600']],
  Dressed:[['dressed','dressing done'],['ضمدت','ضمدتها']],Splinted:[['splinted','splint'],['جبيره','جبرت']],Sent:[['sent','send','request sent'],['ارسل','ارسلت']],
  Reassessed:[['reassessed','all good','stable'],['اعيد التقييم','اعدت التقييم','مستقر']],Tension:[['tension','pneumothorax'],['استرواح']],'Oxygen on':[['oxygen on','oxygen'],['الاكسجين','اكسجين']],
@@ -1090,7 +1117,7 @@ function micCheck(){
 $('#mcheck').addEventListener('click',micCheck);
 $('#diag').addEventListener('click',async e=>{if(e.target.id==='dgX')$('#diag').hidden=true;if(e.target.id==='dgCopy'){try{await navigator.clipboard.writeText($('#diag pre').textContent);e.target.textContent=tr(UI.copied)}catch(err){e.target.textContent=tr(UI.copyNo)}}});
 window.marchDebug={S:()=>S,N,adv:s=>{advance(s);renderLive()}};
-window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,o2Needed,txaInd,canSwallow,clearPend:()=>{if(S.pend){S.pend=null;render()}}};
+window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
 /* install + offline */
 let deferred=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
