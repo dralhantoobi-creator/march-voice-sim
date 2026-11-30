@@ -18,12 +18,16 @@ const SC={
  chest:{chest:'R'},
  rollover:{head:1,out:1},
  blast:{junc:'L',chest:'R',head:1,night:1},
- pcc:{limb:'armL',prior:1,head:1}
+ pcc:{limb:'armL',prior:1,head:1},
+ pelvis:{pelvic:1},
+ evis:{evis:1},
+ eye:{eye:1},
+ burn:{burn:1}
 };
 const sideX=s=>s==='R'?-1:1;
 const LIMBNAME={legR:K('right leg','الساق اليمنى'),legL:K('left leg','الساق اليسرى'),armR:K('right arm','الذراع اليمنى'),armL:K('left arm','الذراع اليسرى')};
 const SIDE={R:K('right','الأيمن'),L:K('left','الأيسر')};
-const STEP={CUF:K('Care under fire','الرعاية تحت النيران'),M:K('M — massive bleeding','M — النزيف الشديد'),A:K('A — airway','A — مجرى الهواء'),R:K('R — respiration','R — التنفس'),C:K('C — circulation','C — الدورة الدموية'),H:K('H — hypothermia and head','H — انخفاض الحرارة والرأس'),END:K('reassessment','إعادة التقييم')};
+const STEP={P:K('PAWS — pain, antibiotics, wounds, splints','PAWS — الألم والمضادات والجروح والتجبير'),E:K('evacuation care','رعاية الإخلاء'),CUF:K('Care under fire','الرعاية تحت النيران'),M:K('M — massive bleeding','M — النزيف الشديد'),A:K('A — airway','A — مجرى الهواء'),R:K('R — respiration','R — التنفس'),C:K('C — circulation','C — الدورة الدموية'),H:K('H — hypothermia and head','H — انخفاض الحرارة والرأس'),END:K('reassessment','إعادة التقييم')};
 
 const P=(x,y,z)=>new T.Vector3(x,y,z);
 const JT={hipR:P(-.11,.11,-.04),kneeR:P(-.13,.09,-.48),ankR:P(-.14,.075,-.88),hipL:P(.11,.11,-.04),kneeL:P(.13,.09,-.48),ankL:P(.14,.075,-.88),
@@ -75,18 +79,32 @@ const MAT={
  tube:new T.MeshStandardMaterial({color:0xe9d9b8,roughness:.4,transparent:true,opacity:.9}),
  bag:new T.MeshStandardMaterial({color:0xe8eef0,roughness:.3,transparent:true,opacity:.8}),
  bloodbag:new T.MeshStandardMaterial({color:0x8d0f19,roughness:.3,transparent:true,opacity:.9}),
- blanket:new T.MeshStandardMaterial({color:0xc9ccd0,metalness:.85,roughness:.35,transparent:true,opacity:.82,side:T.DoubleSide}),
- hand:new T.MeshStandardMaterial({color:0xb98d6c,roughness:.7})
+ blanket:new T.MeshStandardMaterial({color:0xc9ccd0,metalness:.85,roughness:.35,transparent:true,opacity:.6}),
+ hand:new T.MeshStandardMaterial({color:0xb98d6c,roughness:.7}),
+ bruise:new T.MeshStandardMaterial({color:0x5b3a63,roughness:.8,transparent:true,opacity:.75}),
+ bowel:new T.MeshStandardMaterial({color:0xd98a8a,roughness:.35}),
+ burnt:new T.MeshStandardMaterial({color:0x5a2418,roughness:.95}),
+ binder:new T.MeshStandardMaterial({color:0x26282a,roughness:.8}),
+ shield:new T.MeshStandardMaterial({color:0x9aa3a8,roughness:.4,metalness:.3}),
+ mask:new T.MeshStandardMaterial({color:0x7fd6a0,roughness:.3,transparent:true,opacity:.6}),
+ lead:new T.MeshStandardMaterial({color:0xf4f4f4,roughness:.6}),
+ clip:new T.MeshStandardMaterial({color:0x2a64c8,roughness:.5}),
+ splint:new T.MeshStandardMaterial({color:0xe8a030,roughness:.7}),
+ cabin:new T.MeshStandardMaterial({color:0x4a5054,roughness:.85,metalness:.2}),
+ floor:new T.MeshStandardMaterial({color:0x3a3d40,roughness:.9})
 };
 const UP=new T.Vector3(0,1,0);
 function capsule(a,b,r,mat,ud){const len=a.distanceTo(b);const m=new T.Mesh(new T.CapsuleGeometry(r,len,6,14),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(UP,b.clone().sub(a).normalize());m.castShadow=true;m.receiveShadow=true;m.userData=ud||{};return m}
 function sphere(p,r,mat,ud){const m=new T.Mesh(new T.SphereGeometry(r,20,14),mat);m.position.copy(p);m.castShadow=true;m.userData=ud||{};return m}
 function noPick(o){o.traverse(x=>{x.raycast=()=>{}});return o}
-function label(text,color){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='rgba(15,18,10,.85)';g.beginPath();g.roundRect?g.roundRect(4,8,248,80,16):g.rect(4,8,248,80);g.fill();g.fillStyle=color||'#f0b44c';g.font='bold 46px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,50);const t=new T.CanvasTexture(c);const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(.2,.075,1);s.renderOrder=10;return noPick(s)}
+function label(text,color){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='rgba(15,18,10,.85)';g.beginPath();g.roundRect?g.roundRect(4,8,248,80,16):g.rect(4,8,248,80);g.fill();g.fillStyle=color||'#f0b44c';let fs=46;g.font='bold '+fs+'px sans-serif';while(g.measureText(text).width>232&&fs>18){fs-=2;g.font='bold '+fs+'px sans-serif'}g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,50);const t=new T.CanvasTexture(c);const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(.2,.075,1);s.renderOrder=10;return noPick(s)}
 
 /* ---------------- the casualty ---------------- */
-const fig=new T.Group(),ivn=new T.Group(),fx=new T.Group();scene.add(fig,ivn,fx);
-let built='',torso,carrier,headM,eyes=[],pools=[],spurts=[],skinMats=[],woundPts={};
+const fig=new T.Group(),ivn=new T.Group(),fx=new T.Group(),cabin=new T.Group();scene.add(fig,ivn,fx,cabin);
+{const fl=new T.Mesh(new T.BoxGeometry(1.6,.02,2.6),MAT.floor);fl.position.y=-.01;fl.receiveShadow=true;cabin.add(fl);
+ for(const s of[-1,1]){const w=new T.Mesh(new T.PlaneGeometry(2.6,1.2),MAT.cabin);w.position.set(s*.8,.6,0);w.rotation.y=-s*Math.PI/2;cabin.add(w);const seat=new T.Mesh(new T.BoxGeometry(.3,.08,2.2),MAT.cabin);seat.position.set(s*.62,.35,0);cabin.add(seat)}
+const lamp=new T.PointLight(0xff4a3a,.6,3);lamp.position.set(0,1.1,.3);cabin.add(lamp);cabin.visible=false;noPick(cabin)}
+let surf0=(x,z)=>P(x,.27,z),built='',torso,carrier,headM,eyes=[],pools=[],spurts=[],skinMats=[],woundPts={};
 function clear(g){while(g.children.length){const c=g.children.pop();c.traverse(x=>{if(x.geometry)x.geometry.dispose()})}}
 function build(){
  const st=S(),sc=SC[st.k]||{};clear(fig);clear(fx);eyes=[];pools=[];spurts=[];woundPts={};
@@ -118,12 +136,17 @@ function build(){
  // measure surface points
  fig.updateMatrixWorld(true);const down=new T.Raycaster();const surf=(x,z,objs,dy)=>{down.set(P(x,2,z),P(0,-1,0));const h=down.intersectObjects(objs,false)[0];return h?h.point.clone().add(P(0,dy||.002,0)):P(x,.25,z)};
  SURF={};for(const s of['R','L']){SURF['lm'+s]={mcl2:surf(sideX(s)*.085,.47,[torso]),aal5:surf(sideX(s)*.19,.30,[torso])};SURF['cw'+s]=surf(sideX(s)*.12,.40,[torso])}
+ surf0=(x,z)=>surf(x,z,[torso],.004);
  SURF.jR=surf(-.1,-.07,[pelvis]);SURF.jL=surf(.1,-.07,[pelvis]);SURF.head=surf(-.06,.85,[headM]);
  // wounds
  const wmark=(p,r)=>{const w=new T.Mesh(new T.SphereGeometry(r,14,10),MAT.wound);w.position.copy(p);w.scale.y=.45;noPick(w);fig.add(w);return w};
  if(sc.wound&&!sc.amp){const p=limbPt(sc.wound.limb,sc.wound.seg,sc.wound.u).add(P(0,segR(sc.wound.limb,sc.wound.seg)*.95,0));wmark(p,.022);woundPts.limb=p}
  if(sc.junc){const p=SURF['j'+sc.junc].clone();wmark(p,.028);woundPts.junc=p}
  if(sc.chest){const p=chestWound(sc.chest);wmark(p,.016);woundPts.chest=p}
+ if(sc.pelvic){for(const s of[-1,0,1]){const b=new T.Mesh(new T.SphereGeometry(.045,14,10),MAT.bruise);b.position.copy(surf(s*.08,-.05,[pelvis]));b.scale.y=.25;noPick(b);fig.add(b)}}
+ if(sc.evis){const c=surf(.02,.16,[torso],.0);for(let i=0;i<3;i++){const t=new T.Mesh(new T.TorusGeometry(.028,.012,8,16,Math.PI*1.4),MAT.bowel);t.position.copy(c).add(P(-.02+i*.022,.012,(i-1)*.02));t.rotation.set(-Math.PI/2+.4*i,i,0);noPick(t);fig.add(t)}wmark(c.clone().add(P(0,-.004,0)),.03);woundPts.evis=c}
+ if(sc.eye){const e=eyes[0];e.material=MAT.wound;e.scale.set(1.4,.6,1.4);const lac=limbPt('armL','lower',.5).add(P(0,.045,0));wmark(lac,.014)}
+ if(sc.burn){for(const l of['armR','armL'])for(const seg of['upper','lower']){const [a,b]=segEnds(l,seg);const c=capsule(a.clone().lerp(b,.08),a.clone().lerp(b,.92),segR(l,seg)*1.06,MAT.burnt);noPick(c);fig.add(c)}const ch=new T.Mesh(new T.CylinderGeometry(.16,.16,.01,24),MAT.burnt);ch.position.copy(surf(0,.36,[torso]));ch.scale.set(1.1,1,1);noPick(ch);fig.add(ch);for(let i=0;i<10;i++){const s2=new T.Mesh(new T.SphereGeometry(.012,8,6),MAT.white);s2.position.copy(surf((rnd()-.5)*.25,.28+rnd()*.15,[torso]));s2.scale.y=.4;noPick(s2);fig.add(s2)}}
  if(sc.head){const p=SURF.head;wmark(p,.03).scale.set(1.6,.4,1.1)}
  // blood pools (start small, grow while bleeding)
  const pool=(p,key)=>{const m=new T.Mesh(new T.CircleGeometry(1,40),MAT.blood);m.rotation.x=-Math.PI/2;m.position.set(p.x+(p.x<0?-.06:.06),.003,p.z);m.scale.setScalar(.02);m.userData.key=key;noPick(m);fx.add(m);pools.push(m)};
@@ -153,7 +176,7 @@ function tqVis(i,q){
 }
 function drawIv(){
  const st=S(),sc=SC[st.k]||{};
- const s=JSON.stringify([st.tqs,st.seal,st.ndc,st.decomp,st.press,st.jctl,st.npa,st.access,st.txa,st.blood,st.hypo,st.vis,st.node==='m_press']);
+ const s=JSON.stringify([st.tqs,st.seal,st.ndc,st.decomp,st.press,st.jctl,st.npa,st.access,st.txa,st.blood,st.hypo,st.vis,st.node==='m_press',st.binder,st.eyeS,st.evisC,st.dressed,st.splint,st.o2,st.mon,st.phase]);
  if(s===sig)return;sig=s;clear(ivn);
  st.tqs.forEach((q,i)=>{const v=tqVis(i,q),p=limbPt(v.limb,v.seg,v.u),[a,b]=segEnds(v.limb,v.seg),dir=b.clone().sub(a).normalize(),r=segR(v.limb,v.seg)*(v.over?1.12:1.02)+.008;
   const g=new T.Group();const ring=new T.Mesh(new T.TorusGeometry(r+(q.conv?.02:0),.013,8,28),q.conv?MAT.tqLoose:MAT.tq);ring.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),dir);g.add(ring);
@@ -174,7 +197,15 @@ function drawIv(){
   const bagP=P(p.x+(p.x<0?-.12:.12),.62,p.z);const bag=new T.Mesh(new T.BoxGeometry(.07,.11,.02),st.blood!=null?MAT.bloodbag:MAT.bag);bag.position.copy(bagP);ivn.add(bag);
   const line=new T.Mesh(new T.CylinderGeometry(.003,.003,1,6),MAT.tube);const mid=p.clone().add(bagP).multiplyScalar(.5);line.position.copy(mid);line.scale.y=p.distanceTo(bagP);line.quaternion.setFromUnitVectors(UP,bagP.clone().sub(p).normalize());ivn.add(line);
   const parts=[ac.type==='io'?'IO':'IV'];if(st.txa!=null)parts.push('TXA');if(st.blood!=null)parts.push(tr(K('Blood','دم')));const lb=label(parts.join(' · '),'#e8efd0');lb.scale.set(.26,.075,1);lb.position.copy(bagP).add(P(0,.1,0));ivn.add(lb)}
- if(st.hypo!=null){const bl=new T.Mesh(new T.BoxGeometry(.78,.012,1.45,1,1,1),MAT.blanket);bl.position.set(0,.29,-.12);ivn.add(bl);const bl2=new T.Mesh(new T.BoxGeometry(.8,.24,.012),MAT.blanket);bl2.position.set(0,.17,-.84);ivn.add(bl2)}
+ if(st.binder!=null){const b=new T.Mesh(new T.TorusGeometry(.17,.035,10,30),MAT.binder);b.position.set(0,.12,-.03);b.scale.set(1,.78,1);ivn.add(b)}
+ if(st.eyeS!=null){const s2=new T.Mesh(new T.SphereGeometry(.03,16,10,0,Math.PI*2,0,Math.PI/2),MAT.shield);s2.position.set(-.036,.212,.81);ivn.add(s2)}
+ if(st.evisC!=null){const c=new T.Mesh(new T.BoxGeometry(.16,.008,.14),MAT.seal);c.position.copy((woundPts.evis||P(0,.27,.16)).clone().add(P(0,.03,0)));ivn.add(c)}
+ if(st.dressed!=null&&st.f.burn){for(const l of['armR','armL']){const [a,b]=segEnds(l,'lower');const w2=capsule(a.clone().lerp(b,.15),a.clone().lerp(b,.85),segR(l,'lower')*1.15,MAT.white);noPick(w2);ivn.add(w2)}}
+ if(st.splint!=null){const [a,b]=segEnds('legL','lower');for(const s of[-1,1]){const sp=capsule(a.clone().lerp(b,.1).add(P(s*.07,0,0)),a.clone().lerp(b,.9).add(P(s*.07,0,0)),.012,MAT.splint);noPick(sp);ivn.add(sp)}}
+ if(st.o2!=null){const m=new T.Mesh(new T.ConeGeometry(.055,.07,18,1,true),MAT.mask);m.position.set(0,.255,.775);ivn.add(m)}
+ if((st.mon||0)>=1){const c=new T.Mesh(new T.BoxGeometry(.03,.025,.035),MAT.clip);c.position.copy(JT.wrL).add(P(.02,.03,-.07));ivn.add(c)}
+ if((st.mon||0)>=2){[[-.09,.5],[.09,.5],[.07,.2]].forEach(([x,z])=>{const l=new T.Mesh(new T.CylinderGeometry(.014,.014,.006,14),MAT.lead);l.position.copy(surf0(x,z));ivn.add(l)})}
+ if(st.hypo!=null){for(const m of fig.children){const u=m.userData;if(!m.geometry||!(u.part==='torso'||u.part==='pelvis'||(u.part==='limb'&&u.limb.startsWith('leg'))))continue;const w=new T.Mesh(m.geometry,MAT.blanket);w.position.copy(m.position);w.quaternion.copy(m.quaternion);w.scale.copy(m.scale).multiplyScalar(1.13);ivn.add(w)}}
  noPick(ivn);
 }
 
@@ -187,12 +218,14 @@ function animate(now){
  const st=S();if(!st)return;
  if(built!==st.k+':'+st.id){build();poolT={limb:0,junc:0}}
  drawIv();
+ const dead=st.ph&&st.ph.dead;
  const v=M.vitals(),rr=+v[2][1]||16,hr=+v[0][1]||80;acc+=dt;
  // breathing
- const br=1+.035*Math.sin(acc*Math.PI*2*rr/60)*(rr>30?1.4:1);torso.scale.y=br;carrier.scale.y=br;
- carrier.visible=!(st.node&&/^r_|^c_|^h_|^end/.test(st.node))&&!st.seal;
+ const br=dead?1:1+.035*Math.sin(acc*Math.PI*2*rr/60)*(rr>30?1.4:1);torso.scale.y=br;carrier.scale.y=br;
+ carrier.visible=!(st.node&&/^r_|^c_|^h_|^p_|^t_|^end|^dead/.test(st.node))&&!st.seal;
+ const evac=st.phase==='TACEVAC';if(cabin.visible!==evac){cabin.visible=evac;ground.visible=!evac;scene.background=new T.Color(evac?0x15181a:((SC[st.k]||{}).night?0x0c1a0e:0xa7ae97));scene.fog=new T.Fog(scene.background,3,9);$('#tag3d').textContent=tr(st.sc.name)+(evac?' · '+tr(K('evacuation aircraft','طائرة الإخلاء')):'')}
  // pallor
- const pale=M.bleeding()||M.shockActive()||M.tensionActive();MAT.skin.color.lerp(new T.Color(pale?0xb9ad9c:0xc59a78),dt*.6);
+ const pale=M.bleeding()||M.shockActive()||M.tensionActive();MAT.skin.color.lerp(new T.Color(dead?0x8d9aa3:pale?0xb9ad9c:0xc59a78),dt*.6);if(dead)eyes.forEach(e=>e.scale.y=.2);
  // bleeding
  const bLimb=!!(st.f.limb&&!st.tqs.length),bJunc=!!(st.f.junc&&!st.jctl&&st.press==null);
  for(const p of pools){const on=p.userData.key==='limb'?bLimb:bJunc;if(on)poolT[p.userData.key]+=dt;p.scale.setScalar(Math.min(.34,.02+poolT[p.userData.key]*.0075))}
@@ -203,8 +236,28 @@ function animate(now){
  view.r+= (view.tr-view.r)*Math.min(1,dt*6);view.th+=(view.tth-view.th)*Math.min(1,dt*6);view.ph+=(view.tph-view.ph)*Math.min(1,dt*6);view.c.lerp(view.tc,Math.min(1,dt*6));
  placeCam();
  for(const r of rings){r.userData.t-=dt;r.material.opacity=Math.max(0,r.userData.t);r.scale.setScalar(1+(1-r.userData.t)*.8);if(r.userData.t<=0){fx.remove(r);rings.splice(rings.indexOf(r),1)}}
- caption();
+ caption();drawMon(dt);
  R.render(scene,cam);
+}
+
+/* ---------------- patient monitor ---------------- */
+const mon=document.getElementById('mon'),mg=mon&&mon.getContext('2d');let sweep=0,ph1=0,ph2=0,last1=null,last2=null,monShown=-1;
+function ecgAt(f){if(f<.08)return 0;if(f<.14)return .12*Math.sin((f-.08)/.06*Math.PI);if(f<.2)return 0;if(f<.22)return -.15;if(f<.25)return 1;if(f<.28)return -.3;if(f<.4)return 0;if(f<.52)return .25*Math.sin((f-.4)/.12*Math.PI);return 0}
+function plethAt(f){if(f<.12)return .05;if(f<.3)return .05+.95*Math.sin((f-.12)/.18*Math.PI/2);if(f<.5)return 1-.55*((f-.3)/.2);if(f<.56)return .45+.12*Math.sin((f-.5)/.06*Math.PI);return .45*(1-(f-.56)/.44)+.05}
+function drawMon(dt){if(!mg)return;const st=S(),lv=(st&&st.mon)||0;if(lv!==monShown){monShown=lv;mon.hidden=!lv;if(lv){mg.fillStyle='#05080a';mg.fillRect(0,0,mon.width,mon.height);sweep=0;last1=last2=null}}if(!lv)return;
+ const W=mon.width,H=mon.height,v=M.phys(),dead=st.ph&&st.ph.dead,hr=dead?0:v.hr,wx=W*.64,px=60*dt;
+ ph1=(ph1+dt*hr/60)%1;ph2=(ph2+dt*hr/60)%1;
+ mg.fillStyle='#05080a';mg.fillRect(sweep,0,14,lv>=2?H*.72:H);
+ const row=(y0,h,val,col,lastY)=>{const y=y0+h-val*h;mg.strokeStyle=col;mg.lineWidth=2;mg.beginPath();mg.moveTo(Math.max(0,sweep-px),lastY==null?y:lastY);mg.lineTo(sweep,y);mg.stroke();return y};
+ if(lv>=2)last1=row(H*.06,H*.32,dead?0:ecgAt(ph1)*.85+.1,'#39e36a',last1);
+ last2=row(lv>=2?H*.44:H*.18,lv>=2?H*.24:H*.55,dead||v.spo2<40?.05:plethAt(ph2),'#3ad3f0',last2);
+ sweep+=px;if(sweep>wx){sweep=0;last1=last2=null}
+ mg.fillStyle='#05080a';mg.fillRect(wx+4,0,W-wx-4,H);if(lv>=2)mg.fillRect(0,H*.72,wx+4,H*.28);
+ const blink=(Date.now()/450|0)%2,al=(c,b)=>b&&blink?'#ff4d5e':c;
+ mg.textAlign='right';mg.font='bold 30px sans-serif';
+ if(lv>=2){mg.fillStyle=al('#39e36a',hr>120||hr<50);mg.fillText(hr,W-8,H*.3);mg.font='11px sans-serif';mg.fillText('HR',W-8,H*.08)}
+ mg.font='bold '+(lv>=2?26:34)+'px sans-serif';mg.fillStyle=al('#3ad3f0',v.spo2<90);mg.fillText(v.spo2+'%',W-8,lv>=2?H*.62:H*.48);mg.font='11px sans-serif';mg.fillText('SpO2'+(lv<2?'  PR '+hr:''),W-8,lv>=2?H*.4:H*.2);
+ if(lv>=2){mg.textAlign='left';mg.font='bold 17px sans-serif';mg.fillStyle=al('#f3f3f3',v.sbp<90);mg.fillText('NIBP '+v.sbp+'/'+v.dbp,8,H*.86);mg.fillStyle=al('#f0b44c',v.temp<36);mg.fillText('T '+v.temp.toFixed(1)+'°',8+W*.42,H*.86);mg.fillStyle='#c6d190';mg.fillText('RR '+v.rr,8+W*.66,H*.86)}
 }
 
 /* ---------------- camera: drag to rotate, pinch / wheel to zoom ---------------- */
@@ -252,7 +305,7 @@ function doOpt(kw){const o=optK(kw);if(!o)return false;M.clearPend();ensureRun()
 function chain(list){for(const kw of list){if(!doOpt(kw))return false}return true}
 const sec=()=>cur().sec;
 function wrong(id,msg){M.flag(id);feedback(msg,id==='WRONG_SITE'?'bad':'info',true);return false}
-const TOOL_SEC={tq:'M',gauze:'M',dressing:'M',npa:'A',recovery:'A',cric:'A',seal:'R',nvseal:'R',needle:'R',ivio:'C',txa:'C',blood:'C',calcium:'C',blanket:'H'};let curTool='';
+const TOOL_SEC={binder:'C',cwmp:'P',ketamine:'P',cefadroxil:'P',ceftriaxone:'P',eviscover:'P',fluids:'P',splint:'P',eyeshield:'H',oxygen:'E',ecg:'E',tq:'M',gauze:'M',dressing:'M',npa:'A',recovery:'A',cric:'A',seal:'R',nvseal:'R',needle:'R',ivio:'C',txa:'C',blood:'C',calcium:'C',blanket:'H'};let curTool='';
 function notNow(msg){if(TOOL_SEC[curTool]&&(TOOL_SEC[curTool]===sec()||(TOOL_SEC[curTool]==='M'&&sec()==='CUF')))return wrong('OUT_OF_ORDER',K('Not yet — answer the question on screen first.','ليس بعد — أجب عن السؤال المعروض أولاً.'));return wrong('OUT_OF_ORDER',[`${msg?msg[0]+' ':''}Not this step — you are on ${STEP[sec()][0]}.`,`${msg?msg[1]+' ':''}ليست هذه الخطوة — أنت الآن في ${STEP[sec()][1]}.`])}
 function ok(msg){feedback(msg,'',false);return true}
 function setVis(fn){const st=S();st.vis=st.vis||{tq:[],ndc:[]};fn(st.vis)}
@@ -288,6 +341,7 @@ const ACT={
   if(n==='m_jchk')return chain(['Bleeding','Packed']);
   return notNow(K('Packing belongs to M.','الحشو من خطوة M.'))},
  dressing(h){const st=S(),sc=SC[st.k]||{},n=st.node;
+  if(n==='p_wounds')return doOpt('Dressed');
   if(n==='m_conv'||n==='m_conv_do'){if((h.part!=='limb'&&h.part!=='hand')||h.limb!==(sc.limb||h.limb))return wrong('WRONG_SITE',K('Dress the wound under the tourniquet.','ضمّد الجرح الذي تحت العاصبة.'));return n==='m_conv'?chain(['Convert'])&&(S().node==='m_conv_do'?doOpt('Converted'):false):doOpt('Converted')}
   if(n==='m_jchk'&&sc.junc){if(h.part!=='pelvis')return wrong('WRONG_SITE',K('Dress over the groin packing.','ضمّد فوق حشو الأربية.'));return doOpt('Controlled')}
   return notNow(K('A pressure dressing is for converting a tourniquet or covering packing.','الضماد الضاغط لتحويل العاصبة أو لتغطية الحشو.'))},
@@ -300,7 +354,7 @@ const ACT={
   if(h.part==='torso')return seen(['rr'],[`Breathing ${v.rr} a minute${v.rr>30?', fast and laboured':''}.`,`التنفس ${v.rr} في الدقيقة${v.rr>30?'، سريع ومجهد':''}.`]);
   if(h.part==='pelvis')return ok(sc.junc&&h.side===sc.junc&&!st.jctl&&st.press==null?K('Heavy bleeding from the groin wound.','نزيف غزير من جرح الأربية.'):K('No bleeding here.','لا نزيف هنا.'));
   return false},
- pulseox(h){if(h.part!=='hand'&&!(h.part==='limb'&&h.limb.startsWith('arm')))return wrong('WRONG_SITE',K('Clip the pulse oximeter on a finger.','ضع مقياس التأكسج على إصبع.'));const v=V();return seen(['spo2','hr'],[`Oxygen ${v.sp}, heart rate ${v.hr}.`,`الأكسجين ${v.sp}، والنبض ${v.hr}.`])},
+ pulseox(h){if(h.part!=='hand'&&!(h.part==='limb'&&h.limb.startsWith('arm')))return wrong('WRONG_SITE',K('Clip the pulse oximeter on a finger.','ضع مقياس التأكسج على إصبع.'));if(S().node==='p_mon')return doOpt('Monitor on');const v=V();return seen(['spo2','hr'],[`Oxygen ${v.sp}, heart rate ${v.hr}.`,`الأكسجين ${v.sp}، والنبض ${v.hr}.`])},
  steth(h){const st=S(),sc=SC[st.k]||{};if(h.part!=='torso'||h.region!=='chest')return wrong('WRONG_SITE',K('Listen on the chest.','استمع على الصدر.'));const v=V();
   const msg=M.tensionActive()?[`Breath sounds absent on the ${SIDE[sc.chest][0]}, ${v.rr} a minute.`,`أصوات التنفس غائبة في الجهة ${SIDE[sc.chest][1]}، ${v.rr} في الدقيقة.`]:sc.chest&&!st.seal?[`Reduced on the ${SIDE[sc.chest][0]}; wound sucking air.`,`منخفضة في الجهة ${SIDE[sc.chest][1]}؛ والجرح يمتص الهواء.`]:[`Equal on both sides, ${v.rr} a minute.`,`متساوية في الجهتين، ${v.rr} في الدقيقة.`];
   return seen(['rr'],msg)},
@@ -332,14 +386,25 @@ const ACT={
   else return wrong('WRONG_SITE',K('IV in the forearm or hand, or IO in the sternum.','الخط الوريدي في الساعد أو اليد، أو داخل العظم في القص.'));
   if(st.tqs.some((q,i)=>!q.conv&&tqVis(i,q).limb===h.limb))return wrong('WRONG_SITE',K('Not below a tourniquet — use the other arm.','ليس تحت العاصبة — استخدم الذراع الأخرى.'));
   const put=()=>{if(doOpt('Access')){setVis(v=>v.access=ac);return true}return false};
-  if(n==='c_access')return put();if(n==='c_txaq')return chain(['Indicated'])&&put();
+  if(n==='c_access'||n==='p_access')return put();if(n==='c_txaq')return chain(['Indicated'])&&put();
   if(n==='c_start')return wrong('OUT_OF_ORDER',K('Decide first: shock, or no shock?','قرّر أولاً: صدمة أم لا صدمة؟'));
   return notNow(K('IV/IO access belongs to C.','الخط الوريدي من خطوة C.'))},
  txa(){const st=S(),n=st.node;if(n==='c_txaq'){chain(['Indicated']);return wrong('OUT_OF_ORDER',K('Get IV or IO access first.','ركّب خطاً وريدياً أو داخل العظم أولاً.'))}if(n==='c_txa')return doOpt('Given');if(st.access==null)return notNow(K('TXA needs IV/IO access, in C.','حمض الترانيكساميك يحتاج إلى خط، في خطوة C.'));return notNow()},
- blood(){const st=S(),n=st.node;if(n==='c_blood')return doOpt('Unit started');if(n==='c_txa')return wrong('OUT_OF_ORDER',K('TXA first, then blood.','حمض الترانيكساميك أولاً، ثم الدم.'));if(!st.f.shock&&/^c_/.test(n))return wrong('WRONG_TOOL',K('No signs of shock — blood is not needed.','لا علامات صدمة — لا حاجة إلى الدم.'));return notNow(K('Blood belongs to C.','الدم من خطوة C.'))},
+ blood(){const st=S(),n=st.node;if(n==='c_blood'||n==='t_blood')return doOpt('Unit started');if(n==='c_txa')return wrong('OUT_OF_ORDER',K('TXA first, then blood.','حمض الترانيكساميك أولاً، ثم الدم.'));if(!st.f.shock&&/^c_/.test(n))return wrong('WRONG_TOOL',K('No signs of shock — blood is not needed.','لا علامات صدمة — لا حاجة إلى الدم.'));return notNow(K('Blood belongs to C.','الدم من خطوة C.'))},
  calcium(){const n=S().node;if(n==='c_ca')return doOpt('Given');return notNow(K('Calcium comes after the first unit of blood.','الكالسيوم بعد وحدة الدم الأولى.'))},
- blanket(){const n=S().node;if(n==='h_start')return doOpt('Wrapped');if(S().hypo!=null)return ok(K('Already wrapped.','مغطى بالفعل.'));return notNow(K('Hypothermia prevention is H.','الوقاية من انخفاض الحرارة في خطوة H.'))},
- card(){M.readback();return true}
+ blanket(){const n=S().node;if(S().phase==='TACEVAC'&&S().hypo!=null)return ok(K('Still wrapped. Keep him warm in flight.','لا يزال مغطى. أبقِه دافئاً أثناء النقل.'));if(n==='h_start')return doOpt('Wrapped');if(S().hypo!=null)return ok(K('Already wrapped.','مغطى بالفعل.'));return notNow(K('Hypothermia prevention is H.','الوقاية من انخفاض الحرارة في خطوة H.'))},
+ card(){M.readback();return true},
+ binder(h){const n=S().node;if(h.part&&h.part!=='pelvis'&&!(h.part==='torso'&&h.region==='abdomen'))return wrong('WRONG_SITE',K('The binder goes around the hips, over the greater trochanters.','يوضع الحزام حول الوركين فوق المدور الكبير.'));if(n==='c_pelvis')return doOpt('Binder');if(S().binder!=null)return ok(K('The binder is already on.','الحزام مركّب بالفعل.'));return notNow(K('The pelvic binder is part of C.','حزام الحوض جزء من خطوة C.'))},
+ splint(h){const n=S().node;if(h.part&&h.part!=='limb')return wrong('WRONG_SITE',K('Splints go on a limb.','الجبيرة توضع على طرف.'));if(n==='p_splint')return doOpt('Splinted');return notNow()},
+ eyeshield(h){const st=S(),n=st.node;if(!st.f.eye)return wrong('WRONG_TOOL',K('There is no eye injury.','لا توجد إصابة في العين.'));if(h.part&&h.part!=='head')return wrong('WRONG_SITE',K('The shield goes over the injured eye.','الواقي يوضع فوق العين المصابة.'));if(n==='h_eye')return doOpt('Shielded');return notNow(K('The eye is checked after the head injury question.','تُفحص العين بعد سؤال إصابة الرأس.'))},
+ eviscover(h){const st=S(),n=st.node;if(!st.f.evis)return wrong('WRONG_TOOL',K('There is no evisceration.','لا يوجد خروج للأحشاء.'));if(h.part&&!(h.part==='torso'&&h.region==='abdomen'))return wrong('WRONG_SITE',K('Cover the bowel on the abdomen.','غطِّ الأمعاء على البطن.'));if(n==='p_evis')return doOpt('Covered');return notNow()},
+ fluids(){const st=S(),n=st.node;if(!st.f.burn)return wrong('WRONG_TOOL',K('IV fluids here are for burn resuscitation; in shock, give blood.','السوائل الوريدية هنا لإنعاش الحروق؛ وفي الصدمة أعطِ الدم.'));if(n==='p_burn'){chain(['Start fluids']);return S().node==='p_access'?ok(K('Fluids ready. Now place IV or IO access.','السوائل جاهزة. ركّب الآن خطاً وريدياً أو داخل العظم.')):ok(K('Choose the rate on screen: %TBSA × 10 ml/hr.','اختر المعدل على الشاشة: النسبة × 10 مل/ساعة.'))}return notNow(K('Burn fluids are part of PAWS.','سوائل الحروق جزء من PAWS.'))},
+ cwmp(){const n=S().node;if(n==='p_pain')return chain(['Mild','Given']);if(n==='p_cwmp')return doOpt('Given');if(n==='p_ket')return ok(K('Pack taken. Now give ketamine.','أُخذت الحزمة. أعطِ الكيتامين الآن.'));return notNow(K('Analgesia is part of PAWS.','التسكين جزء من PAWS.'))},
+ ketamine(){const n=S().node;if(n==='p_pain')return chain(['Severe','Ketamine given']);if(n==='p_ket')return doOpt('Ketamine given');return notNow(K('Analgesia is part of PAWS.','التسكين جزء من PAWS.'))},
+ cefadroxil(){const n=S().node;if(n==='p_abx')return doOpt('Oral');return notNow(K('Antibiotics are part of PAWS.','المضادات الحيوية جزء من PAWS.'))},
+ ceftriaxone(){const n=S().node;if(n==='p_abx')return doOpt('IV');return notNow(K('Antibiotics are part of PAWS.','المضادات الحيوية جزء من PAWS.'))},
+ oxygen(h){const n=S().node;if(h.part&&h.part!=='head')return wrong('WRONG_SITE',K('The mask goes over the nose and mouth.','القناع يوضع على الأنف والفم.'));if(n==='t_o2')return doOpt('Oxygen on');return notNow(K('Oxygen is decided in evacuation care.','يُقرَّر الأكسجين في رعاية الإخلاء.'))},
+ ecg(h){const n=S().node;if(h.part&&h.part!=='torso')return wrong('WRONG_SITE',K('Leads go on the chest.','الأسلاك توضع على الصدر.'));if(n==='t_mon'||n==='p_mon')return doOpt('Monitor on');return notNow(K('Full monitoring starts in evacuation care.','المراقبة الكاملة تبدأ في رعاية الإخلاء.'))}
 };
 function tr0(x,i){return Array.isArray(x)?x[i]:x}
 
@@ -363,10 +428,21 @@ const TOOLS=[
  {id:'pulseox',tab:'assess',n:K('Pulse oximeter','مقياس التأكسج'),i:ic('<rect x="10" y="12" width="28" height="22" rx="6"/><path d="M16 23h4l2-4 4 8 2-4h4"/>')},
  {id:'steth',tab:'assess',n:K('Stethoscope','سماعة الطبيب'),i:ic('<path d="M12 6v12a8 8 0 0 0 16 0V6"/><path d="M20 26v6a8 8 0 0 0 16 0v-4"/><circle cx="36" cy="24" r="4"/>')},
  {id:'torch',tab:'assess',n:K('Pen torch','مصباح قلمي'),i:ic('<rect x="6" y="20" width="26" height="8" rx="3"/><path d="M36 18l6-4M36 24h8M36 30l6 4"/>')},
+ {id:'binder',tab:'circ',n:K('Pelvic binder','حزام الحوض'),i:ic('<rect x="6" y="16" width="36" height="16" rx="5"/><path d="M20 16v16M28 16v16"/>')},
+ {id:'cwmp',tab:'paws',n:K('Wound medication pack','حزمة أدوية الجروح'),i:ic('<rect x="8" y="12" width="32" height="24" rx="4"/><circle cx="18" cy="24" r="4"/><circle cx="30" cy="24" r="4"/>')},
+ {id:'ketamine',tab:'paws',n:K('Ketamine','كيتامين'),i:ic('<path d="M8 40 30 18"/><rect x="26" y="6" width="10" height="20" rx="2" transform="rotate(45 31 16)"/>')},
+ {id:'cefadroxil',tab:'paws',n:K('Cefadroxil 1 g PO','سيفادروكسيل 1 غ فموي'),i:ic('<rect x="10" y="18" width="28" height="12" rx="6"/><path d="M24 18v12"/>')},
+ {id:'ceftriaxone',tab:'paws',n:K('Ceftriaxone 2 g','سيفترياكسون 2 غ'),i:ic('<rect x="16" y="12" width="16" height="28" rx="3"/><path d="M18 8h12M16 22h16"/>')},
+ {id:'eviscover',tab:'paws',n:K('Evisceration cover','غطاء الأحشاء'),i:ic('<ellipse cx="24" cy="26" rx="16" ry="10"/><path d="M14 22c4 4 16 4 20 0"/>')},
+ {id:'fluids',tab:'paws',n:K('IV fluids','سوائل وريدية'),i:ic('<path d="M16 6h16v20a8 8 0 0 1-16 0z"/><path d="M24 34v10"/>')},
+ {id:'splint',tab:'paws',n:K('Splint','جبيرة'),i:ic('<rect x="8" y="10" width="8" height="30" rx="2"/><rect x="32" y="10" width="8" height="30" rx="2"/><path d="M16 18h16M16 32h16"/>')},
+ {id:'eyeshield',tab:'paws',n:K('Rigid eye shield','واقي عين صلب'),i:ic('<path d="M8 24c6-10 26-10 32 0-6 10-26 10-32 0z"/><circle cx="24" cy="24" r="5"/>')},
+ {id:'oxygen',tab:'paws',n:K('Oxygen mask','قناع الأكسجين'),i:ic('<path d="M14 14h20l-4 20H18z"/><path d="M24 34v8"/>')},
+ {id:'ecg',tab:'paws',n:K('Monitor leads','أسلاك المراقبة'),i:ic('<path d="M4 26h10l4-10 6 20 4-10h16"/>')},
  {id:'blanket',tab:'assess',n:K('Hypothermia kit','عدة الوقاية من البرد'),i:ic('<path d="M6 14h36v20H6z"/><path d="M6 22h36M14 14v20"/>')},
  {id:'card',tab:'assess',n:K('Casualty card','بطاقة الإصابة'),i:ic('<rect x="8" y="8" width="32" height="32" rx="3"/><path d="M14 18h20M14 26h20M14 34h12"/>')}
 ];
-const TABS=[['all',K('All','الكل')],['bleed',K('Bleeding','النزيف')],['air',K('Airway & breathing','الهواء والتنفس')],['circ',K('Circulation & meds','الدورة والأدوية')],['assess',K('Assess & care','التقييم والرعاية')]];
+const TABS=[['all',K('All','الكل')],['bleed',K('Bleeding','النزيف')],['air',K('Airway & breathing','الهواء والتنفس')],['circ',K('Circulation & meds','الدورة والأدوية')],['paws',K('PAWS & evacuation','PAWS والإخلاء')],['assess',K('Assess & care','التقييم والرعاية')]];
 let tab='all',selected=null;
 function renderBag(){
  $('#bagtabs').innerHTML=TABS.map(([k,n])=>`<button class="bagtab" data-tab="${k}" aria-pressed="${k===tab}">${tr(n)}</button>`).join('');
@@ -379,7 +455,7 @@ function useAt(id,cx,cy){
  const t=TOOLS.find(x=>x.id===id);if(!t)return;curTool=id;
  if(id==='card'){ACT.card();return}
  const h=pick(cx,cy);
- if(!h){if(['txa','blood','calcium','blanket'].includes(id)){const r=ACT[id]({});done(r);return}feedback(K('Missed — tap on the casualty.','لم تُصب — اضغط على المصاب.'),'info');return}
+ if(!h){if(['txa','blood','calcium','blanket','cwmp','ketamine','cefadroxil','ceftriaxone','fluids'].includes(id)){const r=ACT[id]({});done(r);return}feedback(K('Missed — tap on the casualty.','لم تُصب — اضغط على المصاب.'),'info');return}
  const r=id==='nvseal'?ACT.seal(h,true):ACT[id](h);done(r);
  function done(r){if(r&&!['hand','pulseox','steth','torch'].includes(id)){selected=null;renderBag()}}
 }

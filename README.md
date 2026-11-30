@@ -37,6 +37,24 @@ Anyone with the link can open the app, so share it only with the people you want
 
 Open it once while online so it is saved for offline use.
 
+## Phases, physiology and cases
+
+Every case now runs through the three TCCC phases:
+
+1. **Care Under Fire**: return fire, take cover, tourniquet high and tight.
+2. **Tactical Field Care**: MARCH (including the pelvic-binder decision in C), then PAWS: monitoring, pain (combat wound medication pack, or ketamine), antibiotics (cefadroxil PO or ceftriaxone IV/IO/IM), wounds, evisceration and burns (Rule of Nines, %TBSA × 10 ml/hr), splints, and the evacuation request.
+3. **Tactical Evacuation Care**: the platform arrives after about 15 minutes. You re-assess everything (shock and tension can come back), decide on oxygen, attach full monitoring, fly 20 minutes, and hand over with a MIST report.
+
+**The casualty is alive.** Blood volume, bleeding rate, tension pneumothorax, airway obstruction and body temperature are modelled every second. Heart rate, blood pressure, saturation, breathing, mental status and radial pulse follow from them. Untreated, he dies: an untreated amputation in about 4 minutes, an unpacked groin wound in about 3.5, an unbound pelvic fracture in about 15, and tension or an obstructed airway over several minutes. The clock now runs in real time (1×) by default.
+
+**Patient monitor:** the pulse oximeter shows SpO2 and a pleth trace. In evacuation care the full monitor adds ECG, NIBP, temperature and respiratory rate, with alarms.
+
+**Debrief:** a vital-sign timeline (heart rate, systolic BP, SpO2) with markers for each intervention, plus scores for all seven sections (M, A, R, C, H, PAWS, EVAC). If the casualty dies, the debrief gives the cause and the score is capped at 40.
+
+**11 cases:** dismounted IED amputation, arm gunshot wound, groin gunshot wound, chest gunshot wound with tension, vehicle rollover (unconscious with TBI), night blast with multiple wounds, mounted IED pelvic fracture, abdominal evisceration, eye fragment, vehicle fire with 30% burns, and delayed evacuation with a buddy tourniquet. The full 61-case TCCC library and build order are in the separate case-library document.
+
+Clinical content follows the TCCC Guidelines dated 01 May 2026. Local protocol and medical direction govern.
+
 ## 3D casualty and aid bag
 
 The simulator page opens with a 3D casualty for the chosen scenario: wounds, arterial bleeding and a growing blood pool, breathing rate, pallor in shock, and a night-vision view for the night blast.
