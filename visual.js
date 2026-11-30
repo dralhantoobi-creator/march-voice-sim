@@ -27,6 +27,7 @@ const SC={
  tbishock:{head:1,limbs:[{limb:'legL',amp:{seg:'lower',u:.4}}]},
  facegsw:{face:1},airburn:{burn:1,soot:1},neckwound:{neck:1},vomit:{vomit:1},faceprotect:{face:2},
  blunttension:{ptx:'R'},ndcfail:{ptx:'L'},arrest:{chest:'R',abd:1},exitwound:{chest:'R'},blastlung:{soot:1},flail:{flail:'L'},
+ severetbi:{head:1},headpen:{headPen:1},botheyes:{eye:2},fall:{},femur:{femur:'legR'},opentib:{limbs:[{limb:'legL',wound:{seg:'lower',u:.5}}],bone:1},crush:{crush:1},
  pelvis:{pelvic:1},
  evis:{evis:1},
  eye:{eye:1},
@@ -157,7 +158,8 @@ function build(){
  if(sc.chest){const p=chestWound(sc.chest);wmark(p,.016);woundPts.chest=p}
  if(sc.pelvic){for(const s of[-1,0,1]){const b=new T.Mesh(new T.SphereGeometry(.045,14,10),MAT.bruise);b.position.copy(surf(s*.08,-.05,[pelvis]));b.scale.y=.25;noPick(b);fig.add(b)}}
  if(sc.evis){const c=surf(.02,.16,[torso],.0);for(let i=0;i<3;i++){const t=new T.Mesh(new T.TorusGeometry(.028,.012,8,16,Math.PI*1.4),MAT.bowel);t.position.copy(c).add(P(-.02+i*.022,.012,(i-1)*.02));t.rotation.set(-Math.PI/2+.4*i,i,0);noPick(t);fig.add(t)}wmark(c.clone().add(P(0,-.004,0)),.03);woundPts.evis=c}
- if(sc.eye){const e=eyes[0];e.material=MAT.wound;e.scale.set(1.4,.6,1.4);const lac=limbPt('armL','lower',.5).add(P(0,.045,0));wmark(lac,.014)}
+ if(sc.eye===2){for(const e of eyes){e.material=MAT.wound;e.scale.set(1.4,.6,1.4)}}
+ else if(sc.eye){const e=eyes[0];e.material=MAT.wound;e.scale.set(1.4,.6,1.4);const lac=limbPt('armL','lower',.5).add(P(0,.045,0));wmark(lac,.014)}
  if(sc.burn){for(const l of['armR','armL'])for(const seg of['upper','lower']){const [a,b]=segEnds(l,seg);const c=capsule(a.clone().lerp(b,.08),a.clone().lerp(b,.92),segR(l,seg)*1.06,MAT.burnt);noPick(c);fig.add(c)}const ch=new T.Mesh(new T.CylinderGeometry(.16,.16,.01,24),MAT.burnt);ch.position.copy(surf(0,.36,[torso]));ch.scale.set(1.1,1,1);noPick(ch);fig.add(ch);for(let i=0;i<10;i++){const s2=new T.Mesh(new T.SphereGeometry(.012,8,6),MAT.white);s2.position.copy(surf((rnd()-.5)*.25,.28+rnd()*.15,[torso]));s2.scale.y=.4;noPick(s2);fig.add(s2)}}
  if(sc.head){const p=SURF.head;wmark(p,.03).scale.set(1.6,.4,1.1)}
  const flat=(p,r,m,sx=1,sz=1)=>{const b=new T.Mesh(new T.SphereGeometry(r,14,10),m);b.position.copy(p);b.scale.set(sx,.25,sz);noPick(b);fig.add(b);return b};
@@ -169,6 +171,10 @@ function build(){
  if(sc.ptx){flat(surf(sideX(sc.ptx)*.15,.36,[torso]),.06,MAT.bruise,1,1.3)}
  if(sc.flail){flat(surf(sideX(sc.flail)*.15,.33,[torso]),.07,MAT.bruise,1,1.4)}
  if(sc.abd){wmark(surf(.03,.16,[torso]),.016)}
+ if(sc.headPen){wmark(P(-.085,.17,.83),.024).scale.set(1,.6,1.3)}
+ if(sc.femur){const a=limbPt(sc.femur,'upper',.55);flat(a.clone().add(P(0,.075,0)),.075,MAT.bruise,1.1,1.8)}
+ if(sc.bone){const b=new T.Mesh(new T.CylinderGeometry(.007,.009,.05,8),MAT.white||MAT.seal);b.position.copy(limbPt('legL','lower',.5).add(P(0,.055,0)));b.rotation.set(.6,0,.3);noPick(b);fig.add(b)}
+ if(sc.crush&&!S().crushDone){const rub=new T.Group();rub.name='rubble';const g=new T.BoxGeometry(.5,.08,.34);const m=new T.MeshStandardMaterial({color:0x8a857c,roughness:1});const sl=new T.Mesh(g,m);sl.position.set(0,.155,-.62);sl.rotation.set(0,.1,.1);sl.castShadow=true;noPick(sl);rub.add(sl);for(let i=0;i<5;i++){const c=new T.Mesh(new T.BoxGeometry(.06+.04*Math.random(),.05,.06),m);c.position.set(-.25+.12*i,.08,-.42-.1*Math.random());c.rotation.y=Math.random();noPick(c);rub.add(c)}fig.add(rub)}
  // blood pools (start small, grow while bleeding)
  const pool=(p,key)=>{const m=new T.Mesh(new T.CircleGeometry(1,40),MAT.blood);m.rotation.x=-Math.PI/2;m.position.set(p.x+(p.x<0?-.06:.06),.003,p.z);m.scale.setScalar(.02);m.userData.key=key;noPick(m);fx.add(m);pools.push(m)};
  for(const l in woundPts.limbs)pool(woundPts.limbs[l],'L:'+l);if(woundPts.junc)pool(woundPts.junc,'junc');
@@ -180,7 +186,7 @@ function build(){
  hemi.color.set(night?0x7dff8c:0xe6edf7);hemi.groundColor.set(night?0x0a2a10:0x6f6247);hemi.intensity=night?.7:1.05;
  sun.color.set(night?0x9bff9b:0xfff1dc);sun.intensity=night?.55:1.7;
  $('#tag3d').textContent=tr(S().sc.name)+(night?' · '+tr(K('night vision view','عرض الرؤية الليلية')):'');
- built=st.k+':'+st.id;sig='';
+ built=st.k+':'+st.id+(st.crushDone?':c':'');sig='';
 }
 
 /* ---------------- interventions drawn from engine state ---------------- */
@@ -238,7 +244,7 @@ function animate(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;
  if(document.hidden||!cv.offsetParent||!$('#vis3d').checked)return;
  const st=S();if(!st)return;
- if(built!==st.k+':'+st.id){build();poolT={}}
+ if(built!==st.k+':'+st.id+(st.crushDone?':c':'')){build();poolT={}}
  drawIv();
  const dead=st.ph&&st.ph.dead;
  const v=M.vitals(),rr=+v[2][1]||16,hr=+v[0][1]||80;acc+=dt;
@@ -367,6 +373,7 @@ const ACT={
   if(n==='m_jchk')return chain(['Bleeding','Packed']);
   return notNow(K('Packing belongs to M.','الحشو من خطوة M.'))},
  dressing(h){const st=S(),sc=SC[st.k]||{},n=st.node;
+  if(n==='h_pen'){if(h.part!=='head')return wrong('WRONG_SITE',K('Cover the head wound.','غطِّ جرح الرأس.'));return doOpt('Dressed')}
   if(n==='p_wounds')return doOpt('Dressed');
   if(n==='m_conv'||n==='m_conv_do'){{const q=st.tqs.find(q=>!q.conv);if((h.part!=='limb'&&h.part!=='hand')||(q&&q.limb&&h.limb!==q.limb))return wrong('WRONG_SITE',K('Dress the wound under the tourniquet.','ضمّد الجرح الذي تحت العاصبة.'))}return n==='m_conv'?chain(['Convert'])&&(S().node==='m_conv_do'?doOpt('Converted'):false):doOpt('Converted')}
   if(n==='m_jchk'&&sc.neck){if(h.part!=='neck')return wrong('WRONG_SITE',K('Dress over the neck packing.','ضمّد فوق حشو الرقبة.'));return doOpt('Controlled')}
@@ -390,7 +397,7 @@ const ACT={
   const cs=sc.chest||sc.ptx||'R';if(st.arrest&&!st.rosc)return seen(['rr'],K('No breath sounds. Not breathing.','لا أصوات تنفس. لا يتنفس.'));
   const msg=M.tensionActive()?[`Breath sounds absent on the ${SIDE[cs][0]}, ${v.rr} a minute.`,`أصوات التنفس غائبة في الجهة ${SIDE[cs][1]}، ${v.rr} في الدقيقة.`]:st.f.blastLung?[`Crackles on both sides, ${v.rr} a minute.`,`خراخر في الجهتين، ${v.rr} في الدقيقة.`]:st.f.flail?[`Reduced on the left, ${v.rr} a minute, shallow.`,`منخفضة في الجهة اليسرى، ${v.rr} في الدقيقة، سطحي.`]:sc.chest&&!st.seal?[`Reduced on the ${SIDE[sc.chest][0]}; wound sucking air.`,`منخفضة في الجهة ${SIDE[sc.chest][1]}؛ والجرح يمتص الهواء.`]:[`Equal on both sides, ${v.rr} a minute.`,`متساوية في الجهتين، ${v.rr} في الدقيقة.`];
   return seen(['rr'],msg)},
- torch(h){const st=S();if(h.part!=='head')return wrong('WRONG_SITE',K('Shine the torch in the eyes.','وجّه المصباح إلى العينين.'));return seen(['mental'],st.f.tbi?K('Pupils equal, sluggish. Drowsy — possible head injury.','الحدقتان متساويتان، بطيئتا الاستجابة. نعسان — احتمال إصابة رأس.'):K('Pupils equal and reactive.','الحدقتان متساويتان وتستجيبان.'))},
+ torch(h){const st=S();if(h.part==='head'&&st.f.herniation)return seen(['mental'],K('Left pupil large and fixed; right pupil reacts. Unconscious.','الحدقة اليسرى كبيرة وثابتة؛ واليمنى تستجيب. فاقد الوعي.'));if(h.part==='head'&&st.f.eye===2)return ok(K('Both eyes full of debris; he cannot see the light.','العينان مملوءتان بالشظايا؛ لا يرى الضوء.'));if(h.part!=='head')return wrong('WRONG_SITE',K('Shine the torch in the eyes.','وجّه المصباح إلى العينين.'));return seen(['mental'],st.f.tbi?K('Pupils equal, sluggish. Drowsy — possible head injury.','الحدقتان متساويتان، بطيئتا الاستجابة. نعسان — احتمال إصابة رأس.'):K('Pupils equal and reactive.','الحدقتان متساويتان وتستجيبان.'))},
  npa(h){const st=S(),n=st.node;if(h.part!=='head')return wrong('WRONG_SITE',K('The NPA goes in the nostril.','الأنبوب الأنفي يوضع في فتحة الأنف.'));
   if(st.f.airway==='talking')return wrong('WRONG_TOOL',K('He is talking — his airway is open, no NPA needed.','إنه يتكلم — مجرى الهواء مفتوح، لا حاجة لأنبوب أنفي.'));
   if(['protect','facial','burn','neck'].includes(st.f.airway))return wrong('WRONG_TOOL',st.f.airway==='protect'||st.f.airway==='facial'?K('He is conscious with facial injuries — let him sit up and protect his own airway; no NPA.','إنه واعٍ مع إصابات في الوجه — دعه يجلس ويحمي مجرى هوائه بنفسه؛ لا أنبوب أنفي.'):K('He is conscious — an NPA will not fix this obstruction.','إنه واعٍ — الأنبوب الأنفي لن يعالج هذا الانسداد.'));
@@ -426,6 +433,7 @@ const ACT={
   else return wrong('WRONG_SITE',K('IV in the forearm or hand, or IO in the sternum.','الخط الوريدي في الساعد أو اليد، أو داخل العظم في القص.'));
   if(st.tqs.some((q,i)=>!q.conv&&tqVis(i,q).limb===h.limb))return wrong('WRONG_SITE',K('Not below a tourniquet — use the other arm.','ليس تحت العاصبة — استخدم الذراع الأخرى.'));
   const put=()=>{if(doOpt('Access')){setVis(v=>v.access=ac);return true}return false};
+  if(n==='c_crush'){setVis(v=>v.access=ac);return ok(K('Access in. Now start the fluids before the slab is lifted.','الخط مركّب. ابدأ السوائل الآن قبل رفع اللوح.'))}
   if(n==='c_access'||n==='p_access')return put();if(n==='c_txaq')return chain(['Indicated'])&&put();
   if(n==='c_start')return wrong('OUT_OF_ORDER',K('Decide first: shock, or no shock?','قرّر أولاً: صدمة أم لا صدمة؟'));
   return notNow(K('IV/IO access belongs to C.','الخط الوريدي من خطوة C.'))},
@@ -438,7 +446,8 @@ const ACT={
  splint(h){const n=S().node;if(h.part&&h.part!=='limb')return wrong('WRONG_SITE',K('Splints go on a limb.','الجبيرة توضع على طرف.'));if(n==='p_splint')return doOpt('Splinted');return notNow()},
  eyeshield(h){const st=S(),n=st.node;if(!st.f.eye)return wrong('WRONG_TOOL',K('There is no eye injury.','لا توجد إصابة في العين.'));if(h.part&&h.part!=='head')return wrong('WRONG_SITE',K('The shield goes over the injured eye.','الواقي يوضع فوق العين المصابة.'));if(n==='h_eye')return doOpt('Shielded');return notNow(K('The eye is checked after the head injury question.','تُفحص العين بعد سؤال إصابة الرأس.'))},
  eviscover(h){const st=S(),n=st.node;if(!st.f.evis)return wrong('WRONG_TOOL',K('There is no evisceration.','لا يوجد خروج للأحشاء.'));if(h.part&&!(h.part==='torso'&&h.region==='abdomen'))return wrong('WRONG_SITE',K('Cover the bowel on the abdomen.','غطِّ الأمعاء على البطن.'));if(n==='p_evis')return doOpt('Covered');return notNow()},
- fluids(){const st=S(),n=st.node;if(!st.f.burn)return wrong('WRONG_TOOL',K('IV fluids here are for burn resuscitation; in shock, give blood.','السوائل الوريدية هنا لإنعاش الحروق؛ وفي الصدمة أعطِ الدم.'));if(n==='p_burn'){chain(['Start fluids']);return S().node==='p_access'?ok(K('Fluids ready. Now place IV or IO access.','السوائل جاهزة. ركّب الآن خطاً وريدياً أو داخل العظم.')):ok(K('Choose the rate on screen: %TBSA × 10 ml/hr.','اختر المعدل على الشاشة: النسبة × 10 مل/ساعة.'))}return notNow(K('Burn fluids are part of PAWS.','سوائل الحروق جزء من PAWS.'))},
+ fluids(){const st=S(),n=st.node;
+  if(n==='h_tbi')return doOpt('Herniation');if(n==='c_crush')return st.access||st.vis&&st.vis.access?doOpt('Fluids running'):wrong('OUT_OF_ORDER',K('Place IV or IO access first.','ركّب خطاً وريدياً أو داخل العظم أولاً.'));if(!st.f.burn)return wrong('WRONG_TOOL',K('IV fluids here are for burn resuscitation; in shock, give blood.','السوائل الوريدية هنا لإنعاش الحروق؛ وفي الصدمة أعطِ الدم.'));if(n==='p_burn'){chain(['Start fluids']);return S().node==='p_access'?ok(K('Fluids ready. Now place IV or IO access.','السوائل جاهزة. ركّب الآن خطاً وريدياً أو داخل العظم.')):ok(K('Choose the rate on screen: %TBSA × 10 ml/hr.','اختر المعدل على الشاشة: النسبة × 10 مل/ساعة.'))}return notNow(K('Burn fluids are part of PAWS.','سوائل الحروق جزء من PAWS.'))},
  cwmp(){const n=S().node;if(n==='p_pain')return chain(['Mild','Given']);if(n==='p_cwmp')return doOpt('Given');if(n==='p_ket')return ok(K('Pack taken. Now give ketamine.','أُخذت الحزمة. أعطِ الكيتامين الآن.'));return notNow(K('Analgesia is part of PAWS.','التسكين جزء من PAWS.'))},
  ketamine(){const n=S().node;if(n==='p_pain')return chain(['Severe','Ketamine given']);if(n==='p_ket')return doOpt('Ketamine given');return notNow(K('Analgesia is part of PAWS.','التسكين جزء من PAWS.'))},
  cefadroxil(){const n=S().node;if(n==='p_abx')return doOpt('Oral');return notNow(K('Antibiotics are part of PAWS.','المضادات الحيوية جزء من PAWS.'))},
