@@ -30,6 +30,9 @@ const SC={
  severetbi:{head:1},headpen:{headPen:1},botheyes:{eye:2},fall:{},femur:{femur:'legR'},opentib:{limbs:[{limb:'legL',wound:{seg:'lower',u:.5}}],bone:1},crush:{crush:1},
  axilla:{axilla:'R'},neckbleed:{neck:1},scalp:{scalp:1},longtq:{limb:'armL',prior:1},smallburn:{burnHF:1},circburn:{circ:'armR'},
  wetcold:{junc:'L',night:1},heat:{},immersion:{},chem:{limbs:[{limb:'legL',wound:{seg:'upper',u:.55}}]},dogbite:{bite:'armR'},painfight:{},
+ abdgsw:{abd:1},noblood:{junc:'R'},flightshock:{limbs:[{limb:'legR',wound:{seg:'upper',u:.55}}]},handover:{limbs:[{limb:'armL',amp:{seg:'lower',u:.5}}],chest:'L'},
+ altitude:{chest:'R'},ambush:{limbs:[{limb:'legL',wound:{seg:'upper',u:.55}}]},overnight:{limbs:[{limb:'armR',wound:{seg:'upper',u:.5}}],night:1},twocas:{limbs:[{limb:'legR',amp:{seg:'upper',u:.6}}]},
+ masscal:{limbs:[{limb:'legR',amp:{seg:'lower',u:.4}}]},child:{limbs:[{limb:'legL',amp:{seg:'lower',u:.45}}]},detainee:{limbs:[{limb:'armR',wound:{seg:'upper',u:.5}}]},selfaid:{limbs:[{limb:'armL',wound:{seg:'upper',u:.55}}]},
  pelvis:{pelvic:1},
  evis:{evis:1},
  eye:{eye:1},
@@ -448,8 +451,8 @@ const ACT={
   if(n==='c_access'||n==='p_access')return put();if(n==='c_txaq')return chain(['Indicated'])&&put();
   if(n==='c_start')return wrong('OUT_OF_ORDER',K('Decide first: shock, or no shock?','قرّر أولاً: صدمة أم لا صدمة؟'));
   return notNow(K('IV/IO access belongs to C.','الخط الوريدي من خطوة C.'))},
- txa(){const st=S(),n=st.node;if(n==='c_txaq'){chain(['Indicated']);return wrong('OUT_OF_ORDER',K('Get IV or IO access first.','ركّب خطاً وريدياً أو داخل العظم أولاً.'))}if(n==='c_txa')return doOpt('Given');if(st.access==null)return notNow(K('TXA needs IV/IO access, in C.','حمض الترانيكساميك يحتاج إلى خط، في خطوة C.'));return notNow()},
- blood(){const st=S(),n=st.node;if(n==='c_blood'||n==='t_blood')return doOpt('Unit started');if(n==='c_txa')return wrong('OUT_OF_ORDER',K('TXA first, then blood.','حمض الترانيكساميك أولاً، ثم الدم.'));if(!st.f.shock&&/^c_/.test(n))return wrong('WRONG_TOOL',K('No signs of shock — blood is not needed.','لا علامات صدمة — لا حاجة إلى الدم.'));return notNow(K('Blood belongs to C.','الدم من خطوة C.'))},
+ txa(){const st=S(),n=st.node;if(n==='c_txaq'){chain(['Indicated']);return wrong('OUT_OF_ORDER',K('Get IV or IO access first.','ركّب خطاً وريدياً أو داخل العظم أولاً.'))}if(n==='c_txa')return doOpt(st.f.child?'Three hundred':'Given');if(st.access==null)return notNow(K('TXA needs IV/IO access, in C.','حمض الترانيكساميك يحتاج إلى خط، في خطوة C.'));return notNow()},
+ blood(){const st=S(),n=st.node;if(st.f.noBlood&&(n==='c_blood'||n==='t_blood'))return doOpt('Plasma');if(n==='c_blood'||n==='t_blood')return doOpt('Unit started');if(n==='c_txa')return wrong('OUT_OF_ORDER',K('TXA first, then blood.','حمض الترانيكساميك أولاً، ثم الدم.'));if(!st.f.shock&&/^c_/.test(n))return wrong('WRONG_TOOL',K('No signs of shock — blood is not needed.','لا علامات صدمة — لا حاجة إلى الدم.'));return notNow(K('Blood belongs to C.','الدم من خطوة C.'))},
  calcium(){const n=S().node;if(n==='c_ca')return doOpt('Given');return notNow(K('Calcium comes after the first unit of blood.','الكالسيوم بعد وحدة الدم الأولى.'))},
  blanket(){const n=S().node;if(S().f.heat&&n==='h_start')return wrong('WRONG_TOOL',K('He is overheating — strip his gear and cool him instead. Say: cooling.','حرارته مرتفعة — انزع معداته وبرّده بدلاً من ذلك. قل: تبريد.'));if(S().phase==='TACEVAC'&&S().hypo!=null)return ok(K('Still wrapped. Keep him warm in flight.','لا يزال مغطى. أبقِه دافئاً أثناء النقل.'));if(n==='h_start')return doOpt('Wrapped');if(S().hypo!=null)return ok(K('Already wrapped.','مغطى بالفعل.'));return notNow(K('Hypothermia prevention is H.','الوقاية من انخفاض الحرارة في خطوة H.'))},
  card(){M.readback();return true},
