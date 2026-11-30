@@ -299,6 +299,28 @@ const SCN={
   brief:['An IED set the vehicle on fire. Burns to both arms and the chest (about 25%) and a fragment wound to the right thigh pumping blood. He weighs 75 kg. Still under fire.','عبوة ناسفة أشعلت المركبة. حروق في الذراعين والصدر (نحو 25%) وجرح شظية في الفخذ الأيمن يضخ الدم. وزنه 75 كغ. لا يزال تحت النيران.']},
  tbishock:{name:['Head injury with hemorrhagic shock','إصابة رأس مع صدمة نزفية'],start:'cuf_start',t0:20,f:{limb:1,amp:1,limbs:[{id:'legL',amp:1,r:.0032}],tbi:1,shock:1,binder:1,airway:'talking',lost0:1.2,open:1,pain:'severe'},
   brief:['Blast. Left leg amputated below the knee, a scalp wound, knocked out briefly and now confused. The unit is in contact.','انفجار. بتر الساق اليسرى تحت الركبة، وجرح في فروة الرأس، فقد الوعي لفترة قصيرة وهو الآن مشوش. الوحدة تحت الاشتباك.']},
+ facegsw:{name:['Facial gunshot wound','طلق ناري في الوجه'],start:'tfc_start',t0:120,f:{airway:'facial',obstructs:1,lost0:.4,open:1,pain:'severe'},
+  brief:['Gunshot through the lower face. The jaw is shattered, he is sitting up, spitting blood and gurgling. You are behind cover.','طلق ناري عبر أسفل الوجه. الفك مهشم، وهو جالس يبصق الدم مع قرقرة. أنت خلف ساتر.']},
+ airburn:{name:['Airway burns and smoke inhalation','حروق مجرى الهواء واستنشاق الدخان'],start:'tfc_start',t0:300,f:{airway:'burn',obstructs:1,burn:25,smoke:1,lost0:.1,open:0,pain:'severe'},
+  brief:['Pulled from a burning vehicle after several minutes inside. Singed nasal hair, soot in the mouth, a hoarse voice that is getting worse. Burns to the face, arms and chest, about 25%. He weighs 75 kg.','أُخرج من مركبة محترقة بعد عدة دقائق داخلها. شعر الأنف محروق، وسخام في الفم، وصوت أجش يزداد سوءاً. حروق في الوجه والذراعين والصدر، نحو 25%. وزنه 75 كغ.']},
+ neckwound:{name:['Penetrating neck wound','جرح نافذ في الرقبة'],start:'tfc_start',t0:90,f:{junc:'N',jr:.002,airway:'neck',obstructs:1,lost0:.6,open:1,pain:'severe'},L:{junc:['Front of the neck','مقدمة الرقبة']},
+  brief:['Fragment to the front of the neck. Bleeding, a swelling that is getting bigger, and his voice is changing. You are behind cover.','شظية في مقدمة الرقبة. نزيف، وتورم يكبر، وصوته يتغير. أنت خلف ساتر.']},
+ vomit:{name:['Unconscious after blast, vomiting','فاقد الوعي بعد انفجار، مع قيء'],start:'tfc_start',t0:150,f:{airway:'unresponsive',vomit:1,tbi:1,lost0:.2,open:0,pain:'none'},
+  brief:['Thrown by a blast. Unresponsive on his back, gurgling, vomit in the mouth. No obvious bleeding. You are behind cover.','قذفه انفجار. لا يستجيب، مستلقٍ على ظهره، مع قرقرة وقيء في الفم. لا نزيف واضح. أنت خلف ساتر.']},
+ faceprotect:{name:['Facial fragments, conscious','شظايا في الوجه، واعٍ'],start:'tfc_start',t0:120,f:{airway:'protect',lost0:.3,open:1,pain:'mild'},
+  brief:['Fragments to both cheeks and the nose. He is talking, spitting blood, and keeps trying to sit up and lean forward.','شظايا في الخدين والأنف. يتكلم ويبصق الدم، ويحاول الجلوس والانحناء إلى الأمام.']},
+ blunttension:{name:['Rollover, tension without a wound','انقلاب، استرواح ضاغط دون جرح'],start:'tfc_start',t0:120,f:{ptx:{side:'R',at:30},airway:'talking',lost0:.3,open:0,pain:'severe'},
+  brief:['Vehicle rollover. Crushed against the door, pain in the right chest, getting more and more short of breath. No open wounds.','انقلاب مركبة. انضغط على الباب، ألم في الجهة اليمنى من الصدر، وضيق تنفس يزداد. لا جروح مفتوحة.']},
+ ndcfail:{name:['Failed first decompression','فشل تخفيف الضغط الأول'],start:'tfc_start',t0:120,f:{ptx:{side:'L',at:30},ndcNeed:2,airway:'talking',lost0:.4,open:0,pain:'severe'},
+  brief:['Blast at close range against a wall. Left chest pain, worsening breathing, no open wound. A big casualty with a thick chest wall.','انفجار قريب ارتطم بعده بجدار. ألم في الجهة اليسرى من الصدر، وتنفس يزداد سوءاً، ولا جرح مفتوح. مصاب ضخم بجدار صدر سميك.']},
+ arrest:{name:['Traumatic arrest, chest and abdomen','توقف قلبي رضحي، صدر وبطن'],start:'tfc_start',t0:120,f:{chest:1,tensionAfter:0,arrest:1,ndcNeed:2,internal:.0008,shock:1,airway:'unresponsive',lost0:1.1,open:1,pain:'none'},L:{chest:['Right chest','الصدر الأيمن']},
+  brief:['Gunshot wounds to the right chest and the abdomen. Unresponsive, breathing in gasps. You are behind cover.','طلقات نارية في الجهة اليمنى من الصدر وفي البطن. لا يستجيب، يتنفس بشهقات. أنت خلف ساتر.']},
+ exitwound:{name:['Chest gunshot, exit wound on the back','طلق ناري في الصدر، مخرج في الظهر'],start:'tfc_start',t0:120,f:{chest:1,exit:1,tensionAfter:900,airway:'talking',lost0:.5,open:1,pain:'severe'},L:{chest:['Right chest','الصدر الأيمن']},
+  brief:['Shot in the right chest from the front. Short of breath, coughing. You are behind cover.','أُصيب بطلق في الجهة اليمنى من الصدر من الأمام. ضيق تنفس وسعال. أنت خلف ساتر.']},
+ blastlung:{name:['Blast lung','رئة الانفجار'],start:'tfc_start',t0:180,f:{blastLung:1,ptx:{side:'R',at:1500},airway:'talking',lost0:.1,open:0,pain:'mild'},
+  brief:['Inside a room when a large charge went off. No visible wounds, but short of breath, coughing blood-stained froth, ears ringing.','كان داخل غرفة عند انفجار عبوة كبيرة. لا جروح ظاهرة، لكنه يعاني ضيق تنفس وسعالاً مع رغوة مدماة، وطنيناً في الأذنين.']},
+ flail:{name:['Flail chest','الصدر السائب'],start:'tfc_start',t0:150,f:{flail:1,airway:'talking',lost0:.3,open:0,pain:'severe'},
+  brief:['Pinned under a vehicle for several minutes. Severe left chest pain; part of the left chest wall moves in when he breathes in.','عَلِق تحت مركبة لعدة دقائق. ألم شديد في الجهة اليسرى من الصدر؛ وجزء من جدار الصدر الأيسر ينخفض عند الشهيق.']},
  pelvis:{name:['Mounted IED, pelvic fracture','عبوة ناسفة على مركبة، كسر في الحوض'],start:'tfc_start',t0:240,f:{internal:.0011,shock:1,binder:1,airway:'talking',lost0:1.2,open:0,pain:'severe'},
   brief:['IED under a vehicle. The gunner was thrown against the hatch. Severe pain in the pelvis and lower back, pale and sweaty. No external bleeding.','عبوة ناسفة تحت مركبة. ارتطم الرامي بفتحة البرج. ألم شديد في الحوض وأسفل الظهر، شاحب ومتعرق. لا نزيف خارجي.']},
  evis:{name:['Abdominal fragment wound, evisceration','جرح شظية في البطن مع خروج الأحشاء'],start:'tfc_start',t0:200,f:{internal:.0008,evis:1,shock:1,binder:1,airway:'talking',lost0:1.3,open:1,pain:'severe'},
@@ -340,6 +362,12 @@ const RULES={
  WRONG_SITE:{sev:'major',kind:'Gate',trig:['Item placed in the wrong place (wrong limb, not high and tight under fire, wrong chest side or landmark)','وضع الأداة في مكان خاطئ (طرف خاطئ، أو ليست عالية ومشدودة تحت النيران، أو جهة أو علامة صدرية خاطئة)'],say:['Wrong place.','مكان خاطئ.'],resp:['Not applied; explains the right place','لا تُطبَّق؛ ويشرح المكان الصحيح'],basis:['TCCC placement rules','قواعد التطبيق في TCCC']},
  WRONG_TOOL:{sev:'advisory',kind:'Gate',trig:['Item that does not treat this problem','أداة لا تعالج هذه المشكلة'],say:['That item does not treat this.','هذه الأداة لا تعالج هذه المشكلة.'],resp:['Not applied; suggests the right item','لا تُطبَّق؛ ويقترح الأداة الصحيحة'],basis:['TCCC','TCCC']},
  OUT_OF_ORDER:{sev:'advisory',kind:'Sequence',trig:['Intervention chosen for a different MARCH step','تدخل لخطوة أخرى من MARCH'],say:['Not this step.','ليست هذه الخطوة.'],resp:['Not applied; names the current step','لا يُطبَّق؛ ويذكر الخطوة الحالية'],basis:['MARCH order','ترتيب MARCH']},
+ ARREST:{sev:'critical',kind:'Event',trig:['Traumatic cardiac arrest (scenario event)','توقف قلبي رضحي (حدث في السيناريو)'],say:['No pulse, not breathing! Torso trauma: decompress both sides of the chest.','لا نبض ولا تنفس! إصابة في الجذع: خفّف الضغط في جهتي الصدر.'],resp:['Bilateral needle decompression before care is stopped; no CPR in field care','تخفيف الضغط بالإبرة في الجهتين قبل إيقاف الرعاية؛ لا إنعاش قلبي رئوي في الرعاية الميدانية'],basis:['TCCC: traumatic arrest with torso trauma — bilateral needle decompression','TCCC: التوقف الرضحي مع إصابة الجذع — تخفيف الضغط بالإبرة في الجهتين']},
+ MISSED_OBSTRUCTION:{sev:'critical',kind:'Instructor',live:0,trig:['"Clear" with the airway still obstructed','"سالك" ومجرى الهواء لا يزال مسدوداً'],say:['Persistent airway obstruction missed.','فات اكتشاف انسداد مستمر في مجرى الهواء.']},
+ FALSE_OBSTRUCTION:{sev:'major',kind:'Instructor',live:0,trig:['Surgical airway for an airway he was protecting himself','مجرى هواء جراحي لمصاب يحمي مجرى هوائه بنفسه'],say:['Unnecessary surgical airway.','مجرى هواء جراحي غير ضروري.']},
+ MISSED_VOMIT:{sev:'major',kind:'Instructor',live:0,trig:['Vomit in the airway not cleared','قيء في مجرى الهواء لم يُنظّف'],say:['Vomit not cleared from the airway.','لم يُنظّف القيء من مجرى الهواء.']},
+ MISSED_EXIT:{sev:'major',kind:'Instructor',live:0,trig:['Exit wound on the back missed','مخرج في الظهر لم يُكتشف'],say:['Exit wound missed — always check the back.','فات المخرج — افحص الظهر دائماً.']},
+ MISSED_FLAIL:{sev:'major',kind:'Instructor',live:0,trig:['Flail segment not recognised','صدر سائب لم يُكتشف'],say:['Flail segment missed.','فات الصدر السائب.']},
  TQ_FAIL:{sev:'critical',kind:'Event',trig:['A tourniquet loosens (scenario event)','ارتخاء عاصبة (حدث في السيناريو)'],say:['Fresh bleeding below the tourniquet!','نزيف جديد تحت العاصبة!'],resp:['P1 interrupt to the rebleed step, then back to where you were','مقاطعة P1 إلى خطوة عودة النزيف، ثم العودة إلى موضعك'],basis:['TCCC: reassess tourniquets; second tourniquet side by side if not effective','TCCC: أعد تقييم العاصبات؛ وعاصبة ثانية بجانب الأولى إن لم تكن فعالة']},
  MISSED_SPLINT:{sev:'advisory',kind:'Instructor',live:0,trig:['Fracture not splinted','كسر لم يُجبَّر'],say:['Fracture not splinted.','كسر لم يُجبَّر.']},
  PO_UNSAFE:{sev:'major',kind:'Instructor',live:0,trig:['Medication by mouth to a casualty who cannot swallow (unconscious or in shock)','دواء بالفم لمصاب لا يستطيع البلع (فاقد الوعي أو في صدمة)'],say:['Oral medication given to a casualty who cannot swallow.','دواء بالفم لمصاب لا يستطيع البلع.']},
@@ -363,7 +391,8 @@ const pErr=()=>clamp((noise()-75)/60,0,.7);
 const tqAge=q=>S.t-q.t;
 const live=q=>!q.conv;
 const nextUnre=()=>S.tqs.find(q=>!q.re&&!q.conv);
-const tensionActive=()=>!!(S.f.chest&&S.seal&&!S.decomp&&S.t>=S.seal.t+S.f.tensionAfter);
+const tensionActive=()=>!!(!S.decomp&&((S.f.chest&&S.seal&&S.t>=S.seal.t+S.f.tensionAfter)||(S.f.ptx&&S.t>=S.sc.t0+S.f.ptx.at)||(S.arrest&&!S.rosc)));
+const inArrest=()=>!!(S.arrest&&!S.rosc);
 const LIMBNM={legR:K('Right leg','الساق اليمنى'),legL:K('Left leg','الساق اليسرى'),armR:K('Right arm','الذراع اليمنى'),armL:K('Left arm','الذراع اليسرى')};
 const limbs=()=>S.f.limbs||[];
 const limbBleeding=l=>!S.tqs.some(q=>q.limb===l.id&&!q.fail);
@@ -371,29 +400,31 @@ const bleedingLimbs=()=>limbs().filter(limbBleeding);
 const bleeding=()=>!!(bleedingLimbs().length||(S.f.junc&&!S.jctl));
 const BV=5.0;
 const pct=()=>S.ph?Math.max(0,(S.ph.lost-S.ph.given)/BV*100):0;
-const airwayBad=()=>S.f.airway==='unresponsive'&&S.npa==null&&!(S.vis&&S.vis.npa);
+const airwayBad=()=>(S.f.airway==='unresponsive'&&S.npa==null&&!(S.vis&&S.vis.npa))||(S.f.vomit&&S.suct==null)||(S.f.obstructs&&S.cric==null);
 function rates(){const f=S.f;let r=0;
  for(const l of bleedingLimbs())r+=l.r||.0028;
- if(f.junc&&!S.jctl)r+=S.press!=null?(S.node==='m_press'?.0003:.0008):.0035;
+ if(f.junc&&!S.jctl)r+=S.press!=null?(S.node==='m_press'?.0003:.0008):(f.jr||.0035);
  if(f.internal)r+=f.internal*(S.binder!=null?.4:1)*(S.txa!=null?.7:1);
  return r}
 function phys(){const p=pct(),t=S.ph?S.ph.tens:0,dead=S.ph&&S.ph.dead;
- let hr=78+1.9*Math.min(p,45)+30*t,sbp=124-Math.max(0,p-12)*2.6-45*t,rr=16+.32*p+16*t-(airwayBad()?7:0),sp=97-22*t-(airwayBad()?Math.min(33,11+((S.ph&&S.ph.aw)||0)/25):0)-(p>38?4:0)-(S.f.chest&&!S.seal?3:0)-(S.f.smoke&&S.o2==null?3:0)+(S.o2!=null?3:0);
- if(dead){hr=0;sbp=0;rr=0;sp=0}
+ let hr=78+1.9*Math.min(p,45)+30*t,sbp=124-Math.max(0,p-12)*2.6-45*t,rr=16+.32*p+16*t-(airwayBad()?7:0),sp=97-22*t-(airwayBad()?Math.min(33,11+((S.ph&&S.ph.aw)||0)/25):0)-(p>38?4:0)-(S.f.chest&&!S.seal?3:0)-(S.f.smoke&&S.o2==null?3:0)+(S.o2!=null?3:0)-(S.f.blastLung?9:0)-(S.f.flail?(S.flailDone!=null?6:8):0)-(S.f.exit&&S.seal2==null?3:0);
+ rr+=(S.f.blastLung?8:0)+(S.f.flail?10:0);
+ if(dead||inArrest()){hr=0;sbp=0;rr=0;sp=0}
  return {hr:Math.round(Math.min(165,hr)),sbp:Math.round(Math.max(0,sbp)),dbp:Math.round(Math.max(0,sbp*.62)),rr:Math.round(Math.max(0,rr)),spo2:Math.round(Math.max(0,Math.min(100,sp))),temp:S.ph?S.ph.temp:36.6,pct:p}}
 const shockActive=()=>{if(!S.ph)return false;const v=phys();return v.sbp<90||pct()>30};
 const txaInd=()=>!!(S.f.shock||S.f.tbi||S.f.chest||S.f.evis||S.f.amp||S.f.internal);
 const canSwallow=()=>S.f.airway==='talking'&&!shockActive();
-const o2Needed=()=>{const v=phys();return v.spo2<90||S.f.airway==='unresponsive'||shockActive()||!!S.f.tbi||!!S.f.smoke};
-const CAUSE={bleed:K('Cause: blood loss — the bleeding was not controlled in time.','السبب: فقدان الدم — لم يُسيطر على النزيف في الوقت المناسب.'),hypoxia:K('Cause: lack of oxygen — an airway or breathing problem was not treated.','السبب: نقص الأكسجين — لم تُعالج مشكلة مجرى الهواء أو التنفس.'),tension:K('Cause: untreated tension pneumothorax.','السبب: استرواح صدري ضاغط غير معالَج.')};
+const o2Needed=()=>{const v=phys();return v.spo2<90||!!S.f.blastLung||!!S.f.flail||S.f.airway==='unresponsive'||shockActive()||!!S.f.tbi||!!S.f.smoke};
+const CAUSE={bleed:K('Cause: blood loss — the bleeding was not controlled in time.','السبب: فقدان الدم — لم يُسيطر على النزيف في الوقت المناسب.'),hypoxia:K('Cause: lack of oxygen — an airway or breathing problem was not treated.','السبب: نقص الأكسجين — لم تُعالج مشكلة مجرى الهواء أو التنفس.'),tension:K('Cause: untreated tension pneumothorax.','السبب: استرواح صدري ضاغط غير معالَج.'),arrest:K('Cause: traumatic cardiac arrest — both sides of the chest were not decompressed in time.','السبب: توقف قلبي رضحي — لم يُخفَّف الضغط في جهتي الصدر في الوقت المناسب.')};
 function die(cause){const ph=S.ph;if(ph.dead)return;ph.dead={t:S.t,cause};S.errs.push({id:'DEATH',t:S.t,sev:'critical',live:true});log('SYS',J(K('The casualty has died.','توفي المصاب.'),CAUSE[cause]));try{navigator.vibrate&&navigator.vibrate([400,120,400])}catch(e){}if(!S.ff)goTo('dead')}
 function physStep(dt){const ph=S.ph;if(!ph||ph.dead)return;
  ph.lost+=rates()*dt;ph.aw=airwayBad()?(ph.aw||0)+dt:0;
  const want=(ph.units||0)*.5;if(ph.given<want)ph.given=Math.min(want,ph.given+dt*.0017);
- ph.tens=tensionActive()?Math.min(1,ph.tens+dt/150):0;ph.tfull=ph.tens>=1?(ph.tfull||0)+dt:0;
+ ph.tens=tensionActive()?Math.min(1,ph.tens+dt/150):0;if(tensionActive()&&S.tensOn==null)S.tensOn=S.t;ph.tfull=ph.tens>=1?(ph.tfull||0)+dt:0;
  ph.temp=Math.min(36.8,Math.max(31,ph.temp+(S.hypo==null?-dt/60*(.02+(pct()>20?.02:0)+(S.f.burn?.03:0)):dt/60*.01)));
  const v=phys();ph.hyp=v.sbp<45?ph.hyp+dt:0;ph.hpx=v.spo2<66?ph.hpx+dt:0;
- if(pct()>=50||ph.hyp>40)die('bleed');else if(ph.tfull>240)die('tension');else if(ph.hpx>120)die('hypoxia');
+ if(inArrest()){ph.hyp=0;ph.hpx=0;if(S.t-S.arrest>300)die('arrest')}
+ else if(pct()>=50||ph.hyp>40)die('bleed');else if(ph.tfull>240)die('tension');else if(ph.hpx>120)die('hypoxia');
  ph.hk=(ph.hk||0)+dt;if(ph.hk>=15){ph.hk=0;(S.hist=S.hist||[]).push({t:Math.round(S.t),hr:v.hr,sbp:v.sbp,spo2:v.spo2})}
 }
 function advance(sec){let left=sec;while(left>0&&!(S.ph&&S.ph.dead)){const d=Math.min(5,left);S.t+=d;physStep(d);left-=d;checkTimed()}}
@@ -448,19 +479,31 @@ const N={
  m_jchk:{sec:'M',sp:K('Bleeding controlled? Say: controlled, or bleeding.','هل توقف النزيف؟ قل: مسيطر، أو نزيف.'),p:K('Bleeding controlled?','هل توقف النزيف؟'),o:[
   {k:K('Controlled','مسيطر'),to:'a_start',act:()=>{S.jctl=S.t;log('VA',K('Pressure dressing over the packing. Junctional tourniquet if available.','ضماد ضاغط فوق الحشو. عاصبة وصلية إن توفرت.'))},go:()=>{if(nextUnre())return 'm_reass';mark('M');return 'a_start'}},
   {k:K('Bleeding','نزيف'),go:'m_junc'}]},
- a_start:{sec:'A',sp:K('Airway. Is the casualty talking? Say: talking, or unresponsive.','مجرى الهواء. هل يتكلم المصاب؟ قل: يتكلم، أو لا يستجيب.'),p:K('Airway. Is the casualty talking?','مجرى الهواء. هل يتكلم المصاب؟'),o:[
-  {k:K('Talking','يتكلم'),h:K('conscious, airway clear','واعٍ، مجرى الهواء سالك'),to:'r_start',chk:()=>S.f.airway!=='talking'?'ASSESS_AIRWAY':null,go:()=>{mark('A');return 'r_start'}},
-  {k:K('Unresponsive','لا يستجيب'),h:K('or altered','أو مشوش'),go:'a_unc'}]},
- a_unc:{sec:'A',sp:K('Chin lift, nasal airway. Breathing? Say: breathing, or obstructed.','ارفع الذقن، وضع أنبوباً أنفياً. هل يتنفس؟ قل: يتنفس، أو مسدود.'),p:K('Chin lift or jaw thrust. Nasopharyngeal airway. Is the casualty breathing?','رفع الذقن أو دفع الفك. أنبوب أنفي بلعومي. هل يتنفس المصاب؟'),o:[{k:K('Breathing','يتنفس'),go:'a_rec'},{k:K('Obstructed','مسدود'),h:K('not breathing past the NPA','لا يتنفس رغم الأنبوب'),go:'a_surg'}]},
+ a_start:{sec:'A',sp:K('Airway. Say: talking, compromised, or unresponsive.','مجرى الهواء. قل: يتكلم، أو مهدد، أو لا يستجيب.'),p:K('Airway. Is the casualty talking? Is the airway threatened by blood, swelling, burns or stridor?','مجرى الهواء. هل يتكلم المصاب؟ هل يهدد مجرى الهواء دمٌ أو تورم أو حروق أو صرير؟'),o:[
+  {k:K('Talking','يتكلم'),h:K('conscious, airway clear','واعٍ، مجرى الهواء سالك'),to:'r_start',chk:()=>S.f.airway!=='talking'&&S.f.airway!=='protect'?'ASSESS_AIRWAY':null,go:()=>{mark('A');return 'r_start'}},
+  {k:K('Compromised','مهدد'),h:K('conscious, but blood, swelling, burns or stridor','واعٍ، لكن مع دم أو تورم أو حروق أو صرير'),chk:()=>S.f.airway==='unresponsive'?'ASSESS_AIRWAY':null,go:'a_cons'},
+  {k:K('Unresponsive','لا يستجيب'),h:K('or altered','أو مشوش'),chk:()=>['protect','facial','burn','neck'].includes(S.f.airway)?'ASSESS_AIRWAY':null,go:'a_unc'}]},
+ a_unc:{sec:'A',sp:K('Chin lift, nasal airway. Breathing? Say: breathing, or obstructed.','ارفع الذقن، وضع أنبوباً أنفياً. هل يتنفس؟ قل: يتنفس، أو مسدود.'),p:K('Chin lift or jaw thrust. Nasopharyngeal airway. Is the casualty breathing?','رفع الذقن أو دفع الفك. أنبوب أنفي بلعومي. هل يتنفس المصاب؟'),o:[{k:K('Breathing','يتنفس'),chk:()=>S.f.vomit&&S.suct==null?'MISSED_VOMIT':null,go:'a_rec'},{k:K('Vomit','قيء'),h:K('vomit or blood in the mouth','قيء أو دم في الفم'),go:'a_vomit'},{k:K('Obstructed','مسدود'),h:K('not breathing past the NPA','لا يتنفس رغم الأنبوب'),chk:()=>S.f.vomit&&S.suct==null?'MISSED_VOMIT':null,go:'a_surg'}]},
+ a_cons:{sec:'A',sp:K('Let him sit up and lean forward, and suction. Still obstructed? Say: clear, or obstructed.','دعه يجلس وينحني إلى الأمام، واستخدم الشفط. هل لا يزال مسدوداً؟ قل: سالك، أو مسدود.'),p:K('Conscious casualty with a threatened airway. Let him sit up and lean forward, or take any position that best protects the airway. Suction blood and secretions. Still obstructed: gurgling, stridor, a changing voice, falling oxygen?','مصاب واعٍ مجرى هوائه مهدد. دعه يجلس وينحني إلى الأمام، أو يتخذ أي وضعية تحمي مجرى الهواء أفضل. اشفط الدم والإفرازات. هل لا يزال مسدوداً: قرقرة، صرير، تغير في الصوت، انخفاض في الأكسجين؟'),o:[
+  {k:K('Clear','سالك'),h:K('breathing easily in his position','يتنفس بسهولة في وضعيته'),to:'r_start',act:()=>{S.sitUp=S.t;S.suct=S.t},chk:()=>S.f.obstructs&&S.cric==null?'MISSED_OBSTRUCTION':null,go:()=>{mark('A');return 'r_start'}},
+  {k:K('Obstructed','مسدود'),h:K('obstruction persists','الانسداد مستمر'),act:()=>{S.sitUp=S.t;S.suct=S.t},chk:()=>S.f.obstructs?null:'FALSE_OBSTRUCTION',go:'a_surg'}]},
+ a_vomit:{sec:'A',sp:K('Roll him into the recovery position and suction the mouth. Say: cleared.','اقلبه إلى وضعية الإفاقة واشفط الفم. قل: نُظّف.'),p:K('Vomit in the airway. Roll him onto his side now, sweep and suction the mouth, then keep him in the recovery position. Say "cleared".','قيء في مجرى الهواء. اقلبه على جانبه فوراً، ونظّف الفم واشفطه، ثم أبقه في وضعية الإفاقة. قل "نُظّف".'),o:[
+  {k:K('Cleared','نُظّف'),to:'r_start',act:()=>{S.suct=S.t;S.npa=S.t},go:()=>{mark('A');return 'r_start'}}]},
  a_rec:{sec:'A',sp:K('Recovery position. Say: done.','وضعية الإفاقة. قل: تم.'),p:K('Recovery position. Say "done".','وضعية الإفاقة. قل "تم".'),o:[{k:K('Done','تم'),to:'r_start',act:()=>{S.npa=S.t},go:()=>{mark('A');return 'r_start'}}]},
  a_surg:{sec:'A',sp:K('Suction if you can. If the airway cannot be managed: surgical cricothyroidotomy, if trained. Say: secured.','استخدم الشفط إن أمكن. إن تعذّرت السيطرة على مجرى الهواء: بضع الغشاء الحلقي الدرقي جراحياً، إن كنت مدرَّباً. قل: مؤمّن.'),hold:1,p:K('Airway obstruction: suction if available. If it cannot be managed, surgical cricothyroidotomy (bougie-aided or open), confirm with EtCO2, lidocaine if conscious. Say "secured".','انسداد مجرى الهواء: استخدم الشفط إن توفر. إن تعذّرت السيطرة عليه، فبضع الغشاء الحلقي الدرقي جراحياً (بمساعدة البوجي أو بالطريقة المفتوحة)، وتأكد بقياس ثاني أكسيد الكربون، مع ليدوكايين إن كان واعياً. قل "مؤمّن".'),o:[
-  {k:K('Secured','مؤمّن'),crit:1,rb:()=>[`Airway secured at ${fmt(S.t)}.`,`أُمّن مجرى الهواء عند ${fmt(S.t)}.`],to:'r_start',act:()=>{S.npa=S.t},go:()=>{mark('A');return 'r_start'}}]},
- r_start:{sec:'R',sp:K('Respiration. Expose the chest. Open chest wound? Say: wound, or none.','التنفس. اكشف الصدر. هل يوجد جرح صدري مفتوح؟ قل: جرح، أو لا يوجد.'),p:K('Respiration. Expose the chest. Check front, back and armpits. Open chest wound?','التنفس. اكشف الصدر. افحص الأمام والظهر والإبطين. هل يوجد جرح صدري مفتوح؟'),o:[
+  {k:K('Secured','مؤمّن'),crit:1,rb:()=>[`Airway secured at ${fmt(S.t)}.`,`أُمّن مجرى الهواء عند ${fmt(S.t)}.`],to:'r_start',act:()=>{S.npa=S.t;S.cric=S.t},go:()=>{mark('A');return 'r_start'}}]},
+ r_start:{sec:'R',sp:K('Respiration. Expose the chest. Say: wound, flail, or none.','التنفس. اكشف الصدر. قل: جرح، أو سائب، أو لا يوجد.'),p:K('Respiration. Expose the chest. Check front, back and armpits. Open chest wound?','التنفس. اكشف الصدر. افحص الأمام والظهر والإبطين. هل يوجد جرح صدري مفتوح؟'),o:[
   {k:K('Wound','جرح'),h:K('open or sucking wound','جرح مفتوح أو ماص'),go:'r_seal'},
-  {k:K('None','لا يوجد'),h:K('no open wound','لا جرح مفتوح'),chk:()=>S.f.chest&&!S.seal?'MISSED_CHEST':null,go:'r_tension'}]},
+  {k:K('Flail','سائب'),h:K('a segment moves in on breathing in','جزء ينخفض مع الشهيق'),go:'r_flail'},
+  {k:K('None','لا يوجد'),h:K('no open wound','لا جرح مفتوح'),chk:()=>S.f.chest&&!S.seal?'MISSED_CHEST':S.f.flail&&S.flailDone==null?'MISSED_FLAIL':null,go:'r_tension'}]},
  r_seal:{sec:'R',sp:K('Vented chest seal. Say: sealed, or non-vented.','لاصقة صدر بصمام. قل: لُصقت، أو بلا صمام.'),p:K('Vented chest seal at the end of a breath out. Say "sealed", or "non-vented".','لاصقة صدر ذات صمام في نهاية الزفير. قل "لُصقت" أو "بلا صمام".'),o:[
-  {k:K('Sealed','لُصقت'),h:K('vented seal','لاصقة بصمام'),crit:1,rb:()=>[`Vented chest seal at ${fmt(S.t)}.`,`لاصقة صدر بصمام عند ${fmt(S.t)}.`],act:()=>{S.seal={t:S.t,v:1,last:S.t,burp:null};if(S.first.seal==null)S.first.seal=S.t},go:'r_tension'},
-  {k:K('Non-vented','بلا صمام'),h:K('occlusive, no valve','لاصقة محكمة دون صمام'),crit:1,rb:()=>[`Non-vented seal at ${fmt(S.t)}.`,`لاصقة بلا صمام عند ${fmt(S.t)}.`],act:()=>{S.seal={t:S.t,v:0,last:S.t,burp:null};if(S.first.seal==null)S.first.seal=S.t;flag('SEAL_NONVENTED')},go:'r_tension'}]},
+  {k:K('Sealed','لُصقت'),h:K('vented seal','لاصقة بصمام'),crit:1,rb:()=>[`Vented chest seal at ${fmt(S.t)}.`,`لاصقة صدر بصمام عند ${fmt(S.t)}.`],act:()=>{S.seal={t:S.t,v:1,last:S.t,burp:null};if(S.first.seal==null)S.first.seal=S.t},go:'r_back'},
+  {k:K('Non-vented','بلا صمام'),h:K('occlusive, no valve','لاصقة محكمة دون صمام'),crit:1,rb:()=>[`Non-vented seal at ${fmt(S.t)}.`,`لاصقة بلا صمام عند ${fmt(S.t)}.`],act:()=>{S.seal={t:S.t,v:0,last:S.t,burp:null};if(S.first.seal==null)S.first.seal=S.t;flag('SEAL_NONVENTED')},go:'r_back'}]},
+ r_back:{sec:'R',sp:K('Log-roll and check the back and armpits. Exit wound? Say: second wound, or none.','اقلبه ككتلة وافحص الظهر والإبطين. هل يوجد مخرج؟ قل: جرح ثانٍ، أو لا يوجد.'),p:K('Log-roll him. Check the back and both armpits for an exit wound. Seal any second wound with a vented seal.','اقلبه ككتلة واحدة. افحص الظهر والإبطين بحثاً عن مخرج. أغلق أي جرح ثانٍ بلاصقة ذات صمام.'),o:[
+  {k:K('Second wound','جرح ثانٍ'),h:K('exit wound, sealed','مخرج، أُغلق'),act:()=>{S.backChk=S.t;S.seal2=S.t},go:'r_tension'},
+  {k:K('None','لا يوجد'),h:K('back clear','الظهر سليم'),act:()=>{S.backChk=S.t},chk:()=>S.f.exit&&S.seal2==null?'MISSED_EXIT':null,go:'r_tension'}]},
+ r_flail:{sec:'R',sp:K('Flail segment. Position of comfort, oxygen when available, pain control, watch for tension. Say: done.','صدر سائب. وضعية الراحة، والأكسجين عند توفره، وتسكين الألم، وراقب الاسترواح الضاغط. قل: تم.'),p:K('Flail segment: let him take the position of comfort, or injured side down. Do not strap the chest. Oxygen when available, pain control, and watch for tension pneumothorax. Say "done".','صدر سائب: دعه يتخذ وضعية الراحة، أو على الجهة المصابة. لا تربط الصدر. الأكسجين عند توفره، وتسكين الألم، وراقب الاسترواح الضاغط. قل "تم".'),o:[
+  {k:K('Done','تم'),act:()=>{S.flailDone=S.t},go:'r_tension'}]},
  r_tension:{sec:'R',sp:K('Signs of tension pneumothorax? Say: signs, or none.','هل توجد علامات استرواح صدري ضاغط؟ قل: علامات، أو لا يوجد.'),p:K('Tension signs? Torso trauma or blast, plus any of: worsening breathing, fast breathing, absent breath sounds on one side, oxygen under 90, shock, or cardiac arrest.','علامات الاسترواح الضاغط؟ إصابة في الجذع أو انفجار، مع أي مما يلي: ضيق تنفس متزايد، تسرع التنفس، غياب أصوات التنفس في جهة، تشبع أكسجين أقل من 90، صدمة، أو توقف قلبي.'),o:[
   {k:K('Signs','علامات'),to:'r_burp / r_ndc',chk:()=>tensionActive()?null:'FALSE_TENSION',go:()=>S.seal&&!S.seal.burp?'r_burp':'r_ndc'},
   {k:K('None','لا يوجد'),to:'return / c_start',chk:()=>tensionActive()?'MISSED_TENSION':null,act:()=>{if(S.seal)S.seal.last=S.t},go:()=>{mark('R');return back()}}]},
@@ -469,10 +512,10 @@ const N={
   {k:K('No change','لا تغيير'),act:()=>{S.seal.burp=S.seal.last=S.t},go:'r_ndc'},
   {k:K('Removed','أُزيلت'),h:K('seal off, no change','أُزيلت اللاصقة، دون تغيير'),act:()=>{S.seal.burp=S.seal.last=S.t;S.seal.off=1},go:'r_ndc'},
   {k:K('Skip','مباشرة'),h:K('straight to the needle','مباشرة إلى الإبرة'),go:'r_ndc'}]},
- r_ndc:{sec:'R',sp:K('Needle decompression: fifth space, anterior axillary line, or second space, midclavicular. Say: decompressed.','تخفيف الضغط بالإبرة: المسافة الخامسة على الخط الإبطي الأمامي، أو الثانية على خط منتصف الترقوة. قل: خُفِّف.'),hold:1,p:K('Needle decompression. 10 or 14 gauge, 3.25 inch. Fifth space anterior axillary line, or second space midclavicular line. Perpendicular, over the top of the lower rib, never medial to the nipple line. Insert to the hub, hold 5 to 10 seconds, remove the needle and leave the catheter. Say "decompressed".','تخفيف الضغط بالإبرة. إبرة 10 أو 14 بطول 3.25 إنش. المسافة الضلعية الخامسة على الخط الإبطي الأمامي، أو الثانية على خط منتصف الترقوة. عمودياً، فوق الحافة العلوية للضلع السفلي، ولا تُدخلها إنسياً لخط الحلمة. أدخلها حتى القاعدة، وثبّتها 5 إلى 10 ثوانٍ، ثم اسحب الإبرة واترك القثطار. قل "خُفِّف".'),dyn:()=>S.ndc===1?K('Second attempt: same side, the site not used before, new needle.','المحاولة الثانية: الجهة نفسها، الموضع الذي لم يُستخدم، وإبرة جديدة.'):'',o:[
-  {k:K('Decompressed','خُفِّف'),crit:1,rb:()=>[`Needle decompression ${S.ndc+1} at ${fmt(S.t)}.`,`تخفيف الضغط بالإبرة رقم ${S.ndc+1} عند ${fmt(S.t)}.`],act:()=>{if(S.seal&&!S.seal.burp)flag('SEAL_BURP');S.ndc++;if(S.first.ndc==null)S.first.ndc=S.t;S.decomp=1;if(S.seal)S.seal.last=S.t},go:'r_nchk'}]},
+ r_ndc:{sec:'R',dyn:()=>!S.ndc?'':S.f.arrest||S.arrest?K('Second needle: the OTHER side of the chest.','الإبرة الثانية: الجهة الأخرى من الصدر.'):K('Second needle: use the other site — 5th space anterior axillary line if you used the 2nd space, or the reverse.','الإبرة الثانية: استخدم الموضع الآخر — المسافة الخامسة على الخط الإبطي الأمامي إن استخدمت الثانية، أو العكس.'),sp:K('Needle decompression: fifth space, anterior axillary line, or second space, midclavicular. Say: decompressed.','تخفيف الضغط بالإبرة: المسافة الخامسة على الخط الإبطي الأمامي، أو الثانية على خط منتصف الترقوة. قل: خُفِّف.'),hold:1,p:K('Needle decompression. 10 or 14 gauge, 3.25 inch. Fifth space anterior axillary line, or second space midclavicular line. Perpendicular, over the top of the lower rib, never medial to the nipple line. Insert to the hub, hold 5 to 10 seconds, remove the needle and leave the catheter. Say "decompressed".','تخفيف الضغط بالإبرة. إبرة 10 أو 14 بطول 3.25 إنش. المسافة الضلعية الخامسة على الخط الإبطي الأمامي، أو الثانية على خط منتصف الترقوة. عمودياً، فوق الحافة العلوية للضلع السفلي، ولا تُدخلها إنسياً لخط الحلمة. أدخلها حتى القاعدة، وثبّتها 5 إلى 10 ثوانٍ، ثم اسحب الإبرة واترك القثطار. قل "خُفِّف".'),dyn:()=>S.ndc===1?K('Second attempt: same side, the site not used before, new needle.','المحاولة الثانية: الجهة نفسها، الموضع الذي لم يُستخدم، وإبرة جديدة.'):'',o:[
+  {k:K('Decompressed','خُفِّف'),crit:1,rb:()=>[`Needle decompression ${S.ndc+1} at ${fmt(S.t)}.`,`تخفيف الضغط بالإبرة رقم ${S.ndc+1} عند ${fmt(S.t)}.`],act:()=>{if(S.seal&&!S.seal.burp)flag('SEAL_BURP');S.ndc++;if(S.first.ndc==null)S.first.ndc=S.t;if(S.ndc>=(S.f.ndcNeed||1))S.decomp=1;if(S.seal)S.seal.last=S.t;if(S.decomp&&S.arrest&&!S.rosc){S.rosc=S.t;log('SYS',K('A carotid pulse is back and he is gasping again.','عاد النبض السباتي وعاد يلهث.'))}},go:'r_nchk'}]},
  r_nchk:{sec:'R',sp:K('Better? Say: improved, or no change.','هل تحسّن؟ قل: تحسّن، أو لا تغيير.'),p:K('Better? Breathing, oxygen and radial pulse.','هل تحسّن؟ التنفس والأكسجين والنبض الكعبري.'),o:[
-  {k:K('Improved','تحسّن'),to:'return / c_start',go:()=>{mark('R');return back()}},
+  {k:K('Improved','تحسّن'),to:'return / c_start',chk:()=>tensionActive()?'MISSED_TENSION':null,go:()=>{mark('R');return back()}},
   {k:K('No change','لا تغيير'),to:'r_ndc / c_start',go:()=>{if(S.ndc>=2){flag('NDC_MAX');mark('R');return back()}return 'r_ndc'}}]},
  c_pelvis:{sec:'C',sp:K('Pelvic binder? Say: binder, or not needed.','حزام الحوض؟ قل: حزام، أو لا حاجة.'),p:K('Pelvic binder for severe blunt or blast injury with any of: pelvic pain, major lower-limb amputation or near-amputation, signs of pelvic fracture, unconsciousness, or shock.','حزام الحوض للإصابة الرضّية أو الانفجارية الشديدة مع أيٍّ مما يلي: ألم الحوض، أو بتر كبير أو شبه بتر في الطرف السفلي، أو علامات كسر الحوض، أو فقدان الوعي، أو الصدمة.'),o:[
   {k:K('Binder','حزام'),h:K('pelvic binder on','حزام الحوض'),act:()=>{S.binder=S.t},go:'c_start'},
@@ -565,7 +608,7 @@ function newRun(){
  log('SYS',J(sc.name,[`Injury clock at ${fmt(S.t)}.`,`ساعة الإصابة عند ${fmt(S.t)}.`]));
  render();
 }
-function goTo(id){if(id==='tfc_start'&&S.f&&S.f.tqFail&&!S.failQ&&!S.ff){S.node=id;if(tqFailCheck(1))return}S.node=id;S.pend=null;const n=N[id];if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});log('VA',J(n.p,n.dyn?n.dyn():''));speak(PS(n));render();if(id==='end'&&!S.done){S.done=true;if($('#train').value==='off')debrief();else scoreRun()}}
+function goTo(id){if(id==='r_start'&&S.f&&S.f.arrest&&!S.arrest&&!(S.ph&&S.ph.dead)){S.arrest=S.t;flag('ARREST')}if(id==='tfc_start'&&S.f&&S.f.tqFail&&!S.failQ&&!S.ff){S.node=id;if(tqFailCheck(1))return}S.node=id;S.pend=null;const n=N[id];if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});log('VA',J(n.p,n.dyn?n.dyn():''));speak(PS(n));render();if(id==='end'&&!S.done){S.done=true;if($('#train').value==='off')debrief();else scoreRun()}}
 function start(silent){if(S.run)return;S.run=true;wake();if(inMode()==='hands'&&!micBlock()&&!conv){conv=true;startRec()}if(S.tierAt==null){S.tierAt=tier();S.noiseAt=$('#inmode')&&$('#inmode').value!=='tap'?'mic':noise()}runLbl();const n=N[S.node];if(!silent)speak(PS(n),1)}
 const runLbl=()=>$('#run').textContent=tr(S.run?UI.pause:S.tierAt!=null?UI.resume:UI.start);
 function press(i){
@@ -604,8 +647,8 @@ function checkTimed(){
 }
 
 function vitals(){const v=phys(),p=v.pct,dead=S.ph&&S.ph.dead;
- const rad=dead||v.sbp<70?K('Absent','غائب'):v.sbp<90?K('Weak','ضعيف'):K('Strong','قوي');
- const ment=dead?K('No response','لا استجابة'):(v.sbp<55||p>42)?K('Unresponsive','لا يستجيب'):S.f.airway==='unresponsive'?K('Pain only','للألم فقط'):(p>30||v.sbp<80)?K('Confused','مشوش'):S.f.tbi?K('GCS 13','غلاسكو 13'):p>15?K('Anxious','قلق'):K('Alert','واعٍ');
+ const rad=dead||inArrest()||v.sbp<70?K('Absent','غائب'):v.sbp<90?K('Weak','ضعيف'):K('Strong','قوي');
+ const ment=dead||inArrest()?K('No response','لا استجابة'):(v.sbp<55||p>42)?K('Unresponsive','لا يستجيب'):S.f.airway==='unresponsive'?K('Pain only','للألم فقط'):(p>30||v.sbp<80)?K('Confused','مشوش'):S.f.tbi?K('GCS 13','غلاسكو 13'):p>15?K('Anxious','قلق'):K('Alert','واعٍ');
  return [[K('HR','النبض'),v.hr,v.hr>120||v.hr<50,'hr'],[K('SpO2','تشبع O2'),v.spo2+'%',v.spo2<90,'spo2'],[K('RR','التنفس'),v.rr,v.rr>30||v.rr<10,'rr'],[K('Radial','الكعبري'),rad,rad[0]!=='Strong','radial'],[K('Mental','الوعي'),ment,ment[0]!=='Alert','mental'],[K('BP','الضغط'),v.sbp+'/'+v.dbp,v.sbp<90,'bp'],[K('Temp','الحرارة'),v.temp.toFixed(1)+'°',v.temp<36,'temp']];
 }
 function wounds(){
@@ -625,6 +668,18 @@ function wounds(){
  if(S.f.smoke)w.push(K('Airway: hoarse voice, soot around the nose and mouth','مجرى الهواء: صوت أجش، وسخام حول الأنف والفم'));
  if(S.f.tbi)w.push(K('Head: scalp wound or swelling, drowsy, pupils equal','الرأس: جرح أو تورم في فروة الرأس، نعسان، الحدقتان متساويتان'));
  if(S.f.airway==='unresponsive')w.push(S.npa!=null?K('Airway: NPA in, recovery position','مجرى الهواء: أنبوب أنفي بلعومي، وضعية الإفاقة'):K('Airway: snoring, tongue falling back','مجرى الهواء: شخير، واللسان يرتد للخلف'));
+ const fa=S.f.airway;
+ if(fa==='facial')w.push(S.cric!=null?K('Face: shattered jaw; cricothyroidotomy in','الوجه: فك مهشم؛ بضع الغشاء الحلقي الدرقي مركّب'):K('Face: shattered jaw, blood pooling in the mouth, gurgling','الوجه: فك مهشم، ودم يتجمع في الفم، مع قرقرة'));
+ if(fa==='burn')w.push(S.cric!=null?K('Airway: cricothyroidotomy in','مجرى الهواء: بضع الغشاء الحلقي الدرقي مركّب'):K('Airway: stridor, voice fading, singed nasal hair','مجرى الهواء: صرير، والصوت يخفت، وشعر الأنف محروق'));
+ if(fa==='neck')w.push(S.cric!=null?K('Neck: swelling; cricothyroidotomy in below it','الرقبة: تورم؛ بضع الغشاء الحلقي الدرقي مركّب تحته'):K('Neck: expanding swelling, voice changing, noisy breathing','الرقبة: تورم يكبر، وتغير في الصوت، وتنفس صاخب'));
+ if(fa==='protect')w.push(K('Face: fragment wounds to both cheeks and the nose, talking clearly, spitting blood','الوجه: جروح شظايا في الخدين والأنف، يتكلم بوضوح ويبصق الدم'));
+ if(S.f.vomit)w.push(S.suct!=null?K('Mouth: cleared, on his side','الفم: نُظّف، وهو على جانبه'):K('Mouth: vomit pooling, gurgling','الفم: قيء متجمع، مع قرقرة'));
+ if(S.f.ptx){const sd=S.f.ptx.side==='R'?K('right','اليمنى'):K('left','اليسرى');w.push([`Chest: bruising over the ${sd[0]} ribs, no open wound${tensionActive()?' — breath sounds absent on that side, rising distress':S.decomp?' — needle decompressed':''}`,`الصدر: كدمات فوق الأضلاع ${sd[1]}، دون جرح مفتوح${tensionActive()?' — أصوات التنفس غائبة في تلك الجهة، وضيق متزايد':S.decomp?' — خُفّف الضغط بالإبرة':''}`])}
+ if(S.f.exit&&S.backChk!=null)w.push(S.seal2!=null?K('Back: exit wound below the right shoulder blade, sealed','الظهر: مخرج تحت لوح الكتف الأيمن، أُغلق'):K('Back: exit wound below the right shoulder blade, open','الظهر: مخرج تحت لوح الكتف الأيمن، مفتوح'));
+ if(S.f.flail)w.push(S.flailDone!=null?K('Left chest: flail segment, position of comfort','الجهة اليسرى من الصدر: صدر سائب، في وضعية الراحة'):K('Left chest: a segment moves in as he breathes in, crackling under the fingers','الجهة اليسرى من الصدر: جزء ينخفض مع الشهيق، مع طقطقة تحت الأصابع'));
+ if(S.f.blastLung)w.push(K('Chest: no wounds; fast breathing, coughing blood-stained froth','الصدر: لا جروح؛ تنفس سريع، وسعال مع رغوة مدماة'));
+ if(S.f.arrest&&S.arrest!=null)w.push(S.rosc!=null?K('Circulation: pulse back after decompressing both sides','الدورة الدموية: عاد النبض بعد تخفيف الضغط في الجهتين'):K('No pulse, not breathing','لا نبض ولا تنفس'));
+ if(S.f.arrest)w.push(K('Abdomen: gunshot wound, distended','البطن: طلق ناري، منتفخ'));
  if(S.hypo)w.push(K('Hypothermia kit on','عدة الوقاية من انخفاض الحرارة مركّبة'));
  return w;
 }
@@ -711,12 +766,21 @@ function trainScore(){
  else add('M',K('Hemorrhage control','السيطرة على النزيف'),8,8,K('Nothing to control.','لا شيء يستدعي السيطرة.'));
  const md=['SEQ_TQ_REASSESS','JUNC_PRESSURE','TQ_CONV_TIER','TQ_6H_CONV','CONV_CONTRA','TQ_REASSESS_OVERDUE'].filter(x=>n(x));
  add('M',K('Tourniquet and pressure discipline','انضباط العاصبة والضغط'),7,7-4*md.length,md.length?[0,1].map(i=>(i?'مخالفات: ':'Flagged: ')+md.map(x=>SHORT[x][i]).join(i?'، ':', ')+'.'):K('No gate or sequence flags.','لا مخالفات منع أو تسلسل.'));
- add('A',K('Airway assessment','تقييم مجرى الهواء'),8,n('ASSESS_AIRWAY')?0:8,n('ASSESS_AIRWAY')?K('Called "talking" for an unresponsive casualty.','قال "يتكلم" لمصاب لا يستجيب.'):OK);
- add('A',K('Airway intervention','تدخل مجرى الهواء'),7,f.airway==='unresponsive'?(S.npa!=null?7:0):7,f.airway==='unresponsive'?(S.npa!=null?K('Airway opened and positioned.','فُتح مجرى الهواء ووُضع المصاب بالوضعية.'):K('No airway adjunct or positioning.','لا أداة لمجرى الهواء ولا وضعية.')):K('None needed.','لا حاجة.'));
+ add('A',K('Airway assessment','تقييم مجرى الهواء'),8,n('ASSESS_AIRWAY')||n('MISSED_OBSTRUCTION')?0:8,n('ASSESS_AIRWAY')?K('Airway status called wrongly.','قُيّمت حالة مجرى الهواء بشكل خاطئ.'):n('MISSED_OBSTRUCTION')?K('Called the airway clear while it was obstructed.','اعتبر مجرى الهواء سالكاً وهو مسدود.'):OK);
+ {const fa=f.airway;let g=7,why=K('None needed.','لا حاجة.');
+  if(f.obstructs){g=S.cric!=null?7:0;why=S.cric!=null?[`Surgical airway at ${fmt(S.cric)}.`,`مجرى هواء جراحي عند ${fmt(S.cric)}.`]:K('Obstruction never relieved.','لم يُرفع الانسداد.')}
+  else if(f.vomit){g=S.suct!=null?7:S.npa!=null?3:0;why=S.suct!=null?K('Rolled and suctioned.','قُلب وشُفط.'):K('Vomit not cleared.','لم يُنظّف القيء.')}
+  else if(fa==='unresponsive'){g=S.npa!=null?7:0;why=S.npa!=null?K('Airway opened and positioned.','فُتح مجرى الهواء ووُضع المصاب بالوضعية.'):K('No airway adjunct or positioning.','لا أداة لمجرى الهواء ولا وضعية.')}
+  else if(fa==='protect'){const bad=n('FALSE_OBSTRUCTION')||S.npa!=null;g=bad?0:7;why=bad?K('Unnecessary adjunct or surgical airway.','أداة أو مجرى هواء جراحي غير ضروري.'):K('Allowed to protect his own airway.','تُرك يحمي مجرى هوائه بنفسه.')}
+  add('A',K('Airway intervention','تدخل مجرى الهواء'),7,g,why)}
  add('R',K('Open chest wound','الجرح الصدري المفتوح'),8,n('MISSED_CHEST')?0:8,n('MISSED_CHEST')?K('Missed the open chest wound.','فات اكتشاف الجرح الصدري المفتوح.'):f.chest?K('Found and sealed.','اكتُشف ولُصق.'):K('Correctly cleared.','استُبعد بشكل صحيح.'));
+ if(f.chest)add('R',K('Back and armpits checked','فحص الظهر والإبطين'),3,n('MISSED_EXIT')?0:S.backChk!=null?3:0,n('MISSED_EXIT')?K('Exit wound missed.','فات المخرج.'):S.backChk!=null?(S.seal2!=null?K('Exit wound found and sealed.','اكتُشف المخرج وأُغلق.'):K('Checked.','فُحص.')):K('Back not checked.','لم يُفحص الظهر.'));
+ if(f.flail)add('R',K('Flail segment','الصدر السائب'),4,S.flailDone!=null?4:0,S.flailDone!=null?K('Recognised and positioned.','اكتُشف ووُضع بالوضعية.'):K('Not recognised.','لم يُكتشف.'));
+ if(f.arrest)add('R',K('Traumatic arrest: both sides decompressed','التوقف الرضحي: تخفيف الضغط في الجهتين'),6,S.rosc!=null?6:0,S.rosc!=null?[`Both sides done ${fmt(S.rosc-S.arrest)} after the arrest.`,`نُفّذت الجهتان بعد ${fmt(S.rosc-S.arrest)} من التوقف.`]:K('Not done.','لم يُنفَّذ.'));
+ else if((f.ndcNeed||1)>1)add('R',K('Second decompression after a failed first','تخفيف ثانٍ بعد فشل الأول'),4,S.decomp?4:0,S.decomp?K('Repeated at the other site; tension relieved.','أُعيد في الموضع الآخر؛ زال الاسترواح.'):K('Tension never relieved.','لم يزل الاسترواح.'));
  add('R',K('Tension judgement','الحكم على الاسترواح'),7,7-7*Math.min(1,n('MISSED_TENSION'))-3*Math.min(1,n('FALSE_TENSION')),n('MISSED_TENSION')?K('Said "none" or "improved" while tension was present.','قال "لا يوجد" أو "تحسّن" مع وجود استرواح ضاغط.'):n('FALSE_TENSION')?K('Reported tension that was not there.','أبلغ عن استرواح غير موجود.'):K('Correct calls.','قرارات صحيحة.'));
  let tq=5-2*n('SEAL_BURP')-n('SEAL_NONVENTED');const tn=[];if(n('SEAL_BURP'))tn.push(K('needle before burping or removing the seal','الإبرة قبل تنفيس اللاصقة أو إزالتها'));if(n('SEAL_NONVENTED'))tn.push(K('non-vented seal','لاصقة بلا صمام'));
- const on=f.chest&&S.seal?S.seal.t+f.tensionAfter:null;
+ const on=S.tensOn!=null?S.tensOn:f.ptx?S.sc.t0+f.ptx.at:f.arrest?S.arrest:f.chest&&S.seal?S.seal.t+f.tensionAfter:null;
  if(on!=null&&S.t>=on){const d=(S.first.ndc!=null?S.first.ndc:S.t)-on;if(d>120){tq-=2;tn.push([`${fmt(d)} from tension onset to needle`,`${fmt(d)} من بدء الاسترواح حتى الإبرة`])}}
  add('R',K('Seal and needle technique','تقنية اللاصقة والإبرة'),5,tq,tn.length?[0,1].map(i=>(i?'مخالفات: ':'Flagged: ')+tn.map(x=>x[i]).join(i?'، ':', ')+'.'):K('Clean.','سليم.'));
  add('C',K('Shock recognition','اكتشاف الصدمة'),8,n('MISSED_SHOCK')?0:8,n('MISSED_SHOCK')?K('Said "no shock" with shock present.','قال "لا صدمة" مع وجود صدمة.'):OK);
@@ -926,6 +990,7 @@ const ALT={
  'Monitor on':[['monitor on','monitor','monitoring'],['المراقبه','مراقبه','الشاشه']],Mild:[['mild','minor','can fight'],['خفيف','بسيط']],Severe:[['severe','bad','cannot fight'],['شديد','قوي']],
  'Ketamine given':[['ketamine given','ketamine'],['اعطي الكيتامين','كيتامين']],Oral:[['oral','by mouth','cefadroxil','pills'],['بالفم','فموي','حبوب']],IV:[['iv','i v','intravenous','ceftriaxone','injection'],['وريدي','بالوريد','ابره','سيفترياكسون']],
  Covered:[['covered','cover it'],['غطيت','غطيتها']],'Pushed back':[['pushed back','push back','put back'],['اعيدت','رجعتها']],'Start fluids':[['start fluids','fluids'],['ابدا السوائل','سوائل']],
+ 'Compromised':[['compromised','threatened','airway problem','problem'],['مهدد','مهدّد','خطر','مشكلة']],'Clear':[['clear','open','fine'],['سالك','مفتوح']],'Vomit':[['vomit','vomiting','sick'],['قيء','ترجيع','استفراغ']],'Cleared':[['cleared','clean','suctioned'],['نظف','نظفت','تنظف']],'Flail':[['flail','flail chest','paradoxical'],['سائب','صدر سائب']],'Second wound':[['second wound','exit wound','exit','back wound'],['جرح ثاني','جرح ثان','مخرج']],
  'Two fifty':[['two fifty','250','two hundred fifty'],['مئتان وخمسون','ميتين وخمسين','250']],'One twenty five':[['one twenty five','125','one hundred twenty five'],['مئه وخمسه وعشرون','125']],'Five hundred':[['five hundred','500'],['خمسمئه','خمسمية','500']],
  'Three hundred':[['three hundred','300'],['ثلاثمئه','ثلاثمية','300']],'One fifty':[['one fifty','150','one hundred fifty'],['مئه وخمسون','ميه وخمسين','150']],'Six hundred':[['six hundred','600'],['ستمئه','ستمية','600']],
  Dressed:[['dressed','dressing done'],['ضمدت','ضمدتها']],Splinted:[['splinted','splint'],['جبيره','جبرت']],Sent:[['sent','send','request sent'],['ارسل','ارسلت']],

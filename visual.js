@@ -25,6 +25,8 @@ const SC={
  nearamp:{limbs:[{limb:'legL',near:1,wound:{seg:'lower',u:.4}}]},
  burnbleed:{burn:1,limbs:[{limb:'legR',wound:{seg:'upper',u:.55}}]},
  tbishock:{head:1,limbs:[{limb:'legL',amp:{seg:'lower',u:.4}}]},
+ facegsw:{face:1},airburn:{burn:1,soot:1},neckwound:{neck:1},vomit:{vomit:1},faceprotect:{face:2},
+ blunttension:{ptx:'R'},ndcfail:{ptx:'L'},arrest:{chest:'R',abd:1},exitwound:{chest:'R'},blastlung:{soot:1},flail:{flail:'L'},
  pelvis:{pelvic:1},
  evis:{evis:1},
  eye:{eye:1},
@@ -88,6 +90,8 @@ const MAT={
  bloodbag:new T.MeshStandardMaterial({color:0x8d0f19,roughness:.3,transparent:true,opacity:.9}),
  blanket:new T.MeshStandardMaterial({color:0xc9ccd0,metalness:.85,roughness:.35,transparent:true,opacity:.6}),
  hand:new T.MeshStandardMaterial({color:0xb98d6c,roughness:.7}),
+ vomit:new T.MeshStandardMaterial({color:0xb5a05a,roughness:.4,transparent:true,opacity:.9}),
+ soot:new T.MeshStandardMaterial({color:0x1d1a17,roughness:1,transparent:true,opacity:.7}),
  bruise:new T.MeshStandardMaterial({color:0x5b3a63,roughness:.8,transparent:true,opacity:.75}),
  bowel:new T.MeshStandardMaterial({color:0xd98a8a,roughness:.35}),
  burnt:new T.MeshStandardMaterial({color:0x5a2418,roughness:.95}),
@@ -124,7 +128,7 @@ function build(){
  fig.add(capsule(P(0,.12,.6),P(0,.12,.69),.05,MAT.skin,{part:'neck'}));
  headM=sphere(P(0,.12,.79),.105,MAT.skin,{part:'head'});fig.add(headM);
  const hel=new T.Mesh(new T.SphereGeometry(.12,24,14,0,Math.PI*2,0,Math.PI*.5),MAT.helmet);hel.position.set(0,.115,.795);hel.quaternion.setFromUnitVectors(UP,P(0,-.62,.78).normalize());hel.castShadow=true;noPick(hel);fig.add(hel);
- const unresp=S().f.airway==='unresponsive';
+ const unresp=S().f.airway==='unresponsive';/* arrest closes the eyes via the dead look */
  for(const s of[-1,1]){const e=sphere(P(s*.036,.212,.81),.012,MAT.eye);noPick(e);if(unresp)e.scale.y=.25;eyes.push(e);fig.add(e)}
  const nose=new T.Mesh(new T.ConeGeometry(.016,.04,10),MAT.skin);nose.position.set(0,.228,.775);nose.rotation.x=-Math.PI/2*0+0;nose.userData={part:'head'};fig.add(nose);
  if(unresp)fig.rotation.set(0,0,0),headM.rotation.z=.25;
@@ -156,6 +160,15 @@ function build(){
  if(sc.eye){const e=eyes[0];e.material=MAT.wound;e.scale.set(1.4,.6,1.4);const lac=limbPt('armL','lower',.5).add(P(0,.045,0));wmark(lac,.014)}
  if(sc.burn){for(const l of['armR','armL'])for(const seg of['upper','lower']){const [a,b]=segEnds(l,seg);const c=capsule(a.clone().lerp(b,.08),a.clone().lerp(b,.92),segR(l,seg)*1.06,MAT.burnt);noPick(c);fig.add(c)}const ch=new T.Mesh(new T.CylinderGeometry(.16,.16,.01,24),MAT.burnt);ch.position.copy(surf(0,.36,[torso]));ch.scale.set(1.1,1,1);noPick(ch);fig.add(ch);for(let i=0;i<10;i++){const s2=new T.Mesh(new T.SphereGeometry(.012,8,6),MAT.white);s2.position.copy(surf((rnd()-.5)*.25,.28+rnd()*.15,[torso]));s2.scale.y=.4;noPick(s2);fig.add(s2)}}
  if(sc.head){const p=SURF.head;wmark(p,.03).scale.set(1.6,.4,1.1)}
+ const flat=(p,r,m,sx=1,sz=1)=>{const b=new T.Mesh(new T.SphereGeometry(r,14,10),m);b.position.copy(p);b.scale.set(sx,.25,sz);noPick(b);fig.add(b);return b};
+ if(sc.face===1){wmark(P(0,.198,.762),.03).scale.set(1.5,.45,1);flat(P(0,.2,.735),.03,MAT.wound,1.2,1.4)}
+ if(sc.face===2){for(const s of[-1,1])wmark(P(s*.046,.204,.79),.011);wmark(P(.006,.222,.8),.009)}
+ if(sc.soot){flat(P(0,.214,.792),.03,MAT.soot,1.3,.8);flat(P(0,.205,.765),.022,MAT.soot)}
+ if(sc.vomit)flat(P(-.035,.19,.765),.03,MAT.vomit,1.2,1.6);
+ if(sc.neck){const p=P(.018,.168,.64);flat(p.clone().add(P(0,-.004,0)),.045,MAT.bruise,1,1.1);wmark(p,.014);woundPts.junc=p}
+ if(sc.ptx){flat(surf(sideX(sc.ptx)*.15,.36,[torso]),.06,MAT.bruise,1,1.3)}
+ if(sc.flail){flat(surf(sideX(sc.flail)*.15,.33,[torso]),.07,MAT.bruise,1,1.4)}
+ if(sc.abd){wmark(surf(.03,.16,[torso]),.016)}
  // blood pools (start small, grow while bleeding)
  const pool=(p,key)=>{const m=new T.Mesh(new T.CircleGeometry(1,40),MAT.blood);m.rotation.x=-Math.PI/2;m.position.set(p.x+(p.x<0?-.06:.06),.003,p.z);m.scale.setScalar(.02);m.userData.key=key;noPick(m);fx.add(m);pools.push(m)};
  for(const l in woundPts.limbs)pool(woundPts.limbs[l],'L:'+l);if(woundPts.junc)pool(woundPts.junc,'junc');
@@ -193,7 +206,8 @@ function drawIv(){
   const lb=label((q.conv?'≈ ':'T ')+M.fmt(q.t),q.conv?'#c9ccb7':'#f0b44c');lb.position.copy(p).add(P(0,.13+i*.05,0));ivn.add(lb)});
  if(st.seal&&!st.seal.off&&sc.chest){const p=chestWound(sc.chest);const pad=new T.Mesh(new T.CylinderGeometry(.05,.05,.004,28),MAT.seal);pad.position.copy(p).add(P(0,.003,0));ivn.add(pad);if(st.seal.v){const vlv=new T.Mesh(new T.CylinderGeometry(.012,.012,.012,12),MAT.white);vlv.position.copy(p).add(P(0,.01,0));ivn.add(vlv)}}
  const nd=(st.vis&&st.vis.ndc)||[];
- for(let i=0;i<st.ndc;i++){const v=nd[i]||{side:sc.chest||'R',lm:i?'aal5':'mcl2'};const p=LM(v.side)[v.lm];const cath=new T.Mesh(new T.CylinderGeometry(.004,.004,.05,8),MAT.tube);cath.position.copy(p).add(P(0,.025,0));const hub=new T.Mesh(new T.CylinderGeometry(.009,.009,.016,10),MAT.hub);hub.position.copy(p).add(P(0,.055,0));ivn.add(cath,hub)}
+ for(let i=0;i<st.ndc;i++){const cs=sc.chest||sc.ptx||'R',v=nd[i]||{side:st.f.arrest&&i?(cs==='R'?'L':'R'):cs,lm:i&&!st.f.arrest?'aal5':'mcl2'};const p=LM(v.side)[v.lm];const cath=new T.Mesh(new T.CylinderGeometry(.004,.004,.05,8),MAT.tube);cath.position.copy(p).add(P(0,.025,0));const hub=new T.Mesh(new T.CylinderGeometry(.009,.009,.016,10),MAT.hub);hub.position.copy(p).add(P(0,.055,0));ivn.add(cath,hub)}
+ if(sc.neck&&st.press!=null){const pk=new T.Mesh(new T.IcosahedronGeometry(.03,1),MAT.white);pk.position.set(.018,.175,.64);pk.scale.y=.6;ivn.add(pk)}
  if(sc.junc&&st.press!=null){const p=(SURF['j'+sc.junc]||P(sideX(sc.junc)*.1,.21,-.07)).clone();const pk=new T.Mesh(new T.IcosahedronGeometry(.035,1),MAT.white);pk.position.copy(p);pk.scale.y=.6;ivn.add(pk);
   if(st.jctl){const dr=new T.Mesh(new T.BoxGeometry(.11,.012,.1),MAT.white);dr.position.copy(p).add(P(0,.02,0));ivn.add(dr)}
   if(st.node==='m_press'){const hd=new T.Group();const palm=new T.Mesh(new T.CapsuleGeometry(.032,.04,4,10),MAT.hand);palm.rotation.z=Math.PI/2;palm.scale.set(1,1,.55);hd.add(palm);for(let f=0;f<4;f++){const fg=new T.Mesh(new T.CapsuleGeometry(.009,.04,3,8),MAT.hand);fg.rotation.x=Math.PI/2;fg.position.set(-.027+f*.018,0,.055);hd.add(fg)}const th=new T.Mesh(new T.CapsuleGeometry(.01,.03,3,8),MAT.hand);th.position.set(.05,0,.01);th.rotation.z=.9;hd.add(th);hd.position.copy(p).add(P(0,.05,0));hd.rotation.y=.4;ivn.add(hd)}}
@@ -313,7 +327,7 @@ function doOpt(kw){const o=optK(kw);if(!o)return false;M.clearPend();ensureRun()
 function chain(list){for(const kw of list){if(!doOpt(kw))return false}return true}
 const sec=()=>cur().sec;
 function wrong(id,msg){M.flag(id);feedback(msg,id==='WRONG_SITE'?'bad':'info',true);return false}
-const TOOL_SEC={binder:'C',cwmp:'P',ketamine:'P',cefadroxil:'P',ceftriaxone:'P',eviscover:'P',fluids:'P',splint:'P',eyeshield:'H',oxygen:'E',ecg:'E',tq:'M',gauze:'M',dressing:'M',npa:'A',recovery:'A',cric:'A',seal:'R',nvseal:'R',needle:'R',ivio:'C',txa:'C',blood:'C',calcium:'C',blanket:'H'};let curTool='';
+const TOOL_SEC={binder:'C',cwmp:'P',ketamine:'P',cefadroxil:'P',ceftriaxone:'P',eviscover:'P',fluids:'P',splint:'P',eyeshield:'H',oxygen:'E',ecg:'E',tq:'M',gauze:'M',dressing:'M',npa:'A',suction:'A',recovery:'A',cric:'A',seal:'R',nvseal:'R',needle:'R',ivio:'C',txa:'C',blood:'C',calcium:'C',blanket:'H'};let curTool='';
 function notNow(msg){if(TOOL_SEC[curTool]&&(TOOL_SEC[curTool]===sec()||(TOOL_SEC[curTool]==='M'&&sec()==='CUF')))return wrong('OUT_OF_ORDER',K('Not yet — answer the question on screen first.','ليس بعد — أجب عن السؤال المعروض أولاً.'));return wrong('OUT_OF_ORDER',[`${msg?msg[0]+' ':''}Not this step — you are on ${STEP[sec()][0]}.`,`${msg?msg[1]+' ':''}ليست هذه الخطوة — أنت الآن في ${STEP[sec()][1]}.`])}
 function ok(msg){feedback(msg,'',false);return true}
 function setVis(fn){const st=S();st.vis=st.vis||{tq:[],ndc:[]};fn(st.vis)}
@@ -345,8 +359,9 @@ const ACT={
   return notNow(K('Tourniquets belong to M.','العاصبات من خطوة M.'))},
  gauze(h){const st=S(),sc=SC[st.k]||{},n=st.node;
   if(M.bleedingLimbs().length&&(h.part==='limb'||h.part==='hand'))return wrong('WRONG_TOOL',K('Limb bleeding: use a tourniquet first.','نزيف الطرف: استخدم العاصبة أولاً.'));
-  if(!sc.junc)return wrong('WRONG_TOOL',K('There is no junctional wound to pack.','لا يوجد جرح وصلي لحشوه.'));
-  if(h.part!=='pelvis'||!h.groin||h.side!==sc.junc)return wrong('WRONG_SITE',[`Pack the wound in the ${SIDE[sc.junc][0]} groin.`,`احشُ الجرح في الأربية ${sc.junc==='R'?'اليمنى':'اليسرى'}.`]);
+  if(!sc.junc&&!sc.neck)return wrong('WRONG_TOOL',K('There is no junctional wound to pack.','لا يوجد جرح وصلي لحشوه.'));
+  if(sc.neck){if(h.part!=='neck')return wrong('WRONG_SITE',K('Pack the wound in the front of the neck.','احشُ الجرح في مقدمة الرقبة.'))}
+  else if(h.part!=='pelvis'||!h.groin||h.side!==sc.junc)return wrong('WRONG_SITE',[`Pack the wound in the ${SIDE[sc.junc][0]} groin.`,`احشُ الجرح في الأربية ${sc.junc==='R'?'اليمنى':'اليسرى'}.`]);
   if(n==='tfc_start')return chain(['Junctional','Packed'])&&ok(K('Packed. Now hold firm pressure for 3 minutes.','حُشي. اضغط بقوة 3 دقائق الآن.'));
   if(n==='m_junc')return doOpt('Packed')&&ok(K('Packed. Now hold firm pressure for 3 minutes.','حُشي. اضغط بقوة 3 دقائق الآن.'));
   if(n==='m_jchk')return chain(['Bleeding','Packed']);
@@ -354,11 +369,15 @@ const ACT={
  dressing(h){const st=S(),sc=SC[st.k]||{},n=st.node;
   if(n==='p_wounds')return doOpt('Dressed');
   if(n==='m_conv'||n==='m_conv_do'){{const q=st.tqs.find(q=>!q.conv);if((h.part!=='limb'&&h.part!=='hand')||(q&&q.limb&&h.limb!==q.limb))return wrong('WRONG_SITE',K('Dress the wound under the tourniquet.','ضمّد الجرح الذي تحت العاصبة.'))}return n==='m_conv'?chain(['Convert'])&&(S().node==='m_conv_do'?doOpt('Converted'):false):doOpt('Converted')}
+  if(n==='m_jchk'&&sc.neck){if(h.part!=='neck')return wrong('WRONG_SITE',K('Dress over the neck packing.','ضمّد فوق حشو الرقبة.'));return doOpt('Controlled')}
   if(n==='m_jchk'&&sc.junc){if(h.part!=='pelvis')return wrong('WRONG_SITE',K('Dress over the groin packing.','ضمّد فوق حشو الأربية.'));return doOpt('Controlled')}
   return notNow(K('A pressure dressing is for converting a tourniquet or covering packing.','الضماد الضاغط لتحويل العاصبة أو لتغطية الحشو.'))},
  hand(h){const st=S(),sc=SC[st.k]||{},n=st.node,v=V();
   if(n==='m_rebleed'&&(h.part==='limb'||h.part==='hand')&&st.failQ&&h.limb===st.failQ.limb)return doOpt('Tightened');
-  if(n==='m_press'&&h.part==='pelvis'){if(st.t-st.press>=180)return doOpt('Released');return ok([`Holding pressure — ${M.fmt(180-(st.t-st.press))} to go.`,`تضغط — متبقٍ ${M.fmt(180-(st.t-st.press))}.`])}
+  if(n==='m_press'&&(h.part==='pelvis'||(sc.neck&&h.part==='neck'))){if(st.t-st.press>=180)return doOpt('Released');return ok([`Holding pressure — ${M.fmt(180-(st.t-st.press))} to go.`,`تضغط — متبقٍ ${M.fmt(180-(st.t-st.press))}.`])}
+  if(n==='r_back'&&h.part==='torso'){setVis(x=>x.roll=1);if(st.f.exit)return ok(K('Log-rolled: an exit wound below the right shoulder blade, bubbling. Seal it.','قُلب ككتلة: مخرج تحت لوح الكتف الأيمن مع فقاعات. أغلقه.'));return doOpt('None')&&ok(K('Log-rolled: back and armpits clear.','قُلب ككتلة: الظهر والإبطان سليمان.'))}
+  if(h.part==='torso'&&st.f.flail&&h.side===sc.flail&&h.region==='chest')return ok(K('A segment of the left chest moves in as he breathes in; crackling under your fingers.','جزء من الجهة اليسرى من الصدر ينخفض مع الشهيق؛ مع طقطقة تحت أصابعك.'));
+  if(h.part==='neck'&&sc.neck&&!st.jctl&&st.press==null)return ok(K('Blood welling from the neck wound; the swelling is getting bigger.','دم يتدفق من جرح الرقبة؛ والتورم يكبر.'));
   if(n==='r_burp'&&h.part==='torso'&&h.region==='chest'){setVis(x=>x.burp=1);return ok(K('Seal burped. Is he better? Say improved, or no change.','نُفّست اللاصقة. هل تحسّن؟ قل: تحسّن، أو لا تغيير.'))}
   if(h.part==='head'||h.part==='neck')return seen(['mental'],[`Responsiveness: ${tr0(v.ment,0)}.`,`الاستجابة: ${tr0(v.ment,1)}.`]);
   if(h.part==='hand'||(h.part==='limb'&&h.limb.startsWith('arm')&&h.seg==='lower')){const tq=st.tqs.some((q,i)=>!q.conv&&tqVis(i,q).limb===h.limb);if(tq)return seen([],K('Below the tourniquet: no distal pulse, no bleeding.','تحت العاصبة: لا نبض طرفي ولا نزيف.'));return seen(['radial','hr'],[`Radial pulse: ${tr0(v.rad,0)}, about ${v.hr} a minute.`,`النبض الكعبري: ${tr0(v.rad,1)}، نحو ${v.hr} في الدقيقة.`])}
@@ -368,25 +387,34 @@ const ACT={
   return false},
  pulseox(h){if(h.part!=='hand'&&!(h.part==='limb'&&h.limb.startsWith('arm')))return wrong('WRONG_SITE',K('Clip the pulse oximeter on a finger.','ضع مقياس التأكسج على إصبع.'));if(S().node==='p_mon')return doOpt('Monitor on');const v=V();return seen(['spo2','hr'],[`Oxygen ${v.sp}, heart rate ${v.hr}.`,`الأكسجين ${v.sp}، والنبض ${v.hr}.`])},
  steth(h){const st=S(),sc=SC[st.k]||{};if(h.part!=='torso'||h.region!=='chest')return wrong('WRONG_SITE',K('Listen on the chest.','استمع على الصدر.'));const v=V();
-  const msg=M.tensionActive()?[`Breath sounds absent on the ${SIDE[sc.chest][0]}, ${v.rr} a minute.`,`أصوات التنفس غائبة في الجهة ${SIDE[sc.chest][1]}، ${v.rr} في الدقيقة.`]:sc.chest&&!st.seal?[`Reduced on the ${SIDE[sc.chest][0]}; wound sucking air.`,`منخفضة في الجهة ${SIDE[sc.chest][1]}؛ والجرح يمتص الهواء.`]:[`Equal on both sides, ${v.rr} a minute.`,`متساوية في الجهتين، ${v.rr} في الدقيقة.`];
+  const cs=sc.chest||sc.ptx||'R';if(st.arrest&&!st.rosc)return seen(['rr'],K('No breath sounds. Not breathing.','لا أصوات تنفس. لا يتنفس.'));
+  const msg=M.tensionActive()?[`Breath sounds absent on the ${SIDE[cs][0]}, ${v.rr} a minute.`,`أصوات التنفس غائبة في الجهة ${SIDE[cs][1]}، ${v.rr} في الدقيقة.`]:st.f.blastLung?[`Crackles on both sides, ${v.rr} a minute.`,`خراخر في الجهتين، ${v.rr} في الدقيقة.`]:st.f.flail?[`Reduced on the left, ${v.rr} a minute, shallow.`,`منخفضة في الجهة اليسرى، ${v.rr} في الدقيقة، سطحي.`]:sc.chest&&!st.seal?[`Reduced on the ${SIDE[sc.chest][0]}; wound sucking air.`,`منخفضة في الجهة ${SIDE[sc.chest][1]}؛ والجرح يمتص الهواء.`]:[`Equal on both sides, ${v.rr} a minute.`,`متساوية في الجهتين، ${v.rr} في الدقيقة.`];
   return seen(['rr'],msg)},
  torch(h){const st=S();if(h.part!=='head')return wrong('WRONG_SITE',K('Shine the torch in the eyes.','وجّه المصباح إلى العينين.'));return seen(['mental'],st.f.tbi?K('Pupils equal, sluggish. Drowsy — possible head injury.','الحدقتان متساويتان، بطيئتا الاستجابة. نعسان — احتمال إصابة رأس.'):K('Pupils equal and reactive.','الحدقتان متساويتان وتستجيبان.'))},
  npa(h){const st=S(),n=st.node;if(h.part!=='head')return wrong('WRONG_SITE',K('The NPA goes in the nostril.','الأنبوب الأنفي يوضع في فتحة الأنف.'));
   if(st.f.airway==='talking')return wrong('WRONG_TOOL',K('He is talking — his airway is open, no NPA needed.','إنه يتكلم — مجرى الهواء مفتوح، لا حاجة لأنبوب أنفي.'));
+  if(['protect','facial','burn','neck'].includes(st.f.airway))return wrong('WRONG_TOOL',st.f.airway==='protect'||st.f.airway==='facial'?K('He is conscious with facial injuries — let him sit up and protect his own airway; no NPA.','إنه واعٍ مع إصابات في الوجه — دعه يجلس ويحمي مجرى هوائه بنفسه؛ لا أنبوب أنفي.'):K('He is conscious — an NPA will not fix this obstruction.','إنه واعٍ — الأنبوب الأنفي لن يعالج هذا الانسداد.'));
   if(n==='a_start'){chain(['Unresponsive']);setVis(v=>v.npa=1);return ok(K('NPA in. Is he breathing? Say breathing, or obstructed.','الأنبوب الأنفي مركّب. هل يتنفس؟ قل: يتنفس، أو مسدود.'))}
   if(n==='a_unc'){setVis(v=>v.npa=1);return ok(K('NPA in. Is he breathing? Say breathing, or obstructed.','الأنبوب الأنفي مركّب. هل يتنفس؟ قل: يتنفس، أو مسدود.'))}
   return notNow(K('The NPA belongs to A.','الأنبوب الأنفي من خطوة A.'))},
- recovery(h){const st=S(),n=st.node;if(n==='a_rec')return doOpt('Done');if(n==='a_unc'){if(!(st.vis&&st.vis.npa))return wrong('OUT_OF_ORDER',K('Open the airway with an NPA first.','افتح مجرى الهواء بالأنبوب الأنفي أولاً.'));return chain(['Breathing','Done'])}return notNow()},
- cric(h){const st=S(),n=st.node;if(h.part!=='neck')return wrong('WRONG_SITE',K('Surgical airway: front of the neck.','مجرى الهواء الجراحي: مقدمة الرقبة.'));if(n==='a_surg'){if(doOpt('Secured')){setVis(v=>v.cric=1);return true}return false}if(n==='a_unc')return wrong('OUT_OF_ORDER',K('Only if the airway is obstructed — say obstructed first.','فقط إذا كان مجرى الهواء مسدوداً — قل "مسدود" أولاً.'));return wrong('WRONG_TOOL',K('This casualty does not need a surgical airway.','هذا المصاب لا يحتاج إلى مجرى هواء جراحي.'))},
+ recovery(h){const st=S(),n=st.node;if(n==='a_rec')return doOpt('Done');if(n==='a_vomit')return doOpt('Cleared');if(n==='a_unc'&&st.f.vomit&&st.suct==null)return chain(['Vomit','Cleared']);if(n==='r_flail')return doOpt('Done');if(n==='a_unc'){if(!(st.vis&&st.vis.npa))return wrong('OUT_OF_ORDER',K('Open the airway with an NPA first.','افتح مجرى الهواء بالأنبوب الأنفي أولاً.'));return chain(['Breathing','Done'])}return notNow()},
+ cric(h){const st=S(),n=st.node;if(h.part!=='neck')return wrong('WRONG_SITE',K('Surgical airway: front of the neck.','مجرى الهواء الجراحي: مقدمة الرقبة.'));if(n==='a_cons'){chain(['Obstructed']);if(S().node!=='a_surg')return false}if(S().node==='a_surg'){if(doOpt('Secured')){setVis(v=>v.cric=1);return true}return false}if(n==='a_unc')return wrong('OUT_OF_ORDER',K('Only if the airway is obstructed — say obstructed first.','فقط إذا كان مجرى الهواء مسدوداً — قل "مسدود" أولاً.'));return wrong('WRONG_TOOL',K('This casualty does not need a surgical airway.','هذا المصاب لا يحتاج إلى مجرى هواء جراحي.'))},
+ suction(h){const st=S(),n=st.node;if(h.part&&h.part!=='head')return wrong('WRONG_SITE',K('Suction the mouth.','اشفط الفم.'));
+  if(n==='a_vomit')return doOpt('Cleared');if(n==='a_unc'&&st.f.vomit&&st.suct==null)return chain(['Vomit','Cleared']);
+  if(n==='a_start'&&['protect','facial','burn','neck'].includes(st.f.airway)){if(!chain(['Compromised']))return false}
+  if(S().node==='a_cons'){st.suct=st.t;return ok(st.f.obstructs?(st.f.airway==='facial'?K('Suctioned. Blood keeps filling the mouth; still gurgling, oxygen falling.','شُفط. الدم يملأ الفم باستمرار؛ لا تزال القرقرة، والأكسجين ينخفض.'):K('Suctioned. Stridor is getting louder; voice almost gone.','شُفط. الصرير يزداد؛ والصوت يكاد يختفي.')):K('Suctioned. Sitting forward, he breathes easily and spits the rest.','شُفط. وهو جالس إلى الأمام، يتنفس بسهولة ويبصق الباقي.'))}
+  return notNow(K('Suction belongs to A.','الشفط من خطوة A.'))},
  seal(h,nv){const st=S(),sc=SC[st.k]||{},n=st.node,kw=nv?'Non-vented':'Sealed';
   if(!sc.chest)return wrong('WRONG_TOOL',K('There is no open chest wound to seal.','لا يوجد جرح صدري مفتوح لإغلاقه.'));
   if(h.part!=='torso'||h.region!=='chest'||h.side!==sc.chest)return wrong('WRONG_SITE',[`Seal the wound on the ${SIDE[sc.chest][0]} chest.`,`أغلق الجرح في الجهة ${SIDE[sc.chest][1]} من الصدر.`]);
+  if(n==='r_back')return st.f.exit?doOpt('Second wound'):wrong('WRONG_TOOL',K('There is no second wound — the back is clear.','لا يوجد جرح ثانٍ — الظهر سليم.'));
   if(n==='r_start')return chain(['Wound',kw]);if(n==='r_seal')return doOpt(kw);
   if(/^(m_|a_|tfc|cuf)/.test(n))return notNow(K('Chest seals belong to R.','لاصقات الصدر من خطوة R.'));return ok(K('The seal is already on.','اللاصقة موضوعة بالفعل.'))},
  needle(h){const st=S(),sc=SC[st.k]||{},n=st.node;
   if(h.part!=='torso'||h.region!=='chest')return wrong('WRONG_SITE',K('Needle decompression is on the chest wall.','تخفيف الضغط بالإبرة على جدار الصدر.'));
   if(!h.lm){return wrong('WRONG_SITE',h.mid?K('Never medial to the nipple line. Use the 2nd space mid-clavicular, or the 5th space anterior axillary line.','لا تُدخلها إنسياً لخط الحلمة. استخدم المسافة الثانية على خط منتصف الترقوة، أو الخامسة على الخط الإبطي الأمامي.'):K('Use the 2nd space mid-clavicular line, or the 5th space anterior axillary line.','استخدم المسافة الثانية على خط منتصف الترقوة، أو الخامسة على الخط الإبطي الأمامي.'))}
-  if(sc.chest&&h.lmSide!==sc.chest)return wrong('WRONG_SITE',[`Wrong side — decompress the ${SIDE[sc.chest][0]} chest, where the injury is.`,`جهة خاطئة — خفّف الضغط في الجهة ${SIDE[sc.chest][1]} حيث الإصابة.`]);
+  const cs=sc.chest||sc.ptx,need=cs&&st.f.arrest&&st.ndc===1?(cs==='R'?'L':'R'):cs;
+  if(need&&h.lmSide!==need)return wrong('WRONG_SITE',st.f.arrest&&st.ndc===1?[`Traumatic arrest: now the other side — the ${SIDE[need][0]} chest.`,`توقف رضحي: الآن الجهة الأخرى — الجهة ${SIDE[need][1]} من الصدر.`]:[`Wrong side — decompress the ${SIDE[need][0]} chest, where the injury is.`,`جهة خاطئة — خفّف الضغط في الجهة ${SIDE[need][1]} حيث الإصابة.`]);
   const spot={side:h.lmSide,lm:h.lm},put=()=>{const i=S().ndc;if(doOpt('Decompressed')){setVis(v=>{v.ndc[i]=spot});return true}return false};
   if(n==='r_ndc')return put();
   if(n==='r_tension'){chain(['Signs']);if(S().node==='r_burp')return wrong('OUT_OF_ORDER',K('Burp or remove the seal first — use the hand on the seal.','نفّس اللاصقة أو أزلها أولاً — باليد على اللاصقة.'));return put()}
@@ -427,6 +455,7 @@ const TOOLS=[
  {id:'gauze',tab:'bleed',n:K('Hemostatic gauze','شاش مرقئ'),i:ic('<circle cx="20" cy="24" r="12"/><circle cx="20" cy="24" r="5"/><path d="M32 24h12M32 30h10M32 18h10"/>')},
  {id:'dressing',tab:'bleed',n:K('Pressure dressing','ضماد ضاغط'),i:ic('<rect x="8" y="14" width="22" height="20" rx="3"/><path d="M30 20h14M30 28h14"/>')},
  {id:'npa',tab:'air',n:K('Nasal airway (NPA)','أنبوب أنفي (NPA)'),i:ic('<path d="M14 8c0 14 4 26 18 32"/><path d="M10 8h8"/>')},
+ {id:'suction',tab:'air',n:K('Suction','شفط'),i:ic('<path d="M8 40l14-14"/><rect x="22" y="8" width="14" height="22" rx="4" transform="rotate(45 29 19)"/><path d="M36 12l4-4"/>')},
  {id:'recovery',tab:'air',n:K('Recovery position','وضعية الإفاقة'),i:ic('<circle cx="10" cy="30" r="4"/><path d="M15 30h14l8-6M22 30l4 8M29 30l6 8"/>')},
  {id:'cric',tab:'air',n:K('Surgical airway kit','عدة مجرى الهواء الجراحي'),i:ic('<path d="M8 38 30 16l6 2 4-4-6-6-4 4 2 6"/>')},
  {id:'seal',tab:'air',n:K('Vented chest seal','لاصقة صدر بصمام'),i:ic('<circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="4"/><path d="M24 14v6"/>')},
