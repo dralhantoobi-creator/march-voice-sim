@@ -1,0 +1,401 @@
+/* MARCH simulator — 3D casualty, aid bag and placement rules.
+   Reads the main engine through window.MARCH; every action commits the same steps the voice and keypad use. */
+(function(){
+'use strict';
+const M=window.MARCH,T=window.THREE;
+const cv=document.getElementById('c3d');
+if(!M||!T||!cv){const s=document.getElementById('stage');if(s)s.hidden=true;return}
+const $=s=>document.querySelector(s);
+const K=(e,a)=>[e,a],tr=x=>M.tr(x);
+const S=()=>M.S;
+
+/* ---------------- scenario anatomy ---------------- */
+// patient's right = -x (lying on the back, head toward +z, face up +y)
+const SC={
+ ied:{limb:'legR',amp:.62,wound:{limb:'legR',seg:'upper',u:.62},chest:'L'},
+ arm:{limb:'armR',wound:{limb:'armR',seg:'upper',u:.5}},
+ groin:{junc:'R',out:1},
+ chest:{chest:'R'},
+ rollover:{head:1,out:1},
+ blast:{junc:'L',chest:'R',head:1,night:1},
+ pcc:{limb:'armL',prior:1,head:1}
+};
+const sideX=s=>s==='R'?-1:1;
+const LIMBNAME={legR:K('right leg','الساق اليمنى'),legL:K('left leg','الساق اليسرى'),armR:K('right arm','الذراع اليمنى'),armL:K('left arm','الذراع اليسرى')};
+const SIDE={R:K('right','الأيمن'),L:K('left','الأيسر')};
+const STEP={CUF:K('Care under fire','الرعاية تحت النيران'),M:K('M — massive bleeding','M — النزيف الشديد'),A:K('A — airway','A — مجرى الهواء'),R:K('R — respiration','R — التنفس'),C:K('C — circulation','C — الدورة الدموية'),H:K('H — hypothermia and head','H — انخفاض الحرارة والرأس'),END:K('reassessment','إعادة التقييم')};
+
+const P=(x,y,z)=>new T.Vector3(x,y,z);
+const JT={hipR:P(-.11,.11,-.04),kneeR:P(-.13,.09,-.48),ankR:P(-.14,.075,-.88),hipL:P(.11,.11,-.04),kneeL:P(.13,.09,-.48),ankL:P(.14,.075,-.88),
+ shR:P(-.24,.13,.53),elR:P(-.31,.09,.28),wrR:P(-.34,.07,.05),shL:P(.24,.13,.53),elL:P(.31,.09,.28),wrL:P(.34,.07,.05)};
+const LIMB={legR:['hipR','kneeR','ankR',.075,.06],legL:['hipL','kneeL','ankL',.075,.06],armR:['shR','elR','wrR',.052,.045],armL:['shL','elL','wrL',.052,.045]};
+const segEnds=(l,seg)=>{const d=LIMB[l];return seg==='upper'?[JT[d[0]],JT[d[1]]]:[JT[d[1]],JT[d[2]]]};
+const segR=(l,seg)=>LIMB[l][seg==='upper'?3:4];
+const limbPt=(l,seg,u)=>{const [a,b]=segEnds(l,seg);return a.clone().lerp(b,u)};
+const limbPos=(seg,u)=>(seg==='upper'?0:1)+u;           // 0 = top of limb, 2 = wrist/ankle
+const yTop=x=>.13+.1445*Math.sqrt(Math.max(0,1-(x/.2125)**2));
+let SURF={};
+const LM=s=>SURF['lm'+s]||{mcl2:P(sideX(s)*.085,yTop(.085),.47),aal5:P(sideX(s)*.19,yTop(.19),.30)};
+const chestWound=s=>SURF['cw'+s]||P(sideX(s)*.12,yTop(.12),.40);
+
+/* ---------------- renderer, scene, camera ---------------- */
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+if('outputColorSpace' in R)R.outputColorSpace=T.SRGBColorSpace;
+const scene=new T.Scene();
+const cam=new T.PerspectiveCamera(38,1,.03,40);
+const hemi=new T.HemisphereLight(0xe6edf7,0x6f6247,1.05);scene.add(hemi);
+const sun=new T.DirectionalLight(0xfff1dc,1.7);sun.position.set(1.4,3.2,1.1);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-1.3,right:1.3,top:1.3,bottom:-1.3,near:.5,far:7});scene.add(sun);
+
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if('colorSpace' in t)t.colorSpace=T.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep)}return t}
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const sandTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#b9a682';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=150+rnd()*60|0;g.fillStyle=`rgba(${v},${v-14},${v-40},.35)`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2)}for(let i=0;i<14;i++){g.fillStyle='rgba(120,100,70,.18)';g.beginPath();g.ellipse(rnd()*w,rnd()*h,10+rnd()*30,4+rnd()*12,rnd()*3,0,7);g.fill()}},6);
+const camoTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8a7f5c';g.fillRect(0,0,w,h);const cols=['#6c6646','#a29470','#565437','#9b8a62','#7a7a52'];for(let i=0;i<70;i++){g.fillStyle=cols[i%cols.length];g.beginPath();const x=rnd()*w,y=rnd()*h;g.moveTo(x,y);for(let k=0;k<6;k++)g.lineTo(x+(rnd()-.5)*46,y+(rnd()-.5)*30);g.closePath();g.fill()}},2);
+const ground=new T.Mesh(new T.PlaneGeometry(9,9),new T.MeshStandardMaterial({map:sandTex,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.userData.part='ground';scene.add(ground);
+
+const MAT={
+ camo:new T.MeshStandardMaterial({map:camoTex,roughness:.95}),
+ skin:new T.MeshStandardMaterial({color:0xc59a78,roughness:.7}),
+ carrier:new T.MeshStandardMaterial({color:0x6e6048,roughness:.9}),
+ boot:new T.MeshStandardMaterial({color:0x3b3127,roughness:.8}),
+ helmet:new T.MeshStandardMaterial({color:0x5e5a40,roughness:.85}),
+ eye:new T.MeshStandardMaterial({color:0x2a211b}),
+ wound:new T.MeshStandardMaterial({color:0x5c0a10,roughness:.3,emissive:0x2a0004}),
+ stump:new T.MeshStandardMaterial({color:0x8a1520,roughness:.45}),
+ blood:new T.MeshStandardMaterial({color:0x6d0a12,roughness:.18,transparent:true,opacity:.92}),
+ tq:new T.MeshStandardMaterial({color:0x1d1d1b,roughness:.8}),
+ tqTip:new T.MeshStandardMaterial({color:0xc8102e,roughness:.6}),
+ tqLoose:new T.MeshStandardMaterial({color:0x6d6a60,roughness:.8}),
+ seal:new T.MeshStandardMaterial({color:0xdde6ea,roughness:.25,transparent:true,opacity:.85}),
+ white:new T.MeshStandardMaterial({color:0xf2efe6,roughness:.9}),
+ hub:new T.MeshStandardMaterial({color:0xe07a12,roughness:.5}),
+ tube:new T.MeshStandardMaterial({color:0xe9d9b8,roughness:.4,transparent:true,opacity:.9}),
+ bag:new T.MeshStandardMaterial({color:0xe8eef0,roughness:.3,transparent:true,opacity:.8}),
+ bloodbag:new T.MeshStandardMaterial({color:0x8d0f19,roughness:.3,transparent:true,opacity:.9}),
+ blanket:new T.MeshStandardMaterial({color:0xc9ccd0,metalness:.85,roughness:.35,transparent:true,opacity:.82,side:T.DoubleSide}),
+ hand:new T.MeshStandardMaterial({color:0xb98d6c,roughness:.7})
+};
+const UP=new T.Vector3(0,1,0);
+function capsule(a,b,r,mat,ud){const len=a.distanceTo(b);const m=new T.Mesh(new T.CapsuleGeometry(r,len,6,14),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(UP,b.clone().sub(a).normalize());m.castShadow=true;m.receiveShadow=true;m.userData=ud||{};return m}
+function sphere(p,r,mat,ud){const m=new T.Mesh(new T.SphereGeometry(r,20,14),mat);m.position.copy(p);m.castShadow=true;m.userData=ud||{};return m}
+function noPick(o){o.traverse(x=>{x.raycast=()=>{}});return o}
+function label(text,color){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='rgba(15,18,10,.85)';g.beginPath();g.roundRect?g.roundRect(4,8,248,80,16):g.rect(4,8,248,80);g.fill();g.fillStyle=color||'#f0b44c';g.font='bold 46px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,50);const t=new T.CanvasTexture(c);const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(.2,.075,1);s.renderOrder=10;return noPick(s)}
+
+/* ---------------- the casualty ---------------- */
+const fig=new T.Group(),ivn=new T.Group(),fx=new T.Group();scene.add(fig,ivn,fx);
+let built='',torso,carrier,headM,eyes=[],pools=[],spurts=[],skinMats=[],woundPts={};
+function clear(g){while(g.children.length){const c=g.children.pop();c.traverse(x=>{if(x.geometry)x.geometry.dispose()})}}
+function build(){
+ const st=S(),sc=SC[st.k]||{};clear(fig);clear(fx);eyes=[];pools=[];spurts=[];woundPts={};
+ MAT.skin.color.set(0xc59a78);
+ // torso, carrier, pelvis, neck, head
+ torso=capsule(P(0,.13,.12),P(0,.13,.48),.17,MAT.camo,{part:'torso'});torso.scale.set(1.25,1,.85);fig.add(torso);
+ carrier=new T.Mesh(new T.BoxGeometry(.34,.05,.32),MAT.carrier);carrier.position.set(0,.262,.33);carrier.castShadow=true;noPick(carrier);fig.add(carrier);
+ const pouch=new T.Mesh(new T.BoxGeometry(.3,.05,.08),MAT.carrier);pouch.position.set(0,.29,.2);carrier.add(pouch);pouch.position.set(0,.03,-.14);
+ const pelvis=capsule(P(-.07,.12,-.02),P(.07,.12,-.02),.105,MAT.camo,{part:'pelvis'});fig.add(pelvis);
+ fig.add(capsule(P(0,.12,.6),P(0,.12,.69),.05,MAT.skin,{part:'neck'}));
+ headM=sphere(P(0,.12,.79),.105,MAT.skin,{part:'head'});fig.add(headM);
+ const hel=new T.Mesh(new T.SphereGeometry(.12,24,14,0,Math.PI*2,0,Math.PI*.5),MAT.helmet);hel.position.set(0,.115,.795);hel.quaternion.setFromUnitVectors(UP,P(0,-.62,.78).normalize());hel.castShadow=true;noPick(hel);fig.add(hel);
+ const unresp=S().f.airway==='unresponsive';
+ for(const s of[-1,1]){const e=sphere(P(s*.036,.212,.81),.012,MAT.eye);noPick(e);if(unresp)e.scale.y=.25;eyes.push(e);fig.add(e)}
+ const nose=new T.Mesh(new T.ConeGeometry(.016,.04,10),MAT.skin);nose.position.set(0,.228,.775);nose.rotation.x=-Math.PI/2*0+0;nose.userData={part:'head'};fig.add(nose);
+ if(unresp)fig.rotation.set(0,0,0),headM.rotation.z=.25;
+ // limbs
+ for(const l of Object.keys(LIMB)){
+  const d=LIMB[l],a=JT[d[0]],b=JT[d[1]],c=JT[d[2]],arm=l.startsWith('arm');
+  if(sc.amp&&sc.limb===l){
+   const cut=a.clone().lerp(b,sc.amp);fig.add(capsule(a,cut,d[3],MAT.camo,{part:'limb',limb:l,seg:'upper',a,b}));
+   const st2=new T.Mesh(new T.CircleGeometry(d[3]*1.02,18),MAT.stump);st2.position.copy(cut).add(b.clone().sub(a).normalize().multiplyScalar(d[3]*.55));st2.lookAt(st2.position.clone().add(b.clone().sub(a)));noPick(st2);fig.add(st2);
+   woundPts.limb=cut.clone().add(b.clone().sub(a).normalize().multiplyScalar(d[3]*.6));continue}
+  fig.add(capsule(a,b,d[3],MAT.camo,{part:'limb',limb:l,seg:'upper',a,b}));
+  fig.add(capsule(b,c,d[4],arm?MAT.camo:MAT.camo,{part:'limb',limb:l,seg:'lower',a:b,b:c}));
+  if(arm){const hd=sphere(c.clone().add(c.clone().sub(b).normalize().multiplyScalar(.05)),.042,MAT.skin,{part:'hand',limb:l});hd.scale.set(1,.7,1.3);fig.add(hd)}
+  else{const bt=new T.Mesh(new T.BoxGeometry(.09,.13,.07),MAT.boot);bt.position.copy(c).add(P(0,.035,-.04));bt.castShadow=true;bt.userData={part:'limb',limb:l,seg:'lower',a:b,b:c};fig.add(bt)}
+ }
+ // measure surface points
+ fig.updateMatrixWorld(true);const down=new T.Raycaster();const surf=(x,z,objs,dy)=>{down.set(P(x,2,z),P(0,-1,0));const h=down.intersectObjects(objs,false)[0];return h?h.point.clone().add(P(0,dy||.002,0)):P(x,.25,z)};
+ SURF={};for(const s of['R','L']){SURF['lm'+s]={mcl2:surf(sideX(s)*.085,.47,[torso]),aal5:surf(sideX(s)*.19,.30,[torso])};SURF['cw'+s]=surf(sideX(s)*.12,.40,[torso])}
+ SURF.jR=surf(-.1,-.07,[pelvis]);SURF.jL=surf(.1,-.07,[pelvis]);SURF.head=surf(-.06,.85,[headM]);
+ // wounds
+ const wmark=(p,r)=>{const w=new T.Mesh(new T.SphereGeometry(r,14,10),MAT.wound);w.position.copy(p);w.scale.y=.45;noPick(w);fig.add(w);return w};
+ if(sc.wound&&!sc.amp){const p=limbPt(sc.wound.limb,sc.wound.seg,sc.wound.u).add(P(0,segR(sc.wound.limb,sc.wound.seg)*.95,0));wmark(p,.022);woundPts.limb=p}
+ if(sc.junc){const p=SURF['j'+sc.junc].clone();wmark(p,.028);woundPts.junc=p}
+ if(sc.chest){const p=chestWound(sc.chest);wmark(p,.016);woundPts.chest=p}
+ if(sc.head){const p=SURF.head;wmark(p,.03).scale.set(1.6,.4,1.1)}
+ // blood pools (start small, grow while bleeding)
+ const pool=(p,key)=>{const m=new T.Mesh(new T.CircleGeometry(1,40),MAT.blood);m.rotation.x=-Math.PI/2;m.position.set(p.x+(p.x<0?-.06:.06),.003,p.z);m.scale.setScalar(.02);m.userData.key=key;noPick(m);fx.add(m);pools.push(m)};
+ if(woundPts.limb)pool(woundPts.limb,'limb');if(woundPts.junc)pool(woundPts.junc,'junc');
+ // arterial spurt particles
+ if(woundPts.limb||woundPts.junc){const g=new T.SphereGeometry(.009,6,5);for(let i=0;i<26;i++){const d=new T.Mesh(g,MAT.blood);d.visible=false;d.userData={v:new T.Vector3(),life:0};noPick(d);fx.add(d);spurts.push(d)}}
+ // scene mood
+ const night=!!sc.night;
+ scene.background=new T.Color(night?0x0c1a0e:0xa7ae97);scene.fog=new T.Fog(scene.background,3,9);
+ hemi.color.set(night?0x7dff8c:0xe6edf7);hemi.groundColor.set(night?0x0a2a10:0x6f6247);hemi.intensity=night?.7:1.05;
+ sun.color.set(night?0x9bff9b:0xfff1dc);sun.intensity=night?.55:1.7;
+ $('#tag3d').textContent=tr(S().sc.name)+(night?' · '+tr(K('night vision view','عرض الرؤية الليلية')):'');
+ built=st.k+':'+st.id;sig='';
+}
+
+/* ---------------- interventions drawn from engine state ---------------- */
+let sig='';
+function tqVis(i,q){
+ const st=S(),sc=SC[st.k]||{},v=st.vis&&st.vis.tq[i];if(v)return v;
+ const limb=sc.limb||'legR';
+ if(sc.prior&&i===0)return {limb,seg:'upper',u:.14,over:1};
+ const cuf=/care under fire|تحت النيران/.test(q.site[0]+q.site[1]);
+ if(cuf)return {limb,seg:'upper',u:i?.24:.12,over:1};
+ if(sc.amp)return {limb,seg:'upper',u:.38};
+ if(sc.wound)return {limb,seg:sc.wound.seg,u:Math.max(.06,sc.wound.u-.22)};
+ return {limb,seg:'upper',u:.4};
+}
+function drawIv(){
+ const st=S(),sc=SC[st.k]||{};
+ const s=JSON.stringify([st.tqs,st.seal,st.ndc,st.decomp,st.press,st.jctl,st.npa,st.access,st.txa,st.blood,st.hypo,st.vis,st.node==='m_press']);
+ if(s===sig)return;sig=s;clear(ivn);
+ st.tqs.forEach((q,i)=>{const v=tqVis(i,q),p=limbPt(v.limb,v.seg,v.u),[a,b]=segEnds(v.limb,v.seg),dir=b.clone().sub(a).normalize(),r=segR(v.limb,v.seg)*(v.over?1.12:1.02)+.008;
+  const g=new T.Group();const ring=new T.Mesh(new T.TorusGeometry(r+(q.conv?.02:0),.013,8,28),q.conv?MAT.tqLoose:MAT.tq);ring.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),dir);g.add(ring);
+  const rod=new T.Mesh(new T.CylinderGeometry(.007,.007,.11,8),MAT.tqTip);rod.position.set(0,r+.016,0);rod.quaternion.setFromUnitVectors(UP,dir.clone().cross(UP).normalize().lengthSq()?dir.clone().cross(UP).normalize():new T.Vector3(1,0,0));g.add(rod);
+  g.position.copy(p);noPick(g);ivn.add(g);
+  const lb=label((q.conv?'≈ ':'T ')+M.fmt(q.t),q.conv?'#c9ccb7':'#f0b44c');lb.position.copy(p).add(P(0,.13+i*.05,0));ivn.add(lb)});
+ if(st.seal&&!st.seal.off&&sc.chest){const p=chestWound(sc.chest);const pad=new T.Mesh(new T.CylinderGeometry(.05,.05,.004,28),MAT.seal);pad.position.copy(p).add(P(0,.003,0));ivn.add(pad);if(st.seal.v){const vlv=new T.Mesh(new T.CylinderGeometry(.012,.012,.012,12),MAT.white);vlv.position.copy(p).add(P(0,.01,0));ivn.add(vlv)}}
+ const nd=(st.vis&&st.vis.ndc)||[];
+ for(let i=0;i<st.ndc;i++){const v=nd[i]||{side:sc.chest||'R',lm:i?'aal5':'mcl2'};const p=LM(v.side)[v.lm];const cath=new T.Mesh(new T.CylinderGeometry(.004,.004,.05,8),MAT.tube);cath.position.copy(p).add(P(0,.025,0));const hub=new T.Mesh(new T.CylinderGeometry(.009,.009,.016,10),MAT.hub);hub.position.copy(p).add(P(0,.055,0));ivn.add(cath,hub)}
+ if(sc.junc&&st.press!=null){const p=(SURF['j'+sc.junc]||P(sideX(sc.junc)*.1,.21,-.07)).clone();const pk=new T.Mesh(new T.IcosahedronGeometry(.035,1),MAT.white);pk.position.copy(p);pk.scale.y=.6;ivn.add(pk);
+  if(st.jctl){const dr=new T.Mesh(new T.BoxGeometry(.11,.012,.1),MAT.white);dr.position.copy(p).add(P(0,.02,0));ivn.add(dr)}
+  if(st.node==='m_press'){const hd=new T.Group();const palm=new T.Mesh(new T.CapsuleGeometry(.032,.04,4,10),MAT.hand);palm.rotation.z=Math.PI/2;palm.scale.set(1,1,.55);hd.add(palm);for(let f=0;f<4;f++){const fg=new T.Mesh(new T.CapsuleGeometry(.009,.04,3,8),MAT.hand);fg.rotation.x=Math.PI/2;fg.position.set(-.027+f*.018,0,.055);hd.add(fg)}const th=new T.Mesh(new T.CapsuleGeometry(.01,.03,3,8),MAT.hand);th.position.set(.05,0,.01);th.rotation.z=.9;hd.add(th);hd.position.copy(p).add(P(0,.05,0));hd.rotation.y=.4;ivn.add(hd)}}
+ if(st.npa!=null||(st.vis&&st.vis.npa)){const t=new T.Mesh(new T.CylinderGeometry(.007,.007,.03,10),MAT.hub);t.position.set(.008,.245,.772);ivn.add(t)}
+ if(st.vis&&st.vis.cric){const t=new T.Mesh(new T.CylinderGeometry(.012,.012,.04,10),MAT.white);t.position.set(0,.19,.655);ivn.add(t)}
+ if(st.access!=null){const ac=(st.vis&&st.vis.access)||{type:'iv',limb:'armL'};let p;
+  if(ac.type==='io')p=P(0,yTop(0)+.005,.53);else p=limbPt(ac.limb||'armL','lower',.25).add(P(0,.045,0));
+  const site=new T.Mesh(new T.BoxGeometry(.035,.01,.035),MAT.white);site.position.copy(p);ivn.add(site);
+  const bagP=P(p.x+(p.x<0?-.12:.12),.62,p.z);const bag=new T.Mesh(new T.BoxGeometry(.07,.11,.02),st.blood!=null?MAT.bloodbag:MAT.bag);bag.position.copy(bagP);ivn.add(bag);
+  const line=new T.Mesh(new T.CylinderGeometry(.003,.003,1,6),MAT.tube);const mid=p.clone().add(bagP).multiplyScalar(.5);line.position.copy(mid);line.scale.y=p.distanceTo(bagP);line.quaternion.setFromUnitVectors(UP,bagP.clone().sub(p).normalize());ivn.add(line);
+  const parts=[ac.type==='io'?'IO':'IV'];if(st.txa!=null)parts.push('TXA');if(st.blood!=null)parts.push(tr(K('Blood','دم')));const lb=label(parts.join(' · '),'#e8efd0');lb.scale.set(.26,.075,1);lb.position.copy(bagP).add(P(0,.1,0));ivn.add(lb)}
+ if(st.hypo!=null){const bl=new T.Mesh(new T.BoxGeometry(.78,.012,1.45,1,1,1),MAT.blanket);bl.position.set(0,.29,-.12);ivn.add(bl);const bl2=new T.Mesh(new T.BoxGeometry(.8,.24,.012),MAT.blanket);bl2.position.set(0,.17,-.84);ivn.add(bl2)}
+ noPick(ivn);
+}
+
+/* ---------------- animation ---------------- */
+let last=performance.now(),acc=0,poolT={limb:0,junc:0};
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(document.hidden||!cv.offsetParent||!$('#vis3d').checked)return;
+ const st=S();if(!st)return;
+ if(built!==st.k+':'+st.id){build();poolT={limb:0,junc:0}}
+ drawIv();
+ const v=M.vitals(),rr=+v[2][1]||16,hr=+v[0][1]||80;acc+=dt;
+ // breathing
+ const br=1+.035*Math.sin(acc*Math.PI*2*rr/60)*(rr>30?1.4:1);torso.scale.y=br;carrier.scale.y=br;
+ carrier.visible=!(st.node&&/^r_|^c_|^h_|^end/.test(st.node))&&!st.seal;
+ // pallor
+ const pale=M.bleeding()||M.shockActive()||M.tensionActive();MAT.skin.color.lerp(new T.Color(pale?0xb9ad9c:0xc59a78),dt*.6);
+ // bleeding
+ const bLimb=!!(st.f.limb&&!st.tqs.length),bJunc=!!(st.f.junc&&!st.jctl&&st.press==null);
+ for(const p of pools){const on=p.userData.key==='limb'?bLimb:bJunc;if(on)poolT[p.userData.key]+=dt;p.scale.setScalar(Math.min(.34,.02+poolT[p.userData.key]*.0075))}
+ const src=bLimb?woundPts.limb:bJunc?woundPts.junc:null,beat=(acc*hr/60)%1;
+ for(const d of spurts){const u=d.userData;if(u.life>0){u.life-=dt;u.v.y-=2.4*dt;d.position.addScaledVector(u.v,dt);if(d.position.y<.004)u.life=0;d.visible=u.life>0}
+  else if(src&&beat<.18&&Math.random()<(bLimb?.5:.2)){u.life=.7;d.visible=true;d.position.copy(src);u.v.set((Math.random()-.5)*.35,(bLimb?.55:.18)+Math.random()*.3,(Math.random()-.5)*.35)}else d.visible=false}
+ // camera easing
+ view.r+= (view.tr-view.r)*Math.min(1,dt*6);view.th+=(view.tth-view.th)*Math.min(1,dt*6);view.ph+=(view.tph-view.ph)*Math.min(1,dt*6);view.c.lerp(view.tc,Math.min(1,dt*6));
+ placeCam();
+ for(const r of rings){r.userData.t-=dt;r.material.opacity=Math.max(0,r.userData.t);r.scale.setScalar(1+(1-r.userData.t)*.8);if(r.userData.t<=0){fx.remove(r);rings.splice(rings.indexOf(r),1)}}
+ caption();
+ R.render(scene,cam);
+}
+
+/* ---------------- camera: drag to rotate, pinch / wheel to zoom ---------------- */
+const view={th:1.95,ph:.92,r:2.0,c:P(0,.12,0),tth:1.95,tph:.92,tr:2.0,tc:P(0,.12,0)};
+function placeCam(){const sp=Math.sin(view.ph),r=view.r*Math.max(1,1.15/(cam.aspect||1));cam.position.set(view.c.x+r*sp*Math.sin(view.th),view.c.y+r*Math.cos(view.ph),view.c.z+r*sp*Math.cos(view.th));cam.lookAt(view.c)}
+const VIEWS={all:[K('Whole body','الجسم كاملاً'),1.95,.92,2.0,P(0,.12,0)],head:[K('Head','الرأس'),2.6,.5,.7,P(0,.16,.74)],chest:[K('Chest','الصدر'),2.9,.42,.85,P(0,.2,.42)],groin:[K('Groin','الأربية'),2.9,.5,.85,P(0,.15,-.05)],legs:[K('Legs','الساقان'),2.4,.7,1.2,P(0,.1,-.48)],right:[K('Right side','الجانب الأيمن'),-1.45,1.05,1.5,P(0,.12,0)],left:[K('Left side','الجانب الأيسر'),1.45,1.05,1.5,P(0,.12,0)]};
+function setView(k){const v=VIEWS[k];view.tth=v[1];view.tph=v[2];view.tr=v[3];view.tc.copy(v[4])}
+function renderViews(){$('#views').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${tr(v[0])}</button>`).join('')}
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
+const ptrs=new Map();let downAt=null,pinch0=0,moved=false;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){downAt={x:e.clientX,y:e.clientY,t:performance.now()};moved=false}if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(ptrs.size===1){if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>7)moved=true;if(moved){view.tth-=dx*.008;view.tph=Math.max(.15,Math.min(1.5,view.tph-dy*.006))}}
+ else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0){view.tr=Math.max(.45,Math.min(3.2,view.tr*pinch0/d));pinch0=d}moved=true}});
+const endPtr=e=>{const wasTap=ptrs.size===1&&downAt&&!moved&&performance.now()-downAt.t<600;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;if(wasTap&&selected)useAt(selected,e.clientX,e.clientY);else if(wasTap&&!selected)feedback(K('Choose an item from the aid bag below, then tap the casualty — or drag it onto him.','اختر أداة من حقيبة الإسعاف أدناه، ثم اضغط على المصاب، أو اسحبها إليه.'),'info')};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId)});
+cv.addEventListener('wheel',e=>{e.preventDefault();view.tr=Math.max(.45,Math.min(3.2,view.tr*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
+new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(cv);
+
+/* ---------------- picking ---------------- */
+const ray=new T.Raycaster(),ndc=new T.Vector2(),rings=[];
+function pick(cx,cy){const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(ndc,cam);
+ const hit=ray.intersectObjects(fig.children,false).find(h=>h.object.userData.part);if(!hit)return null;
+ const ud=hit.object.userData,p=hit.point,o={part:ud.part,p:p.clone()};
+ if(ud.part==='limb'){const a=ud.a,b=ud.b,ab=b.clone().sub(a);o.limb=ud.limb;o.seg=ud.seg;o.u=Math.max(0,Math.min(1,p.clone().sub(a).dot(ab)/ab.lengthSq()))}
+ if(ud.part==='hand'){o.limb=ud.limb;o.seg='lower';o.u=1}
+ if(ud.part==='torso'){o.side=p.x<0?'R':'L';o.region=p.z>.36?'chest':'abdomen';o.mid=Math.abs(p.x)<.045;
+  for(const s of['R','L']){const lm=LM(s);for(const k in lm){if(Math.hypot(lm[k].x-p.x,lm[k].z-p.z)<.06){o.lm=k;o.lmSide=s}}}}
+ if(ud.part==='pelvis'){o.side=p.x<0?'R':'L';o.groin=Math.abs(p.x)>.03;if(p.z<-.085){o.part='limb';o.limb=p.x<0?'legR':'legL';o.seg='upper';o.u=.03}}
+ if(ud.part==='head'&&p.y>.2&&Math.abs(p.x)<.035&&p.z>.74&&p.z<.8)o.nose=1;
+ const ring=new T.Mesh(new T.RingGeometry(.025,.035,24),new T.MeshBasicMaterial({color:0xf0b44c,transparent:true,depthTest:false}));ring.position.copy(p).add(hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld).multiplyScalar(.004):P(0,.004,0));ring.lookAt(cam.position);ring.userData.t=1;ring.renderOrder=11;fx.add(ring);rings.push(ring);
+ return o}
+
+/* ---------------- feedback ---------------- */
+let fbT=0;
+function feedback(msg,kind,say){const el=$('#capFb');el.hidden=false;el.className='fb'+(kind?' '+kind:'');el.textContent=tr(msg);clearTimeout(fbT);fbT=setTimeout(()=>el.hidden=true,kind==='bad'?6000:4000);if(say)M.speak(msg,0)}
+let capLast='';
+function caption(){const st=S(),n=M.N[st.node];const t=st.pend?tr(st.pend.t)+' '+tr(K('Affirm or negative?','مؤكد أم سلبي؟')):tr(n.sp||n.p);if(t!==capLast){capLast=t;$('#capQ').textContent=t}}
+
+/* ---------------- engine bridge ---------------- */
+const cur=()=>M.N[S().node];
+const optK=kw=>cur().o.find(o=>o.k[0]===kw);
+function ensureRun(){if(!S().run)M.start(true)}
+function doOpt(kw){const o=optK(kw);if(!o)return false;M.clearPend();ensureRun();let t=null;if(o.rb){t=o.rb();M.log('VA',t);M.speak(t,1)}const before=S().node;M.commit(o);if(S().node===before&&o.block)return false;feedback(t||[`${o.k[0]} — done.`,`${o.k[1]} — تم.`],'',false);return true}
+function chain(list){for(const kw of list){if(!doOpt(kw))return false}return true}
+const sec=()=>cur().sec;
+function wrong(id,msg){M.flag(id);feedback(msg,id==='WRONG_SITE'?'bad':'info',true);return false}
+const TOOL_SEC={tq:'M',gauze:'M',dressing:'M',npa:'A',recovery:'A',cric:'A',seal:'R',nvseal:'R',needle:'R',ivio:'C',txa:'C',blood:'C',calcium:'C',blanket:'H'};let curTool='';
+function notNow(msg){if(TOOL_SEC[curTool]&&(TOOL_SEC[curTool]===sec()||(TOOL_SEC[curTool]==='M'&&sec()==='CUF')))return wrong('OUT_OF_ORDER',K('Not yet — answer the question on screen first.','ليس بعد — أجب عن السؤال المعروض أولاً.'));return wrong('OUT_OF_ORDER',[`${msg?msg[0]+' ':''}Not this step — you are on ${STEP[sec()][0]}.`,`${msg?msg[1]+' ':''}ليست هذه الخطوة — أنت الآن في ${STEP[sec()][1]}.`])}
+function ok(msg){feedback(msg,'',false);return true}
+function setVis(fn){const st=S();st.vis=st.vis||{tq:[],ndc:[]};fn(st.vis)}
+function seen(keys,msg){const st=S();st.seen=st.seen||{};keys.forEach(k=>st.seen[k]=1);M.renderLive();feedback(msg,'',true);return true}
+const V=()=>{const v=M.vitals();return {hr:v[0][1],sp:v[1][1],rr:v[2][1],rad:v[3][1],ment:v[4][1]}};
+
+/* ---------------- what each item does ---------------- */
+const ACT={
+ tq(h){const st=S(),sc=SC[st.k]||{},n=st.node;
+  if(h.part!=='limb'&&h.part!=='hand')return wrong('WRONG_SITE',K('Tourniquets go on an arm or a leg.','توضع العاصبة على الذراع أو الساق.'));
+  if(!sc.limb)return wrong('WRONG_TOOL',sc.junc?K('Groin bleeding cannot take a limb tourniquet: pack it with hemostatic gauze.','نزيف الأربية لا تصلح له عاصبة طرف: احشُه بشاش مرقئ.'):K('There is no limb bleeding that needs a tourniquet.','لا يوجد نزيف طرفي يحتاج إلى عاصبة.'));
+  if(h.limb!==sc.limb)return wrong('WRONG_SITE',[`Wrong limb — the bleeding is from the ${LIMBNAME[sc.limb][0]}.`,`طرف خاطئ — النزيف من ${LIMBNAME[sc.limb][1]}.`]);
+  const pos=limbPos(h.seg,h.u),cuf=/^cuf_/.test(n);
+  const wpos=sc.wound?limbPos(sc.wound.seg,sc.wound.u):sc.amp?sc.amp:2;
+  if(cuf&&!(h.seg==='upper'&&h.u<=.45))return wrong('WRONG_SITE',K('Under fire, put it high and tight — as high on the limb as you can.','تحت النيران ضعها عالية ومشدودة — في أعلى الطرف قدر الإمكان.'));
+  if(!cuf&&n!=='m_repos'&&pos>=wpos-.03)return wrong('WRONG_SITE',K('Place it above the wound, not on or below it.','ضعها فوق الجرح، لا عليه ولا تحته.'));
+  if(n==='m_fix'){const first=tqVis(0,st.tqs[0]);if(pos>limbPos(first.seg,first.u)+.06)return wrong('WRONG_SITE',K('Put the second tourniquet side by side, just above the first.','ضع العاصبة الثانية بجانب الأولى وفوقها مباشرة.'))}
+  const spot={limb:h.limb,seg:h.seg,u:h.u};
+  const place=()=>{const i=st.tqs.length;if(doOpt(n==='m_fix'?'Second':'On')){setVis(v=>{v.tq[i]=spot});return true}return false};
+  if(n==='cuf_start')return chain(['Bleeding'])&&place();
+  if(n==='cuf_chk')return chain(['Bleeding'])&&place();
+  if(n==='cuf_tq'||n==='cuf_tq2'||n==='m_limb'||n==='m_fix')return place();
+  if(n==='tfc_start'){if(M.nextUnre())return wrong('OUT_OF_ORDER',K('A tourniquet is already on — reassess it first (hand on the tourniquet).','العاصبة مركّبة — أعد تقييمها أولاً (اليد على العاصبة).'));if(!st.tqs.length)return chain(['Limb'])&&place();return notNow()}
+  if(n==='m_reass')return chain(['Bleeding'])&&(()=>{const i=st.tqs.length;if(doOpt('Second')){setVis(v=>{v.tq[i]=spot});return true}return false})();
+  if(n==='m_repos'){const q=M.nextUnre();const i=st.tqs.indexOf(q);if(doOpt('Repositioned')){setVis(v=>{v.tq[i]=spot});return true}return false}
+  return notNow(K('Tourniquets belong to M.','العاصبات من خطوة M.'))},
+ gauze(h){const st=S(),sc=SC[st.k]||{},n=st.node;
+  if(sc.limb&&(h.part==='limb'||h.part==='hand')&&!st.tqs.length)return wrong('WRONG_TOOL',K('Limb bleeding: use a tourniquet first.','نزيف الطرف: استخدم العاصبة أولاً.'));
+  if(!sc.junc)return wrong('WRONG_TOOL',K('There is no junctional wound to pack.','لا يوجد جرح وصلي لحشوه.'));
+  if(h.part!=='pelvis'||!h.groin||h.side!==sc.junc)return wrong('WRONG_SITE',[`Pack the wound in the ${SIDE[sc.junc][0]} groin.`,`احشُ الجرح في الأربية ${sc.junc==='R'?'اليمنى':'اليسرى'}.`]);
+  if(n==='tfc_start')return chain(['Junctional','Packed'])&&ok(K('Packed. Now hold firm pressure for 3 minutes.','حُشي. اضغط بقوة 3 دقائق الآن.'));
+  if(n==='m_junc')return doOpt('Packed')&&ok(K('Packed. Now hold firm pressure for 3 minutes.','حُشي. اضغط بقوة 3 دقائق الآن.'));
+  if(n==='m_jchk')return chain(['Bleeding','Packed']);
+  return notNow(K('Packing belongs to M.','الحشو من خطوة M.'))},
+ dressing(h){const st=S(),sc=SC[st.k]||{},n=st.node;
+  if(n==='m_conv'||n==='m_conv_do'){if((h.part!=='limb'&&h.part!=='hand')||h.limb!==(sc.limb||h.limb))return wrong('WRONG_SITE',K('Dress the wound under the tourniquet.','ضمّد الجرح الذي تحت العاصبة.'));return n==='m_conv'?chain(['Convert'])&&(S().node==='m_conv_do'?doOpt('Converted'):false):doOpt('Converted')}
+  if(n==='m_jchk'&&sc.junc){if(h.part!=='pelvis')return wrong('WRONG_SITE',K('Dress over the groin packing.','ضمّد فوق حشو الأربية.'));return doOpt('Controlled')}
+  return notNow(K('A pressure dressing is for converting a tourniquet or covering packing.','الضماد الضاغط لتحويل العاصبة أو لتغطية الحشو.'))},
+ hand(h){const st=S(),sc=SC[st.k]||{},n=st.node,v=V();
+  if(n==='m_press'&&h.part==='pelvis'){if(st.t-st.press>=180)return doOpt('Released');return ok([`Holding pressure — ${M.fmt(180-(st.t-st.press))} to go.`,`تضغط — متبقٍ ${M.fmt(180-(st.t-st.press))}.`])}
+  if(n==='r_burp'&&h.part==='torso'&&h.region==='chest'){setVis(x=>x.burp=1);return ok(K('Seal burped. Is he better? Say improved, or no change.','نُفّست اللاصقة. هل تحسّن؟ قل: تحسّن، أو لا تغيير.'))}
+  if(h.part==='head'||h.part==='neck')return seen(['mental'],[`Responsiveness: ${tr0(v.ment,0)}.`,`الاستجابة: ${tr0(v.ment,1)}.`]);
+  if(h.part==='hand'||(h.part==='limb'&&h.limb.startsWith('arm')&&h.seg==='lower')){const tq=st.tqs.some((q,i)=>!q.conv&&tqVis(i,q).limb===h.limb);if(tq)return seen([],K('Below the tourniquet: no distal pulse, no bleeding.','تحت العاصبة: لا نبض طرفي ولا نزيف.'));return seen(['radial','hr'],[`Radial pulse: ${tr0(v.rad,0)}, about ${v.hr} a minute.`,`النبض الكعبري: ${tr0(v.rad,1)}، نحو ${v.hr} في الدقيقة.`])}
+  if(h.part==='limb'){const i=st.tqs.findIndex((q,i)=>!q.conv&&tqVis(i,q).limb===h.limb);if(i>=0)return seen([],K('Tourniquet tight, no bleeding below it, distal pulse absent.','العاصبة مشدودة، لا نزيف تحتها، والنبض الطرفي غائب.'));if(sc.limb===h.limb&&!st.tqs.length)return ok(K('Bright red blood pumping from the wound.','دم أحمر قانٍ يندفع من الجرح.'));return ok(K('No bleeding here.','لا نزيف هنا.'))}
+  if(h.part==='torso')return seen(['rr'],[`Breathing ${v.rr} a minute${v.rr>30?', fast and laboured':''}.`,`التنفس ${v.rr} في الدقيقة${v.rr>30?'، سريع ومجهد':''}.`]);
+  if(h.part==='pelvis')return ok(sc.junc&&h.side===sc.junc&&!st.jctl&&st.press==null?K('Heavy bleeding from the groin wound.','نزيف غزير من جرح الأربية.'):K('No bleeding here.','لا نزيف هنا.'));
+  return false},
+ pulseox(h){if(h.part!=='hand'&&!(h.part==='limb'&&h.limb.startsWith('arm')))return wrong('WRONG_SITE',K('Clip the pulse oximeter on a finger.','ضع مقياس التأكسج على إصبع.'));const v=V();return seen(['spo2','hr'],[`Oxygen ${v.sp}, heart rate ${v.hr}.`,`الأكسجين ${v.sp}، والنبض ${v.hr}.`])},
+ steth(h){const st=S(),sc=SC[st.k]||{};if(h.part!=='torso'||h.region!=='chest')return wrong('WRONG_SITE',K('Listen on the chest.','استمع على الصدر.'));const v=V();
+  const msg=M.tensionActive()?[`Breath sounds absent on the ${SIDE[sc.chest][0]}, ${v.rr} a minute.`,`أصوات التنفس غائبة في الجهة ${SIDE[sc.chest][1]}، ${v.rr} في الدقيقة.`]:sc.chest&&!st.seal?[`Reduced on the ${SIDE[sc.chest][0]}; wound sucking air.`,`منخفضة في الجهة ${SIDE[sc.chest][1]}؛ والجرح يمتص الهواء.`]:[`Equal on both sides, ${v.rr} a minute.`,`متساوية في الجهتين، ${v.rr} في الدقيقة.`];
+  return seen(['rr'],msg)},
+ torch(h){const st=S();if(h.part!=='head')return wrong('WRONG_SITE',K('Shine the torch in the eyes.','وجّه المصباح إلى العينين.'));return seen(['mental'],st.f.tbi?K('Pupils equal, sluggish. Drowsy — possible head injury.','الحدقتان متساويتان، بطيئتا الاستجابة. نعسان — احتمال إصابة رأس.'):K('Pupils equal and reactive.','الحدقتان متساويتان وتستجيبان.'))},
+ npa(h){const st=S(),n=st.node;if(h.part!=='head')return wrong('WRONG_SITE',K('The NPA goes in the nostril.','الأنبوب الأنفي يوضع في فتحة الأنف.'));
+  if(st.f.airway==='talking')return wrong('WRONG_TOOL',K('He is talking — his airway is open, no NPA needed.','إنه يتكلم — مجرى الهواء مفتوح، لا حاجة لأنبوب أنفي.'));
+  if(n==='a_start'){chain(['Unresponsive']);setVis(v=>v.npa=1);return ok(K('NPA in. Is he breathing? Say breathing, or obstructed.','الأنبوب الأنفي مركّب. هل يتنفس؟ قل: يتنفس، أو مسدود.'))}
+  if(n==='a_unc'){setVis(v=>v.npa=1);return ok(K('NPA in. Is he breathing? Say breathing, or obstructed.','الأنبوب الأنفي مركّب. هل يتنفس؟ قل: يتنفس، أو مسدود.'))}
+  return notNow(K('The NPA belongs to A.','الأنبوب الأنفي من خطوة A.'))},
+ recovery(h){const st=S(),n=st.node;if(n==='a_rec')return doOpt('Done');if(n==='a_unc'){if(!(st.vis&&st.vis.npa))return wrong('OUT_OF_ORDER',K('Open the airway with an NPA first.','افتح مجرى الهواء بالأنبوب الأنفي أولاً.'));return chain(['Breathing','Done'])}return notNow()},
+ cric(h){const st=S(),n=st.node;if(h.part!=='neck')return wrong('WRONG_SITE',K('Surgical airway: front of the neck.','مجرى الهواء الجراحي: مقدمة الرقبة.'));if(n==='a_surg'){if(doOpt('Secured')){setVis(v=>v.cric=1);return true}return false}if(n==='a_unc')return wrong('OUT_OF_ORDER',K('Only if the airway is obstructed — say obstructed first.','فقط إذا كان مجرى الهواء مسدوداً — قل "مسدود" أولاً.'));return wrong('WRONG_TOOL',K('This casualty does not need a surgical airway.','هذا المصاب لا يحتاج إلى مجرى هواء جراحي.'))},
+ seal(h,nv){const st=S(),sc=SC[st.k]||{},n=st.node,kw=nv?'Non-vented':'Sealed';
+  if(!sc.chest)return wrong('WRONG_TOOL',K('There is no open chest wound to seal.','لا يوجد جرح صدري مفتوح لإغلاقه.'));
+  if(h.part!=='torso'||h.region!=='chest'||h.side!==sc.chest)return wrong('WRONG_SITE',[`Seal the wound on the ${SIDE[sc.chest][0]} chest.`,`أغلق الجرح في الجهة ${SIDE[sc.chest][1]} من الصدر.`]);
+  if(n==='r_start')return chain(['Wound',kw]);if(n==='r_seal')return doOpt(kw);
+  if(/^(m_|a_|tfc|cuf)/.test(n))return notNow(K('Chest seals belong to R.','لاصقات الصدر من خطوة R.'));return ok(K('The seal is already on.','اللاصقة موضوعة بالفعل.'))},
+ needle(h){const st=S(),sc=SC[st.k]||{},n=st.node;
+  if(h.part!=='torso'||h.region!=='chest')return wrong('WRONG_SITE',K('Needle decompression is on the chest wall.','تخفيف الضغط بالإبرة على جدار الصدر.'));
+  if(!h.lm){return wrong('WRONG_SITE',h.mid?K('Never medial to the nipple line. Use the 2nd space mid-clavicular, or the 5th space anterior axillary line.','لا تُدخلها إنسياً لخط الحلمة. استخدم المسافة الثانية على خط منتصف الترقوة، أو الخامسة على الخط الإبطي الأمامي.'):K('Use the 2nd space mid-clavicular line, or the 5th space anterior axillary line.','استخدم المسافة الثانية على خط منتصف الترقوة، أو الخامسة على الخط الإبطي الأمامي.'))}
+  if(sc.chest&&h.lmSide!==sc.chest)return wrong('WRONG_SITE',[`Wrong side — decompress the ${SIDE[sc.chest][0]} chest, where the injury is.`,`جهة خاطئة — خفّف الضغط في الجهة ${SIDE[sc.chest][1]} حيث الإصابة.`]);
+  const spot={side:h.lmSide,lm:h.lm},put=()=>{const i=S().ndc;if(doOpt('Decompressed')){setVis(v=>{v.ndc[i]=spot});return true}return false};
+  if(n==='r_ndc')return put();
+  if(n==='r_tension'){chain(['Signs']);if(S().node==='r_burp')return wrong('OUT_OF_ORDER',K('Burp or remove the seal first — use the hand on the seal.','نفّس اللاصقة أو أزلها أولاً — باليد على اللاصقة.'));return put()}
+  if(n==='r_burp')return chain(['Skip'])&&put();
+  if(n==='r_nchk')return chain(['No change'])&&put();
+  return notNow(K('Needle decompression belongs to R.','تخفيف الضغط بالإبرة من خطوة R.'))},
+ ivio(h){const st=S(),n=st.node;let ac=null;
+  if(h.part==='torso'&&h.mid&&h.region==='chest')ac={type:'io'};else if((h.part==='limb'&&h.limb.startsWith('arm')&&h.seg==='lower')||h.part==='hand')ac={type:'iv',limb:h.limb};
+  else return wrong('WRONG_SITE',K('IV in the forearm or hand, or IO in the sternum.','الخط الوريدي في الساعد أو اليد، أو داخل العظم في القص.'));
+  if(st.tqs.some((q,i)=>!q.conv&&tqVis(i,q).limb===h.limb))return wrong('WRONG_SITE',K('Not below a tourniquet — use the other arm.','ليس تحت العاصبة — استخدم الذراع الأخرى.'));
+  const put=()=>{if(doOpt('Access')){setVis(v=>v.access=ac);return true}return false};
+  if(n==='c_access')return put();if(n==='c_txaq')return chain(['Indicated'])&&put();
+  if(n==='c_start')return wrong('OUT_OF_ORDER',K('Decide first: shock, or no shock?','قرّر أولاً: صدمة أم لا صدمة؟'));
+  return notNow(K('IV/IO access belongs to C.','الخط الوريدي من خطوة C.'))},
+ txa(){const st=S(),n=st.node;if(n==='c_txaq'){chain(['Indicated']);return wrong('OUT_OF_ORDER',K('Get IV or IO access first.','ركّب خطاً وريدياً أو داخل العظم أولاً.'))}if(n==='c_txa')return doOpt('Given');if(st.access==null)return notNow(K('TXA needs IV/IO access, in C.','حمض الترانيكساميك يحتاج إلى خط، في خطوة C.'));return notNow()},
+ blood(){const st=S(),n=st.node;if(n==='c_blood')return doOpt('Unit started');if(n==='c_txa')return wrong('OUT_OF_ORDER',K('TXA first, then blood.','حمض الترانيكساميك أولاً، ثم الدم.'));if(!st.f.shock&&/^c_/.test(n))return wrong('WRONG_TOOL',K('No signs of shock — blood is not needed.','لا علامات صدمة — لا حاجة إلى الدم.'));return notNow(K('Blood belongs to C.','الدم من خطوة C.'))},
+ calcium(){const n=S().node;if(n==='c_ca')return doOpt('Given');return notNow(K('Calcium comes after the first unit of blood.','الكالسيوم بعد وحدة الدم الأولى.'))},
+ blanket(){const n=S().node;if(n==='h_start')return doOpt('Wrapped');if(S().hypo!=null)return ok(K('Already wrapped.','مغطى بالفعل.'));return notNow(K('Hypothermia prevention is H.','الوقاية من انخفاض الحرارة في خطوة H.'))},
+ card(){M.readback();return true}
+};
+function tr0(x,i){return Array.isArray(x)?x[i]:x}
+
+/* ---------------- aid bag ---------------- */
+const ic=(p)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const TOOLS=[
+ {id:'tq',tab:'bleed',n:K('Tourniquet','عاصبة'),i:ic('<rect x="5" y="19" width="38" height="10" rx="4"/><rect x="20" y="8" width="7" height="32" rx="2" fill="#c8102e" stroke="none"/>')},
+ {id:'gauze',tab:'bleed',n:K('Hemostatic gauze','شاش مرقئ'),i:ic('<circle cx="20" cy="24" r="12"/><circle cx="20" cy="24" r="5"/><path d="M32 24h12M32 30h10M32 18h10"/>')},
+ {id:'dressing',tab:'bleed',n:K('Pressure dressing','ضماد ضاغط'),i:ic('<rect x="8" y="14" width="22" height="20" rx="3"/><path d="M30 20h14M30 28h14"/>')},
+ {id:'npa',tab:'air',n:K('Nasal airway (NPA)','أنبوب أنفي (NPA)'),i:ic('<path d="M14 8c0 14 4 26 18 32"/><path d="M10 8h8"/>')},
+ {id:'recovery',tab:'air',n:K('Recovery position','وضعية الإفاقة'),i:ic('<circle cx="10" cy="30" r="4"/><path d="M15 30h14l8-6M22 30l4 8M29 30l6 8"/>')},
+ {id:'cric',tab:'air',n:K('Surgical airway kit','عدة مجرى الهواء الجراحي'),i:ic('<path d="M8 38 30 16l6 2 4-4-6-6-4 4 2 6"/>')},
+ {id:'seal',tab:'air',n:K('Vented chest seal','لاصقة صدر بصمام'),i:ic('<circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="4"/><path d="M24 14v6"/>')},
+ {id:'nvseal',tab:'air',n:K('Non-vented seal','لاصقة بلا صمام'),i:ic('<rect x="8" y="8" width="32" height="32" rx="6"/>')},
+ {id:'needle',tab:'air',n:K('Decompression needle','إبرة تخفيف الضغط'),i:ic('<path d="M6 42 30 18"/><rect x="28" y="8" width="8" height="16" rx="2" transform="rotate(45 32 16)" fill="#e07a12" stroke="none"/>')},
+ {id:'ivio',tab:'circ',n:K('IV / IO kit','خط وريدي / داخل العظم'),i:ic('<rect x="14" y="4" width="14" height="18" rx="3"/><path d="M21 22v10l10 10"/>')},
+ {id:'txa',tab:'circ',n:K('TXA 2 g','ترانيكساميك 2 غ'),i:ic('<rect x="16" y="10" width="16" height="30" rx="4"/><path d="M16 20h16M20 6h8"/>')},
+ {id:'blood',tab:'circ',n:K('Whole blood','دم كامل'),i:ic('<rect x="12" y="6" width="24" height="30" rx="6" fill="#8d0f19" stroke="none"/><path d="M24 36v8"/>')},
+ {id:'calcium',tab:'circ',n:K('Calcium','كالسيوم'),i:ic('<path d="M10 38 30 18M26 14l8 8M34 10l4 4"/>')},
+ {id:'hand',tab:'assess',n:K('Hands: look and feel','اليد: انظر وتحسس'),i:ic('<path d="M16 26V12a3 3 0 0 1 6 0v10M22 22V8a3 3 0 0 1 6 0v14M28 22V11a3 3 0 0 1 6 0v17c0 8-5 14-12 14-6 0-9-4-12-9l-4-7a3 3 0 0 1 5-3l3 4"/>')},
+ {id:'pulseox',tab:'assess',n:K('Pulse oximeter','مقياس التأكسج'),i:ic('<rect x="10" y="12" width="28" height="22" rx="6"/><path d="M16 23h4l2-4 4 8 2-4h4"/>')},
+ {id:'steth',tab:'assess',n:K('Stethoscope','سماعة الطبيب'),i:ic('<path d="M12 6v12a8 8 0 0 0 16 0V6"/><path d="M20 26v6a8 8 0 0 0 16 0v-4"/><circle cx="36" cy="24" r="4"/>')},
+ {id:'torch',tab:'assess',n:K('Pen torch','مصباح قلمي'),i:ic('<rect x="6" y="20" width="26" height="8" rx="3"/><path d="M36 18l6-4M36 24h8M36 30l6 4"/>')},
+ {id:'blanket',tab:'assess',n:K('Hypothermia kit','عدة الوقاية من البرد'),i:ic('<path d="M6 14h36v20H6z"/><path d="M6 22h36M14 14v20"/>')},
+ {id:'card',tab:'assess',n:K('Casualty card','بطاقة الإصابة'),i:ic('<rect x="8" y="8" width="32" height="32" rx="3"/><path d="M14 18h20M14 26h20M14 34h12"/>')}
+];
+const TABS=[['all',K('All','الكل')],['bleed',K('Bleeding','النزيف')],['air',K('Airway & breathing','الهواء والتنفس')],['circ',K('Circulation & meds','الدورة والأدوية')],['assess',K('Assess & care','التقييم والرعاية')]];
+let tab='all',selected=null;
+function renderBag(){
+ $('#bagtabs').innerHTML=TABS.map(([k,n])=>`<button class="bagtab" data-tab="${k}" aria-pressed="${k===tab}">${tr(n)}</button>`).join('');
+ $('#tools').innerHTML=TOOLS.filter(t=>tab==='all'||t.tab===tab).map(t=>`<button class="tool" data-tool="${t.id}" aria-pressed="${t.id===selected}">${t.i}<span>${M.esc(tr(t.n))}</span></button>`).join('');
+ cv.classList.toggle('aim',!!selected);
+}
+$('#bagtabs').addEventListener('click',e=>{const b=e.target.closest('.bagtab');if(b){tab=b.dataset.tab;renderBag()}});
+function select(id){selected=selected===id?null:id;renderBag();if(selected){const t=TOOLS.find(x=>x.id===selected);feedback([`${t.n[0]} selected — tap where it goes, or drag it onto the casualty.`,`اخترت ${t.n[1]} — اضغط حيث توضع، أو اسحبها إلى المصاب.`],'info')}}
+function useAt(id,cx,cy){
+ const t=TOOLS.find(x=>x.id===id);if(!t)return;curTool=id;
+ if(id==='card'){ACT.card();return}
+ const h=pick(cx,cy);
+ if(!h){if(['txa','blood','calcium','blanket'].includes(id)){const r=ACT[id]({});done(r);return}feedback(K('Missed — tap on the casualty.','لم تُصب — اضغط على المصاب.'),'info');return}
+ const r=id==='nvseal'?ACT.seal(h,true):ACT[id](h);done(r);
+ function done(r){if(r&&!['hand','pulseox','steth','torch'].includes(id)){selected=null;renderBag()}}
+}
+// tap a tool = select; press and drag = drag onto the body
+let drag=null;
+$('#tools').addEventListener('pointerdown',e=>{const b=e.target.closest('.tool');if(!b)return;drag={id:b.dataset.tool,x:e.clientX,y:e.clientY,el:b,g:null,pid:e.pointerId};b.setPointerCapture(e.pointerId)});
+$('#tools').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>12){drag.g=document.createElement('div');drag.g.className='ghost';drag.g.innerHTML=TOOLS.find(t=>t.id===drag.id).i;document.body.appendChild(drag.g)}if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}});
+const dragEnd=e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;
+ if(d.g){d.g.remove();const r=cv.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)useAt(d.id,e.clientX,e.clientY)}
+ else if(e.type==='pointerup'){d.id==='card'?ACT.card():select(d.id)}};
+$('#tools').addEventListener('pointerup',dragEnd);$('#tools').addEventListener('pointercancel',dragEnd);
+$('#tools').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('.tool');if(b)select(b.dataset.tool)}});  // keyboard
+
+/* ---------------- language + start ---------------- */
+function relabel(){renderViews();renderBag();capLast='';const st=S();if(st)$('#tag3d').textContent=tr(st.sc.name)+((SC[st.k]||{}).night?' · '+tr(K('night vision view','عرض الرؤية الليلية')):'')}
+document.addEventListener('click',e=>{if(e.target.closest('#lgEn,#lgAr'))setTimeout(relabel,30)});
+window.MARCH3D={use:(id,cx,cy)=>useAt(id,cx,cy),act:(id,h)=>{curTool=id;return id==='nvseal'?ACT.seal(h,true):ACT[id](h)},pick,setView,LM,limbPt,chestWound,SC,view,cam};
+relabel();placeCam();requestAnimationFrame(animate);
+})();

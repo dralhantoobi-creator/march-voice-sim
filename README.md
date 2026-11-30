@@ -37,6 +37,18 @@ Anyone with the link can open the app, so share it only with the people you want
 
 Open it once while online so it is saved for offline use.
 
+## 3D casualty and aid bag
+
+The simulator page opens with a 3D casualty for the chosen scenario: wounds, arterial bleeding and a growing blood pool, breathing rate, pallor in shock, and a night-vision view for the night blast.
+
+- **Move around him:** drag to rotate, pinch or scroll to zoom, or use the view buttons (head, chest, groin, legs, left, right).
+- **Use the aid bag:** tap an item, then tap where it goes, or drag it straight onto the body. Tabs: Bleeding, Airway & breathing, Circulation & meds, Assess & care.
+- **Everything is checked:** wrong limb, a tourniquet that isn't high and tight under fire or isn't above the wound, the wrong chest side, a needle medial to the nipple line, an IV below a tourniquet, or an item for a different MARCH step is refused, explained and scored.
+- **Measure to see the vitals:** in 3D mode the vitals stay hidden until you check them with the hands (pulse, breathing, responsiveness), the pulse oximeter, the stethoscope or the pen torch. Tick **Show all vitals** to reveal them (instructor view).
+- **Voice still works** alongside: answer the questions by voice or with the keypad, and apply the treatments with the kit.
+
+Untick **3D casualty** to go back to the voice-and-keypad view.
+
 ## 3. Talk to it
 
 **Conversation mode (default):** press **Start** once. The app reads each prompt, gives a short **beep**, then listens for your answer, so there's no need to touch the screen again. If you say nothing, it repeats the prompt after 15 seconds (30 under fire), up to twice. Tap the mic bar to stop or restart the conversation.

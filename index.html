@@ -91,6 +91,28 @@ th{font:700 16px var(--cond);background:var(--pan)}td.n,th.n{text-align:end;font
 .coach{border-inline-start:3px solid var(--red);padding-block:4px;padding-inline-start:10px;margin:10px 0;font-size:15px}
 summary{cursor:pointer;font-weight:600;min-height:32px}
 [hidden]{display:none!important}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#20241a;box-shadow:0 14px 30px rgba(0,0,0,.28);margin-bottom:18px}
+.scene3d{position:relative}
+.stage canvas{display:block;width:100%;height:clamp(320px,58vh,620px);touch-action:none;cursor:grab}
+.stage canvas.aim{cursor:crosshair}
+.cap{position:absolute;inset-inline:12px;top:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.cap .q{align-self:flex-start;max-width:min(560px,100%);background:rgba(13,16,9,.82);color:#e8efd0;border-radius:10px;padding:8px 12px;font:600 17px/1.35 var(--cond)}
+.cap .fb{align-self:flex-start;max-width:min(560px,100%);border-radius:10px;padding:7px 12px;font:600 14px/1.35 var(--body);color:#fff;background:#3d6a28}
+.cap .fb.bad{background:#b30f2a}.cap .fb.info{background:#5b4a10}
+.views{position:absolute;inset-inline-end:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60%}
+.views button,.bagtab{font:600 13px var(--body);min-height:36px;padding:0 10px;border-radius:8px;border:1px solid #3a4229;background:rgba(21,25,16,.85);color:#e8efd0;cursor:pointer}
+.tag{position:absolute;inset-inline-start:10px;bottom:10px;font:600 12px var(--body);color:#c6d190;background:rgba(13,16,9,.75);padding:5px 9px;border-radius:8px}
+.bag{background:#151910;padding:10px 12px 12px}
+.bagtabs{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}
+.bagtab[aria-pressed=true]{background:#c8102e;border-color:#c8102e}
+.tools{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
+.tool{flex:none;width:96px;min-height:100px;border-radius:12px;border:1px solid #3a4229;background:linear-gradient(#232a18,#181d10);color:#eef3da;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;cursor:grab;scroll-snap-align:start;touch-action:none;font:600 12px/1.2 var(--body);text-align:center;user-select:none}
+.tool svg{width:40px;height:40px}
+.tool[aria-pressed=true]{border:2px solid #f0b44c;background:#2c2410}
+.ghost{position:fixed;z-index:50;pointer-events:none;width:64px;height:64px;border-radius:14px;background:rgba(240,180,76,.9);display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%)}
+.ghost svg{width:42px;height:42px}
+.vis-off .stage{display:none}
+@media(max-width:600px){.views{inset-inline:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.views button{flex:none}.tag{display:none}.stage canvas{height:clamp(300px,52vh,520px)}}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .mic{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border-radius:12px;border:2px solid #3a4229;background:#151910;color:#eef3da;font:700 20px var(--cond);padding:8px 14px;cursor:pointer;text-align:start}
 .mic i{flex:none;width:22px;height:22px;border-radius:50%;background:#55604a;box-shadow:0 0 0 4px rgba(85,96,74,.25)}
@@ -113,6 +135,15 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 <main class="band"><div class="wrap">
 
 <section id="v-sim">
+<div class="stage" id="stage">
+ <div class="scene3d">
+ <canvas id="c3d" aria-label="3D casualty. Drag to rotate, pinch to zoom, tap to use the selected item."></canvas>
+ <div class="cap"><div class="q" id="capQ"></div><div class="fb" id="capFb" hidden></div></div>
+ <div class="tag" id="tag3d"></div>
+ <div class="views" id="views"></div>
+ </div>
+ <div class="bag"><div class="bagtabs" id="bagtabs"></div><div class="tools" id="tools"></div></div>
+</div>
 <div class="con">
 <div>
  <div class="dev">
@@ -132,6 +163,8 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
    <label><span data-t="lNoise"></span> <input type="range" id="noise" min="60" max="140" value="95" aria-label="Noise dB"><span id="nz"></span></label>
    <label><span data-t="lIn"></span> <select id="inmode"><option value="hands"></option><option value="ptt"></option><option value="tap"></option></select></label>
    <label><span data-t="lTrain"></span> <select id="train"><option value="on" selected></option><option value="blind"></option><option value="off"></option></select></label>
+   <label><input type="checkbox" id="vis3d" checked> <span data-t="l3d"></span></label>
+   <label><input type="checkbox" id="showVit"> <span data-t="lShowVit"></span></label>
    <label><input type="checkbox" id="voice" checked> <span data-t="lVoice"></span></label>
    <label><span data-t="lVsel"></span> <select id="vsel" style="max-width:220px"></select></label>
    <label><span data-t="lVrate"></span> <input type="range" id="vrate" min="0.7" max="1.3" step="0.05" aria-label="Speech rate"><span id="vrv"></span></label>
@@ -213,7 +246,7 @@ const UI={
  medic:['Combat medic / CPP','مسعف قتالي / مقدم رعاية'],cls:['ASM / CLS','عنصر غير طبي / مسعف قتالي مساند'],
  tOn:['Scored','مع التقييم'],tBlind:['Scored, no hints','مع التقييم، دون تلميحات'],tOff:['Off','إيقاف'],
  simNote:['In Conversation mode, press Start once: the app reads each prompt, beeps, and listens for your answer. Say the keyword or the option number, or tap a pad. In tap mode, recognition errors are simulated from the noise level; with the microphone, the real recognition confidence decides whether to accept, confirm or ask you to say again. Voice recognition uses your phone\u2019s speech service and may need a network connection. Arabic speech depends on an Arabic voice being installed on your device. Training tool for lane design and research only, not a clinical device; local protocol and medical direction govern.','في وضع المحادثة اضغط "ابدأ" مرة واحدة: يقرأ التطبيق كل توجيه ثم يصدر نغمة ويستمع لإجابتك. قل الكلمة المفتاحية أو رقم الخيار، أو اضغط على الزر. في وضع اللمس تُحاكى أخطاء التعرف بحسب مستوى الضجيج؛ ومع الميكروفون تحدد ثقة التعرف الفعلية القبول أو التأكيد أو طلب الإعادة. يستخدم التعرف الصوتي خدمة الكلام في هاتفك وقد يحتاج إلى اتصال بالشبكة. يعتمد النطق العربي على وجود صوت عربي مثبت في جهازك. أداة تدريب لتصميم المسارات والبحث فقط، وليست جهازاً سريرياً؛ والمرجع هو البروتوكول المحلي والتوجيه الطبي.'],
- lIn:['Input','الإدخال'],mcheck:['Mic check','فحص الميكروفون'],lVsel:['Voice','الصوت'],lVrate:['Speed','السرعة'],vtest:['Test voice','جرّب الصوت'],inTap:['Tap (simulated noise)','لمس (ضجيج محاكى)'],inPtt:['Microphone, push to talk','الميكروفون، اضغط للتحدث'],inHands:['Conversation (hands-free)','محادثة (دون استخدام اليدين)'],
+ lIn:['Input','الإدخال'],l3d:['3D casualty','المصاب ثلاثي الأبعاد'],lShowVit:['Show all vitals','إظهار كل العلامات'],mcheck:['Mic check','فحص الميكروفون'],lVsel:['Voice','الصوت'],lVrate:['Speed','السرعة'],vtest:['Test voice','جرّب الصوت'],inTap:['Tap (simulated noise)','لمس (ضجيج محاكى)'],inPtt:['Microphone, push to talk','الميكروفون، اضغط للتحدث'],inHands:['Conversation (hands-free)','محادثة (دون استخدام اليدين)'],
  micTap:['Tap to talk (or Space)','اضغط للتحدث (أو المسافة)'],micOn:['Listening…','يستمع…'],micHands:['Hands-free: listening between prompts','دون يدين: يستمع بين التوجيهات'],micPaused:['Paused while speaking','متوقف أثناء النطق'],
  micNo:['Speech recognition is not available in this browser. Use taps, or open the app in Chrome or Safari.','التعرف على الكلام غير متاح في هذا المتصفح. استخدم اللمس، أو افتح التطبيق في كروم أو سفاري.'],
  micDenied:['Microphone blocked. Allow it in the browser or phone settings; switched to taps.','الميكروفون محظور. اسمح به من إعدادات المتصفح أو الهاتف؛ تم التحويل إلى اللمس.'],
@@ -281,6 +314,9 @@ const RULES={
  MISSED_SHOCK:{sev:'major',kind:'Instructor',live:0,trig:['"No shock" given while shock is present','الإجابة "لا صدمة" مع وجود صدمة'],say:['Missed shock.','صدمة لم تُكتشف.']},
  MISSED_TXA:{sev:'major',kind:'Instructor',live:0,trig:['TXA "not indicated" with a significant head injury','"غير مستطب" مع إصابة رأس كبيرة'],say:['TXA indication missed (significant head injury).','فات استطباب حمض الترانيكساميك (إصابة رأس كبيرة).']},
  MISSED_TBI:{sev:'major',kind:'Instructor',live:0,trig:['"No head injury" given when one is present','الإجابة "لا إصابة رأس" مع وجودها'],say:['Missed head injury.','إصابة رأس لم تُكتشف.']},
+ WRONG_SITE:{sev:'major',kind:'Gate',trig:['Item placed in the wrong place (wrong limb, not high and tight under fire, wrong chest side or landmark)','وضع الأداة في مكان خاطئ (طرف خاطئ، أو ليست عالية ومشدودة تحت النيران، أو جهة أو علامة صدرية خاطئة)'],say:['Wrong place.','مكان خاطئ.'],resp:['Not applied; explains the right place','لا تُطبَّق؛ ويشرح المكان الصحيح'],basis:['TCCC placement rules','قواعد التطبيق في TCCC']},
+ WRONG_TOOL:{sev:'advisory',kind:'Gate',trig:['Item that does not treat this problem','أداة لا تعالج هذه المشكلة'],say:['That item does not treat this.','هذه الأداة لا تعالج هذه المشكلة.'],resp:['Not applied; suggests the right item','لا تُطبَّق؛ ويقترح الأداة الصحيحة'],basis:['TCCC','TCCC']},
+ OUT_OF_ORDER:{sev:'advisory',kind:'Sequence',trig:['Intervention chosen for a different MARCH step','تدخل لخطوة أخرى من MARCH'],say:['Not this step.','ليست هذه الخطوة.'],resp:['Not applied; names the current step','لا يُطبَّق؛ ويذكر الخطوة الحالية'],basis:['MARCH order','ترتيب MARCH']},
  ASR_WRONG_ACCEPT:{sev:'critical',kind:'Instructor',live:0,trig:['Medic said "affirm" to a misheard keyword','أكّد المسعف كلمة مسموعة خطأً'],say:['Affirmed a misheard command.','تأكيد أمر مسموع خطأً.']}
 };
 const SILENT=[['Silent; debrief only','صامتة؛ في المراجعة فقط'],['Compared with scenario findings','مقارنة بمعطيات السيناريو']];
@@ -396,7 +432,7 @@ function once(key,id){if(S.fired[key])return;S.fired[key]=1;flag(id)}
 
 function newRun(){
  const k=$('#scn').value,sc=SCN[k];
- S={k,sc,f:sc.f,t:sc.t0,node:sc.start,ret:null,run:false,phase:sc.start.startsWith('cuf')?'CUF':'TFC',tqs:[],seal:null,ndc:0,decomp:0,press:null,pressAnn:0,jctl:null,txa:null,access:null,blood:null,ca:null,hypo:null,npa:null,marks:{},errs:[],fired:{},log:[],asr:{again:0,conf:0,mis:0,caught:0},pend:null,alert:null,done:false,first:{},id:Date.now(),seq:[{sec:N[sc.start].sec,t:sc.t0}],score:null};
+ S={seen:{},vis:{tq:[],ndc:[],access:null,npa:0,burp:0,hold:0},k,sc,f:sc.f,t:sc.t0,node:sc.start,ret:null,run:false,phase:sc.start.startsWith('cuf')?'CUF':'TFC',tqs:[],seal:null,ndc:0,decomp:0,press:null,pressAnn:0,jctl:null,txa:null,access:null,blood:null,ca:null,hypo:null,npa:null,marks:{},errs:[],fired:{},log:[],asr:{again:0,conf:0,mis:0,caught:0},pend:null,alert:null,done:false,first:{},id:Date.now(),seq:[{sec:N[sc.start].sec,t:sc.t0}],score:null};
  if(sc.f.priorTQ){S.tqs.push({n:1,t:0,site:K('Left arm, buddy, under fire','الذراع اليسرى، وضعها زميل تحت النيران'),re:null,conv:null})}
  $('#debrief').hidden=true;$('#score').hidden=true;
  log('SYS',J(sc.name,[`Injury clock at ${fmt(S.t)}.`,`ساعة الإصابة عند ${fmt(S.t)}.`]));
@@ -446,7 +482,7 @@ function vitals(){
  if(bl){hr=146;rad=K('Weak','ضعيف');rb=1;sp=Math.min(sp,92);if(S.f.airway==='talking'){ment=K('Anxious','قلق');mb=1}}
  if(ten){hr=150;sp=80;rr=36;rad=K('Absent','غائب');rb=1}
  if(S.blood&&!bl&&!ten){hr=104;rad=K('Present','موجود');rb=0}
- return [[K('HR','النبض'),hr,hr>120],[K('SpO2','تشبع O2'),sp+'%',sp<90],[K('RR','التنفس'),rr,rr>30||rr<10],[K('Radial','الكعبري'),rad,rb],[K('Mental','الوعي'),ment,mb]];
+ return [[K('HR','النبض'),hr,hr>120,'hr'],[K('SpO2','تشبع O2'),sp+'%',sp<90,'spo2'],[K('RR','التنفس'),rr,rr>30||rr<10,'rr'],[K('Radial','الكعبري'),rad,rb,'radial'],[K('Mental','الوعي'),ment,mb,'mental']];
 }
 function wounds(){
  const w=[],L=S.sc.L||{},site=(k,d)=>L[k]||d,fmtW=(st,inj)=>[st[0]+': '+inj[0],st[1]+': '+inj[1]];
@@ -466,7 +502,7 @@ function renderAlert(){const a=S.alert,el=$('#alr');if(a&&a.sev!=='critical'&&Da
 function renderLive(){
  $('#clk').textContent=fmt(S.t);renderAlert();
  const n=N[S.node];$('#dyn').textContent=S.pend?'':tr(n.dyn?n.dyn():'');
- $('#vit').innerHTML=vitals().map(([l,v,b])=>`<div class="${b?'bad':''}"><b>${esc(tr(v))}</b><span>${esc(tr(l))}</span></div>`).join('');
+ const hid=$('#vis3d').checked&&!$('#showVit').checked,seen=S.seen||{};$('#vit').innerHTML=vitals().map(([l,v,b,k])=>hid&&!seen[k]?`<div><b>—</b><span>${esc(tr(l))} · ${tr(K('measure','قِس'))}</span></div>`:`<div class="${b?'bad':''}"><b>${esc(tr(v))}</b><span>${esc(tr(l))}</span></div>`).join('');
  $('#wounds').innerHTML=wounds().map(x=>`<li>${esc(tr(x))}</li>`).join('');
  const rows=[];
  for(const q of S.tqs){const a=tqAge(q);rows.push(`<div class="tm"><span>${tr(K('Tourniquet','العاصبة'))} ${q.n}</span><div class="bar tq"><i style="width:${clamp(a/28800*100,0,100)}%"></i></div><em>${q.conv?tr(K('converted','حُوّلت')):hm(a)}${q.re&&!q.conv?' · '+tr(K('reassessed','أُعيد تقييمها')):!q.conv&&a>=6300?' · '+tr(K('due','مستحقة')):''}</em></div>`)}
@@ -557,7 +593,7 @@ function trainScore(){
  add('H',K('Hypothermia prevention','الوقاية من انخفاض الحرارة'),7,S.hypo!=null?7:0,S.hypo!=null?K('Wrapped.','غُطّي.'):K('Not wrapped.','لم يُغطَّ.'));
  add('H',K('Head injury recognised','اكتشاف إصابة الرأس'),8,n('MISSED_TBI')?0:8,n('MISSED_TBI')?K('Missed the head injury.','فات اكتشاف إصابة الرأس.'):f.tbi?K('Recognised.','اكتُشفت.'):K('Correctly cleared.','استُبعدت بشكل صحيح.'));
  const ph={};PH.forEach(([k])=>ph[k]=it.filter(x=>x.ph===k).reduce((a,x)=>a+x.got,0));
- const ded=5*n('ASR_WRONG_ACCEPT');
+ const ded=5*n('ASR_WRONG_ACCEPT')+3*n('WRONG_SITE')+n('WRONG_TOOL')+n('OUT_OF_ORDER');
  return {it,ph,ded,total:Math.max(0,PH.reduce((a,[k])=>a+ph[k],0)-ded),time:S.marks.H!=null?S.marks.H-t0:null};
 }
 function scoreRun(){
@@ -579,7 +615,7 @@ function renderScore(){
  <div style="display:flex;gap:16px;align-items:end;flex-wrap:wrap"><span class="big">${r.total}</span><span><b>${tr(GRADE(r.total))}</b><br><span class="note">${esc(tr(S.sc.name))} · ${tr(tierAt==='cls'?UI.cls:UI.medic)} · ${S.noiseAt==='mic'?tr(K('microphone','الميكروفون')):(S.noiseAt||noise())+' dB'}</span></span></div>
  <div class="tl">${tl}</div><div class="tlx"><span>${tr(K('first contact','أول تماس'))}</span><span>${tr(K('survey done','اكتمل المسح'))} ${r.time!=null?fmt(r.time):'—'} (${tr(K('lane target','هدف المسار'))} 5:00)</span></div>
  <div class="rows">${PH.map(([k,m])=>`<div><span>${tr(SECNAME[k])}</span><div class="bar"><i style="width:${r.ph[k]/m*100}%;background:${r.ph[k]/m>=.8?'var(--ok)':r.ph[k]/m>=.5?'var(--amb)':'var(--red)'}"></i></div><b class="n">${r.ph[k]}/${m}</b></div>`).join('')}</div>
- ${r.ded?`<p class="note">${tr([`Closed-loop discipline: −${r.ded} for affirming a misheard command.`,`انضباط الحلقة المغلقة: −${r.ded} لتأكيد أمر مسموع خطأً.`])}</p>`:''}
+ ${r.ded?`<p class="note">${tr([`Closed-loop and placement discipline: −${r.ded} (misheard commands affirmed, items in the wrong place or for the wrong step).`,`انضباط الحلقة المغلقة والتطبيق: −${r.ded} (أوامر مسموعة خطأً، أو أدوات في مكان أو خطوة خاطئة).`])}</p>`:''}
  ${weak.map(([k])=>`<p class="coach"><b>${tr(SECNAME[k])}.</b> ${tr(COACH[k])}</p>`).join('')||`<p class="coach" style="border-color:var(--ok)">${tr(K('Every phase at 80% or more.','كل المراحل عند 80% أو أكثر.'))}</p>`}
  <details><summary>${tr(K('Item breakdown','تفصيل البنود'))}</summary><table class="stack"><thead><tr><th>${tr(K('Phase','المرحلة'))}</th><th>${tr(K('Item','البند'))}</th><th class="n">${tr(K('Points','النقاط'))}</th><th>${tr(K('Note','ملاحظة'))}</th></tr></thead><tbody>${r.it.map(x=>`<tr><td>${x.ph}</td><td>${esc(tr(x.label))}</td><td class="n">${x.got}/${x.max}</td><td>${esc(tr(x.note))}</td></tr>`).join('')}</tbody></table></details>
  <p class="note">${tr(K('Tension can develop after the survey ends. Keep reassessing, then press Update score to include it. Weights and lane targets are training heuristics, not validated measures.','قد يتطور الاسترواح بعد انتهاء المسح. واصل إعادة التقييم ثم اضغط "تحديث الدرجة" لاحتسابه. الأوزان وأهداف المسار مؤشرات تدريبية وليست مقاييس مُعتمدة.'))}</p>
@@ -922,6 +958,7 @@ function micCheck(){
 $('#mcheck').addEventListener('click',micCheck);
 $('#diag').addEventListener('click',async e=>{if(e.target.id==='dgX')$('#diag').hidden=true;if(e.target.id==='dgCopy'){try{await navigator.clipboard.writeText($('#diag pre').textContent);e.target.textContent=tr(UI.copied)}catch(err){e.target.textContent=tr(UI.copyNo)}}});
 window.marchDebug={S:()=>S,N,adv:s=>{S.t+=s;checkTimed();renderLive()}};
+window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,nextUnre,clearPend:()=>{if(S.pend){S.pend=null;render()}}};
 /* install + offline */
 let deferred=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -941,6 +978,7 @@ let rsT=0;$('#reset').addEventListener('click',()=>{const b=$('#reset');if(!b.da
 $('#scn').addEventListener('change',()=>newRun());
 $('#noise').addEventListener('input',()=>{$('#nz').textContent=$('#noise').value+' dB';$('#asrq').textContent=tr(UI.asr)+' '+Math.round(pErr()*100)+'%'});
 $('#train').addEventListener('change',()=>render());
+$('#vis3d').addEventListener('change',()=>{document.body.classList.toggle('vis-off',!$('#vis3d').checked);renderLive()});$('#showVit').addEventListener('change',renderLive);
 $('#dbtn').addEventListener('click',debrief);
 $('#copy').addEventListener('click',async()=>{const t=S.log.map(l=>`${fmt(l.t)}\t${tr(WHO[l.w])}\t${tr(l.x)}`).join('\n');try{await navigator.clipboard.writeText(t);$('#copy').textContent=tr(UI.copied)}catch(e){$('#copy').textContent=tr(UI.copyNo)}setTimeout(()=>$('#copy').textContent=tr(UI.copy),1500)});
 $('#score').addEventListener('click',e=>{if(e.target.id==='rescore')scoreRun();if(e.target.id==='nextScn'){const s=$('#scn');s.selectedIndex=(s.selectedIndex+1)%s.options.length;try{speechSynthesis.cancel()}catch(err){}newRun()}});
@@ -958,4 +996,6 @@ let tk=0;const tick=setInterval(()=>{if(!S.run)return;S.t+=.25*speed();checkTime
 renderStatic();if(!loadState())newRun();setLang(LANG);route();
 }
 </script>
+<script src="vendor/three.min.js"></script>
+<script src="visual.js"></script>
 </body></html>
