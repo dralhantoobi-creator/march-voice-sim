@@ -32,6 +32,7 @@
 .pk input[type=search]{flex:1 1 200px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--pan);color:var(--ink);font:600 14px var(--body);cursor:pointer}
+#study .chip{white-space:normal;max-width:100%;height:auto;padding:8px 12px;line-height:1.3;overflow-wrap:anywhere}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pk h3{margin:18px 0 8px;font:700 17px var(--cond)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
@@ -1401,7 +1402,8 @@ function editorWire(){const el=$('#editor');
  const m=location.hash.match(/#case=([A-Za-z0-9_-]+)/);if(m){try{const d=JSON.parse(b64d(m[1]));history.replaceState(null,'',location.pathname+location.search);importCase({march_case:1,def:d},1)}catch(e){}}}
 function importCase(o,fromLink){const d=o&&o.march_case&&o.def;if(!d||!Array.isArray(d.name)||!Array.isArray(d.limbs))throw new Error('bad');const clean=Object.assign(JSON.parse(JSON.stringify(ED0)),d);clean.name=[String(d.name[0]||'').slice(0,120),String(d.name[1]||'').slice(0,120)];clean.brief=[String((d.brief||[])[0]||'').slice(0,800),String((d.brief||[])[1]||'').slice(0,800)];
  const nid='c'+Date.now().toString(36);clean.n=Math.max(0,...Object.values(CUSTOM).map(c=>c.n||0))+1;CUSTOM[nid]=clean;saveCustom();installCustom(nid);renderStatic();EV.d=null;EV.msg=tr([`Added “${clean.name[0]||'case'}” to your cases.`,`أُضيفت “${clean.name[1]||clean.name[0]||'الحالة'}” إلى حالاتك.`]);if(fromLink){renderEditor();$('#editor').hidden=false;document.body.style.overflow='hidden'}else renderEditor()}
-function playCustom(id){closePk('#editor');const s=$('#scn');s.value='u_'+id;s.dispatchEvent(new Event('change'));const st=$('#sim');if(st)st.scrollIntoView({block:'start'})}
+function showCase(){const s=$('#stage'),t=s&&s.offsetParent?s:$('#say');if(t)setTimeout(()=>t.scrollIntoView({block:'start',behavior:'smooth'}),60)}
+function playCustom(id){closePk('#editor');const s=$('#scn');s.value='u_'+id;s.dispatchEvent(new Event('change'));showCase()}
 
 function pickerWire(){
  $('#pickBtn').addEventListener('click',openPicker);$('#resBtn').addEventListener('click',openResults);
@@ -1409,7 +1411,7 @@ function pickerWire(){
   if(b.dataset.x==='close')return closePk('#picker');
   if(b.dataset.lv!=null){PK.lv=b.dataset.lv;return renderPicker()}
   if(b.dataset.todo){PK.todo=PK.todo?0:1;return renderPicker()}
-  if(b.dataset.k){const s=$('#scn');s.value=b.dataset.k;s.dispatchEvent(new Event('change'));closePk('#picker');const st=$('#sim');if(st)st.scrollIntoView({block:'start'})}});
+  if(b.dataset.k){const s=$('#scn');s.value=b.dataset.k;s.dispatchEvent(new Event('change'));closePk('#picker');showCase()}});
  $('#picker').addEventListener('input',e=>{if(e.target.id==='pkQ'){PK.q=e.target.value;const pos=e.target.selectionStart;renderPicker();const i=$('#pkQ');i.focus();try{i.setSelectionRange(pos,pos)}catch(err){}}
   if(e.target.id==='pkWho'){try{localStorage.setItem('march-trainee',e.target.value.trim())}catch(err){}}});
  $('#picker').addEventListener('change',e=>{if(e.target.id==='pkWho')renderPicker()});
