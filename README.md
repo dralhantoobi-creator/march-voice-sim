@@ -172,3 +172,9 @@ The two knowledge forms (A and B) cover the same topics with different questions
 **Export CSV** gives one row per participant: group, consent and test times, form order, knowledge scores and item answers (A–D), confidence totals and items, SUS score and items, and simulator runs, mean score and cases done. **Back up (JSON)** and **Import from another phone** let you collect data from several phones into one.
 
 Before using it in a study: review the 20 knowledge items for content validity against your curriculum and the current TCCC guidelines, and check the Arabic SUS wording against a validated Arabic translation.
+
+## Case editor
+
+**Case editor** lets an instructor build a new case without code, from the same building blocks as the library: title and story (English, optional Arabic), level, start (under fire or in field care), time since injury, blood already lost; up to four bleeding limbs (gunshot, amputation above or below the joint, near amputation, open fracture; slow, moderate or fast), tourniquet failure, a buddy tourniquet already on; a junctional wound (groin, neck, armpit); airway state; chest injury (open wound with or without tension after a set time, exit wound, tension without a wound, flail); internal bleeding, abdominal wound, pelvic fracture, evisceration; head injury (moderate, severe, herniation, penetrating), eye injuries, blunt mechanism with or without spine restriction; burns, smoke, circumferential burn; wet, cold-water or heat environment; closed fracture and pain.
+
+The editor shows what the trainee will face, what the case will score, and warns when the casualty is likely to bleed to death even with perfect care. Saved cases run with the full physiology, voice, 3D casualty, scoring and after-action report, and appear under **Your cases** in Browse cases. **Share** sends a link that adds the case on another phone; **Save file** and **Import case file** move cases as files.

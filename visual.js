@@ -38,6 +38,7 @@ const SC={
  eye:{eye:1},
  burn:{burn:1}
 };
+Object.assign(SC,window.MARCH_SC_EXTRA||{});
 const sideX=s=>s==='R'?-1:1;
 const LBS=sc=>sc.limbs||(sc.limb&&!sc.prior?[{limb:sc.limb,amp:sc.amp?{seg:'upper',u:sc.amp}:null,wound:sc.wound}]:[]);
 const LIMBNAME={legR:K('right leg','الساق اليمنى'),legL:K('left leg','الساق اليسرى'),armR:K('right arm','الذراع اليمنى'),armL:K('left arm','الذراع اليسرى')};

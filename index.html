@@ -24,6 +24,7 @@
 #aar .sev-critical{color:var(--red);font-weight:700}#aar .sev-major{color:var(--amb);font-weight:700}
 #aar textarea{width:100%;min-height:110px;font:15px var(--body);border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--pan);color:var(--ink);box-sizing:border-box}
 #aar .lines div{border-bottom:1px solid #999;height:28px}
+#editor .erow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 10px;align-items:center;margin:8px 0}#editor .erow select{max-width:100%}@media(max-width:600px){#editor .erow{grid-template-columns:minmax(0,1fr)}#editor .erow>span:first-child{font-weight:600;font-size:14px}}
 .pk{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:0 12px 40px}
 .pk .top{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
 .pk .top h2{margin:0;font:700 20px var(--cond);flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -163,7 +164,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 <nav id="nav"><a href="#sim" data-t="navSim"></a><a href="#tree" data-t="navTree"></a><a href="#cueing" data-t="navCue"></a><a href="#rules" data-t="navRules"></a><a href="#matrix" data-t="navMx"></a></nav>
 </div></header>
 
-<div class="pk" id="picker" hidden></div><div class="pk" id="results" hidden></div><div class="pk" id="instP" hidden></div><div class="pk" id="pchk" hidden></div><div class="pk" id="aar" hidden></div><div class="pk" id="study" hidden></div><div class="pk" id="console" hidden></div>
+<div class="pk" id="picker" hidden></div><div class="pk" id="results" hidden></div><div class="pk" id="instP" hidden></div><div class="pk" id="pchk" hidden></div><div class="pk" id="aar" hidden></div><div class="pk" id="study" hidden></div><div class="pk" id="editor" hidden></div><div class="pk" id="console" hidden></div>
 <main class="band"><div class="wrap">
 
 <section id="v-sim">
@@ -191,7 +192,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   </div>
   <div class="ctl">
    <label><span data-t="lScn"></span> <select id="scn"></select></label>
-   <button class="btn" id="pickBtn" type="button"></button><button class="btn" id="resBtn" type="button"></button><button class="btn" id="linkBtn" type="button"></button><button class="btn" id="studyBtn" type="button"></button>
+   <button class="btn" id="pickBtn" type="button"></button><button class="btn" id="resBtn" type="button"></button><button class="btn" id="linkBtn" type="button"></button><button class="btn" id="studyBtn" type="button"></button><button class="btn" id="editBtn" type="button"></button>
    <label><span data-t="lTier"></span> <select id="tier"><option value="medic"></option><option value="cls"></option></select></label>
    <label><span data-t="lClk"></span> <select id="spd"><option value="1" selected>1×</option><option value="10">10×</option><option value="60">60×</option><option value="300">300×</option></select></label>
    <label><span data-t="lNoise"></span> <input type="range" id="noise" min="60" max="140" value="95" aria-label="Noise dB"><span id="nz"></span></label>
@@ -598,7 +599,7 @@ const N={
   {k:K('Decontaminated','أُزيل التلوث'),act:()=>{S.decon=S.t},go:'tfc_start'},{k:K('Skip','تخطَّ'),chk:()=>'CHEM_DECON',go:'tfc_start'}]},
  cuf_start:{sec:'CUF',sp:K('Care under fire. Massive bleeding? Say: bleeding, or none.','رعاية تحت النيران. هل يوجد نزيف شديد؟ قل: نزيف، أو لا يوجد.'),p:K('Care under fire. Return fire, take cover. Massive bleeding?','رعاية تحت النيران. رُدّ النيران واحتمِ. هل يوجد نزيف شديد؟'),o:[
   {k:K('Bleeding','نزيف'),h:K('life-threatening limb bleed','نزيف طرفي مهدد للحياة'),go:'cuf_tq'},
-  {k:K('None','لا يوجد'),h:K('no massive bleed seen','لا نزيف شديد'),chk:()=>bleeding()?'MISSED_HEM':null,go:'cuf_move'}]},
+  {k:K('None','لا يوجد'),h:K('no massive bleed seen','لا نزيف شديد'),chk:()=>bleedingLimbs().length?'MISSED_HEM':null,go:'cuf_move'}]},
  cuf_tq:{sec:'CUF',dyn:()=>J(limbDyn(),S.f.self?K('Self-aid: one-handed, high and tight on your own arm.','إسعاف ذاتي: بيد واحدة، عالية ومشدودة على ذراعك.'):S.f.child?K('A standard tourniquet fits most children\'s legs; go high on the thigh.','العاصبة العادية تناسب سيقان معظم الأطفال؛ ضعها عالية على الفخذ.'):''),sp:K('Tourniquet, high and tight, over the uniform. Say: on.','عاصبة، عالية ومشدودة، فوق الزي. قل: مركّبة.'),hold:1,p:K('Tourniquet. High and tight, over the uniform. Say "on".','عاصبة. عالية ومشدودة، فوق الزي. قل "مركّبة".'),o:[
   {k:K('On','مركّبة'),h:K('tourniquet applied','وُضعت العاصبة'),crit:1,rb:tqRb,act:()=>addTQ(K('High and tight, care under fire','عالية ومشدودة، تحت النيران')),go:'cuf_chk'}]},
  cuf_chk:{sec:'CUF',sp:K('Bleeding stopped? Say: stopped, or bleeding.','هل توقف النزيف؟ قل: توقف، أو نزيف.'),p:K('Bleeding stopped?','هل توقف النزيف؟'),o:[{k:K('Stopped','توقف'),chk:()=>bleedingLimbs().length?'MISSED_HEM':null,go:'cuf_move'},{k:K('Bleeding','نزيف'),h:K('still bleeding','لا يزال ينزف'),go:'cuf_tq2'}]},
@@ -806,7 +807,7 @@ function newRun(){
  log('SYS',J(sc.name,[`Injury clock at ${fmt(S.t)}.`,`ساعة الإصابة عند ${fmt(S.t)}.`]));
  render();
 }
-function goTo(id){if(id==='r_start'&&S.f&&S.f.arrest&&!S.arrest&&!(S.ph&&S.ph.dead)){S.arrest=S.t;flag('ARREST')}if(id==='tfc_start'&&S.f&&S.f.tqFail&&!S.failQ&&!S.ff){S.node=id;if(tqFailCheck(1))return}S.node=id;S.pend=null;const n=N[id];if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});log('VA',J(n.p,n.dyn?n.dyn():''));speak(PS(n));render();if(LINK.role==='trainee')setTimeout(()=>sendStatus(0),50);if(id==='end'&&!S.done){S.done=true;if($('#train').value==='off')debrief();else scoreRun()}}
+function goTo(id){if(id==='a_start'&&S.f&&S.f.junc&&!S.jctl&&S.press==null&&!S.juncRouted&&!(S.ph&&S.ph.dead)){S.juncRouted=1;id='m_junc'}if(id==='r_start'&&S.f&&S.f.arrest&&!S.arrest&&!(S.ph&&S.ph.dead)){S.arrest=S.t;flag('ARREST')}if(id==='tfc_start'&&S.f&&S.f.tqFail&&!S.failQ&&!S.ff){S.node=id;if(tqFailCheck(1))return}S.node=id;S.pend=null;const n=N[id];if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});log('VA',J(n.p,n.dyn?n.dyn():''));speak(PS(n));render();if(LINK.role==='trainee')setTimeout(()=>sendStatus(0),50);if(id==='end'&&!S.done){S.done=true;if($('#train').value==='off')debrief();else scoreRun()}}
 function start(silent){if(S.run)return;S.run=true;wake();if(inMode()==='hands'&&!micBlock()&&!conv){conv=true;startRec()}if(S.tierAt==null){S.tierAt=tier();S.noiseAt=$('#inmode')&&$('#inmode').value!=='tap'?'mic':noise()}runLbl();const n=N[S.node];if(!silent)speak(PS(n),1)}
 const runLbl=()=>$('#run').textContent=tr(S.run?UI.pause:S.tierAt!=null?UI.resume:UI.start);
 function press(i){
@@ -981,7 +982,7 @@ const LIBLV={H1:'B',H2:'B',H3:'I',H4:'A',H5:'I',H6:'I',H7:'I',H8:'I',H9:'A',H10:
  C1:'I',C2:'I',C3:'I',C4:'A',C5:'A',C6:'B',C7:'B',C8:'A',T1:'I',T2:'A',T3:'A',T4:'A',E1:'B',E2:'I',S1:'I',B1:'I',B2:'B',B3:'A',B4:'A',X1:'I',X2:'I',X3:'A',X4:'A',X5:'B',X6:'B',P1:'I',P2:'B',P3:'I',P4:'A',P5:'A',M1:'I',M2:'A',M3:'A',M4:'I',M5:'I'};
 const TRINAME={Immediate:K('Immediate','فوري'),Delayed:K('Delayed','مؤجل'),Minimal:K('Minimal','بسيط'),Expectant:K('Expectant','ميؤوس')};
 const LVNAME={B:K('Basic','أساسي'),I:K('Intermediate','متوسط'),A:K('Advanced','متقدم')};
-const CGROUPS=[['H',K('Massive hemorrhage','النزيف الشديد')],['A',K('Airway','مجرى الهواء')],['R',K('Respiration','التنفس')],['C',K('Circulation','الدورة الدموية')],['TES',K('Head, eye and spine','الرأس والعين والعمود الفقري')],['BX',K('Burns and environment','الحروق والبيئة')],['PM',K('Evacuation and multiple casualties','الإخلاء والإصابات المتعددة')]];
+const CGROUPS=[['U',K('Your cases','حالاتك')],['H',K('Massive hemorrhage','النزيف الشديد')],['A',K('Airway','مجرى الهواء')],['R',K('Respiration','التنفس')],['C',K('Circulation','الدورة الدموية')],['TES',K('Head, eye and spine','الرأس والعين والعمود الفقري')],['BX',K('Burns and environment','الحروق والبيئة')],['PM',K('Evacuation and multiple casualties','الإخلاء والإصابات المتعددة')]];
 const codeOf=k=>(CASEMETA[k]||['Z0'])[0];
 const codeNum=c=>c.charCodeAt(0)*100+parseInt(c.slice(1));
 let RES=[];try{RES=JSON.parse(localStorage.getItem('march-results')||'[]')}catch(e){}
@@ -1289,6 +1290,119 @@ function studyWire(){const el=$('#study');
   if(s==='csv'){const t=studyCSV();if(t)dl(`march-study-${new Date().toISOString().slice(0,10)}.csv`,'﻿'+t,'text/csv')}
   if(s==='json'){const ids=Object.keys(STUDY.participants);dl(`march-study-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({title:STUDY.title,participants:STUDY.participants,results:RES.filter(r=>ids.includes(r.who))}),'application/json')}})}
 
+
+// ---------- case editor ----------
+const ED0={v:1,name:['',''],brief:['',''],level:'I',start:'tfc',t0:2,loss:10,airway:'talking',limbs:[{id:'',type:'gsw',rate:'mod'},{id:'',type:'gsw',rate:'mod'},{id:'',type:'gsw',rate:'mod'},{id:'',type:'gsw',rate:'mod'}],tqFail:0,priorTQ:0,
+ junc:'',chest:'',chestSide:'R',tensionMin:'',exit:0,internal:'',abd:0,pelvic:0,evis:0,tbi:'',herniation:0,headPen:0,eye:'',blunt:0,spine:0,burn:0,smoke:0,circ:0,env:'',fracture:'',pain:'auto'};
+let CUSTOM={};try{CUSTOM=JSON.parse(localStorage.getItem('march-custom')||'{}')}catch(e){}
+const saveCustom=()=>{try{localStorage.setItem('march-custom',JSON.stringify(CUSTOM))}catch(e){}};
+const RATE={slow:.0012,mod:.0028,fast:.0042};
+const LTYPE={gsw:K('Gunshot or fragment wound','طلق ناري أو جرح شظية'),ampA:K('Amputation above the knee or elbow','بتر فوق الركبة أو المرفق'),ampB:K('Amputation below the knee or elbow','بتر تحت الركبة أو المرفق'),near:K('Near amputation','شبه بتر'),openFx:K('Open fracture','كسر مفتوح')};
+function buildCase(d){const f={},vis={},L={},limbs=d.limbs.filter(l=>l.id);
+ const lost0=Math.max(0,Math.min(45,+d.loss||0))*5/100;f.lost0=lost0;f.airway=d.airway==='vomit'?'unresponsive':d.airway==='obstructed'?'facial':d.airway==='burnAir'?'burn':d.airway;
+ if(d.airway==='vomit')f.vomit=1;if(d.airway==='obstructed'||d.airway==='burnAir')f.obstructs=1;if(d.airway==='obstructed')vis.face=1;if(d.airway==='protect')vis.face=2;if(d.airway==='vomit')vis.vomit=1;if(d.airway==='burnAir'){vis.soot=1;f.smoke=1}
+ if(limbs.length){f.limb=1;f.limbs=limbs.map(l=>{const o={id:l.id,r:RATE[l.rate]||.0028};if(l.type==='ampA'||l.type==='ampB'){o.amp=1;f.amp=1}if(l.type==='near')o.near=1;if(l.type==='openFx')o.openFx=1;return o});
+  vis.limbs=limbs.map(l=>({limb:l.id,amp:l.type==='ampA'?{seg:'upper',u:.6}:l.type==='ampB'?{seg:'lower',u:.4}:null,near:l.type==='near'?1:0,wound:l.type==='ampA'||l.type==='ampB'?null:{seg:l.type==='near'||l.type==='openFx'?'lower':'upper',u:.5}}));
+  if(limbs.some(l=>l.type==='near'||l.type==='openFx'))f.fracture=f.fracture||(limbs.find(l=>l.type==='openFx'||l.type==='near').id.startsWith('arm')?'forearm':'tibia');if(limbs.some(l=>l.type==='openFx'))vis.bone=1;
+  if(d.tqFail)f.tqFail={limb:limbs[0].id,after:150,snap:0}}
+ if(d.priorTQ&&!limbs.some(l=>l.id==='armL')){f.priorTQ=1;vis.prior=1;vis.limb='armL'}
+ if(d.junc==='R'||d.junc==='L'){f.junc=d.junc;vis.junc=d.junc;L.junc=d.junc==='R'?['Right groin','الأربية اليمنى']:['Left groin','الأربية اليسرى']}
+ if(d.junc==='N'){f.junc='N';f.jr=.0022;vis.neck=1;L.junc=['Neck','الرقبة']}if(d.junc==='A'){f.junc='A';f.jr=.003;vis.axilla='R';L.junc=['Right armpit','الإبط الأيمن']}
+ const side=d.chestSide==='L'?'L':'R';
+ if(d.chest==='open'||d.chest==='exit'){f.chest=1;f.tensionAfter=d.tensionMin!==''&&d.tensionMin!=null?Math.max(0,+d.tensionMin)*60:99999;vis.chest=side;L.chest=side==='R'?['Right chest','الصدر الأيمن']:['Left chest','الصدر الأيسر'];if(d.chest==='exit')f.exit=1}
+ if(d.chest==='closed'){f.ptx={side,at:Math.max(0,+(d.tensionMin||0))*60};vis.ptx=side}
+ if(d.chest==='flail'){f.flail=1;vis.flail='L'}
+ if(d.internal==='slow')f.internal=.0006;if(d.internal==='fast')f.internal=.0011;if(d.abd){f.abd=1;vis.abd=1;f.internal=f.internal||.0008}
+ if(d.pelvic){f.binder=1;vis.pelvic=1;f.internal=f.internal||.0011}if(d.evis){f.evis=1;vis.evis=1;f.internal=f.internal||.0008}
+ if(d.tbi==='mod')f.tbi=1;if(d.tbi==='sev'){f.tbi=2;if(d.herniation)f.herniation=1}if(d.headPen){f.headPen=1;f.tbi=2;vis.headPen=1}if(d.tbi)vis.head=1;
+ if(d.eye==='1'){f.eye=1;vis.eye=1}if(d.eye==='2'){f.eye=2;vis.eye=2}
+ if(d.blunt){f.blunt=1;if(d.spine)f.spine=1}
+ const b=Math.max(0,Math.min(60,+d.burn||0));if(b){f.burn=b;if(b>=20)vis.burn=1;else vis.burnHF=1}if(d.smoke)f.smoke=1;if(d.circ&&b){f.circBurn=1;vis.circ='armR'}
+ if(d.env==='wet'){f.wet=1;f.temp0=35.8;vis.night=1}if(d.env==='cold'){f.cold=1;f.temp0=32.4}if(d.env==='heat'){f.heat=1;f.temp0=41.2}
+ if(d.fracture)f.fracture=d.fracture;if(d.fracture==='femur')vis.femur='legR';
+ const fast=limbs.some(l=>l.rate==='fast')||d.internal==='fast'||d.junc==='R'||d.junc==='L'||d.pelvic;if(lost0>=1.1||fast)f.shock=1;if(f.shock&&(f.amp||d.pelvic))f.binder=f.binder||(d.pelvic?1:0);
+ f.open=(limbs.length||f.junc||f.chest||f.abd||f.evis||f.headPen||f.eye)?1:0;
+ f.pain=d.pain!=='auto'?d.pain:(f.amp||b>=20||f.fracture||limbs.length||f.junc||f.chest||f.abd||f.evis||f.flail)&&f.airway!=='unresponsive'?'severe':f.airway==='unresponsive'?'none':'mild';
+ const start=d.start==='cuf'?'cuf_start':'tfc_start',t0=Math.max(.2,+d.t0||1)*60;
+ const nm=[d.name[0]||'Untitled case',d.name[1]||d.name[0]||'حالة بلا عنوان'],br=[d.brief[0]||'',d.brief[1]||d.brief[0]||''];
+ return {scn:{name:nm,brief:br,start,t0,f,L:Object.keys(L).length?L:undefined},vis}}
+function caseExpect(c){const f=c.scn.f,x=[];const add=(e,a)=>x.push(K(e,a));
+ if(c.scn.start==='cuf_start')add('Return fire, tourniquet under fire if limb bleeding, move to cover','رد النيران، عاصبة تحت النيران عند نزيف الطرف، الانتقال إلى ساتر');
+ if(f.limbs)add(`Tourniquet on ${f.limbs.length} limb${f.limbs.length>1?'s':''}; reassess; convert only if allowed`,`عاصبة على ${f.limbs.length} طرف؛ إعادة التقييم؛ التحويل فقط إن سُمح`);if(f.tqFail)add('Tourniquet loosens: tighten or add a second','ترتخي العاصبة: الشد أو إضافة ثانية');
+ if(f.junc)add('Pack the junctional wound, 3 minutes of pressure','حشو الجرح الوصلي، 3 دقائق ضغط');
+ if(f.airway==='unresponsive')add(f.vomit?'Roll and suction; recovery position':'NPA and recovery position',f.vomit?'القلب والشفط؛ وضعية الإفاقة':'أنبوب أنفي ووضعية الإفاقة');if(f.obstructs)add('Sit up, suction, surgical airway if still obstructed','الجلوس، الشفط، مجرى هواء جراحي إن استمر الانسداد');if(f.airway==='protect')add('Let him protect his own airway','تركه يحمي مجرى هوائه');
+ if(f.chest)add('Vented chest seal, check the back'+(f.tensionAfter<99999?', then tension: burp, decompress':''),'لاصقة بصمام، فحص الظهر'+(f.tensionAfter<99999?'، ثم الاسترواح: تنفيس، تخفيف بالإبرة':''));if(f.ptx)add('Recognise tension without a wound; needle decompression','اكتشاف الاسترواح دون جرح؛ تخفيف بالإبرة');if(f.flail)add('Flail segment: position, oxygen, analgesia','الصدر السائب: الوضعية، الأكسجين، التسكين');
+ if(f.binder)add('Pelvic binder','حزام الحوض');if(f.shock||f.internal)add('IV/IO, TXA within 3 h, blood if in shock, calcium','خط وريدي، TXA خلال 3 ساعات، دم عند الصدمة، كالسيوم');
+ if(f.tbi)add(f.herniation?'Head injury targets; hypertonic saline for herniation':'Head injury targets: SpO2 92+, SBP 100+',f.herniation?'أهداف إصابة الرأس؛ محلول مفرط التوتر للانفتاق':'أهداف إصابة الرأس: تشبع 92+، انقباضي 100+');if(f.headPen)add('Loose dressing on the head wound','ضماد غير مشدود على جرح الرأس');if(f.eye)add('Rigid eye shield'+(f.eye===2?'s on both eyes':''),'واقي عين صلب'+(f.eye===2?' على العينين':''));if(f.blunt)add('Spinal motion restriction decision','قرار تقييد العمود الفقري');
+ add(f.heat?'Cool him':'Hypothermia prevention',f.heat?'التبريد':'الوقاية من انخفاض الحرارة');if(f.burn)add(f.burn>=20?`Burn fluids: ${f.burn*10} ml/h`:'Burn dressings, no fluids needed',f.burn>=20?`سوائل الحروق: ${f.burn*10} مل/ساعة`:'ضمادات الحروق، دون سوائل');if(f.circBurn)add('Elevate the circumferential burn','رفع الحرق المحيطي');
+ if(f.evis)add('Cover the bowel, do not push it back','تغطية الأمعاء دون إعادتها');if(f.fracture)add('Splint the fracture','تجبير الكسر');add(`Pain: ${f.pain}; antibiotics ${f.open?'yes':'no'}; evacuation and handover`,`الألم: ${f.pain==='severe'?'شديد':f.pain==='mild'?'خفيف':'لا يوجد'}؛ المضادات ${f.open?'نعم':'لا'}؛ الإخلاء والتسليم`);return x}
+function installCustom(id){const d=CUSTOM[id];if(!d)return;const c=buildCase(d),k='u_'+id,code='U'+(d.n||1);SCN[k]=c.scn;CASEMETA[k]=[code];LIBLV[code]=d.level||'I';
+ window.MARCH_SC_EXTRA=window.MARCH_SC_EXTRA||{};window.MARCH_SC_EXTRA[k]=c.vis;if(window.MARCH3D&&MARCH3D.SC)MARCH3D.SC[k]=c.vis}
+function uninstallCustom(id){const k='u_'+id;delete SCN[k];delete CASEMETA[k];if(window.MARCH_SC_EXTRA)delete window.MARCH_SC_EXTRA[k];if(window.MARCH3D&&MARCH3D.SC)delete MARCH3D.SC[k]}
+for(const id of Object.keys(CUSTOM))installCustom(id);
+const EV={id:null,d:null,msg:'',del:0};
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+function renderEditor(){const el=$('#editor');
+ if(!EV.d){const ids=Object.keys(CUSTOM);el.innerHTML=`<div class="top"><h2>${tr(K('Case editor','محرر الحالات'))} <button class="btn" data-e="close">${tr(K('Close','إغلاق'))}</button></h2></div>
+  <p style="font-size:14px;color:var(--mut)">${tr(K('Build your own case from the same injury building blocks as the library cases. It runs with full physiology, voice, 3D, scoring and the after-action report, and appears under "Your cases" in Browse cases.','ابنِ حالتك من لبنات الإصابات نفسها المستخدمة في حالات المكتبة. تعمل بالفسيولوجيا الكاملة والصوت والعرض ثلاثي الأبعاد والتقييم وتقرير ما بعد التمرين، وتظهر تحت "حالاتك" في تصفح الحالات.'))}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" data-e="new">${tr(K('New case','حالة جديدة'))}</button><label class="btn" style="display:inline-flex;align-items:center">${tr(K('Import case file','استيراد ملف حالة'))}<input type="file" id="eImp" accept=".json,application/json" hidden></label></div>${EV.msg?`<p>${esc(EV.msg)}</p>`:''}
+  <h3>${tr(K('Your cases','حالاتك'))}</h3>${ids.length?`<div class="cards">${ids.map(id=>{const d=CUSTOM[id];return `<div class="cc"><b>${esc(tr([d.name[0]||'Untitled',d.name[1]||d.name[0]||'بلا عنوان']))}</b><span class="meta"><span class="code">U${d.n||1}</span><span>${tr(LVNAME[d.level]||'')}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-e="edit" data-id="${id}">${tr(K('Edit','تعديل'))}</button><button class="btn" data-e="play" data-id="${id}">${tr(K('Play','تشغيل'))}</button><button class="btn" data-e="share" data-id="${id}">${tr(K('Share','مشاركة'))}</button><button class="btn" data-e="file" data-id="${id}">${tr(K('Save file','حفظ ملف'))}</button></span></div>`}).join('')}</div>`:`<p>${tr(K('None yet.','لا شيء بعد.'))}</p>`}`;return}
+ const d=EV.d,sel=(f,opts,v)=>`<select data-f="${f}">${opts.map(([k,l])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${tr(l)}</option>`).join('')}</select>`,chk=(f,l,v)=>`<label style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" data-f="${f}"${v?' checked':''} style="width:22px;height:22px"> ${tr(l)}</label>`,num=(f,v,mn,mx,st)=>`<input type="number" data-f="${f}" value="${esc(v)}" min="${mn}" max="${mx}" step="${st||1}" style="width:7em">`,row=(l,x)=>`<div class="erow"><span>${tr(l)}</span><span>${x}</span></div>`;
+ const LIMB=[['',K('—','—')],['legR',K('Right leg','الساق اليمنى')],['legL',K('Left leg','الساق اليسرى')],['armR',K('Right arm','الذراع اليمنى')],['armL',K('Left arm','الذراع اليسرى')]];
+ el.innerHTML=`<div class="top"><h2>${tr(K('Edit case','تعديل الحالة'))} <span style="display:flex;gap:8px"><button class="btn go" data-e="save">${tr(K('Save','حفظ'))}</button><button class="btn" data-e="saveplay">${tr(K('Save and play','حفظ وتشغيل'))}</button><button class="btn" data-e="back">${tr(K('Back','رجوع'))}</button></span></h2></div>
+ <h3>${tr(K('Title and story','العنوان والقصة'))}</h3>
+ <input data-f="name.0" value="${esc(d.name[0])}" placeholder="Title (English)" style="width:100%;margin:4px 0"><input data-f="name.1" value="${esc(d.name[1])}" placeholder="العنوان (عربي، اختياري)" dir="rtl" style="width:100%;margin:4px 0">
+ <textarea data-f="brief.0" placeholder="What the medic sees on arrival (English)" style="width:100%;min-height:80px;font:15px var(--body);border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--pan);color:var(--ink);margin:4px 0">${esc(d.brief[0])}</textarea>
+ <textarea data-f="brief.1" dir="rtl" placeholder="ما يراه المسعف عند الوصول (عربي، اختياري)" style="width:100%;min-height:80px;font:15px var(--body);border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--pan);color:var(--ink);margin:4px 0">${esc(d.brief[1])}</textarea>
+ ${row(K('Level','المستوى'),sel('level',[['B',LVNAME.B],['I',LVNAME.I],['A',LVNAME.A]],d.level))}
+ ${row(K('Starts','يبدأ'),sel('start',[['cuf',K('Under fire','تحت النيران')],['tfc',K('In field care, behind cover','في الرعاية الميدانية، خلف ساتر')]],d.start))}
+ ${row(K('Minutes since injury','دقائق منذ الإصابة'),num('t0',d.t0,0,600,.5))}
+ ${row(K('Blood already lost (%)','الدم المفقود مسبقاً (%)'),num('loss',d.loss,0,45))}
+ <h3>${tr(K('Massive bleeding','النزيف الشديد'))}</h3>
+ ${d.limbs.map((l,i)=>[l,i]).filter(([l,i])=>i===0||d.limbs[i-1].id||l.id).map(([l,i])=>row([`Limb ${i+1}`,`الطرف ${i+1}`],`<span style="display:flex;gap:6px;flex-wrap:wrap">${sel(`limbs.${i}.id`,LIMB,l.id)}${l.id?sel(`limbs.${i}.type`,Object.entries(LTYPE),l.type)+sel(`limbs.${i}.rate`,[['slow',K('Slow','بطيء')],['mod',K('Moderate','متوسط')],['fast',K('Fast, pulsing','سريع، نابض')]],l.rate):''}</span>`)).join('')}
+ ${chk('tqFail',K('The first tourniquet loosens after about 2½ minutes','العاصبة الأولى ترتخي بعد نحو دقيقتين ونصف'),d.tqFail)}${chk('priorTQ',K('A buddy tourniquet is already on the left arm','عاصبة زميل موجودة على الذراع اليسرى'),d.priorTQ)}
+ ${row(K('Junctional wound','جرح وصلي'),sel('junc',[['',K('None','لا يوجد')],['R',K('Right groin','الأربية اليمنى')],['L',K('Left groin','الأربية اليسرى')],['N',K('Neck','الرقبة')],['A',K('Right armpit','الإبط الأيمن')]],d.junc))}
+ <h3>${tr(K('Airway','مجرى الهواء'))}</h3>${row(K('Airway','مجرى الهواء'),sel('airway',[['talking',K('Talking, clear','يتكلم، سالك')],['protect',K('Conscious, protecting his own airway','واعٍ، يحمي مجرى هوائه')],['unresponsive',K('Unresponsive, snoring','لا يستجيب، شخير')],['vomit',K('Unresponsive, vomiting','لا يستجيب، قيء')],['obstructed',K('Conscious, obstructed by facial injury','واعٍ، مسدود بإصابة الوجه')],['burnAir',K('Airway burns, obstructing','حروق مجرى الهواء، انسداد')]],d.airway))}
+ <h3>${tr(K('Respiration','التنفس'))}</h3>${row(K('Chest','الصدر'),sel('chest',[['',K('No chest injury','لا إصابة صدرية')],['open',K('Open chest wound','جرح صدري مفتوح')],['exit',K('Open wound with an exit wound on the back','جرح مفتوح مع مخرج في الظهر')],['closed',K('Tension without an open wound','استرواح ضاغط دون جرح')],['flail',K('Flail segment','صدر سائب')]],d.chest))}
+ ${d.chest&&d.chest!=='flail'?row(K('Side','الجهة'),sel('chestSide',[['R',K('Right','اليمنى')],['L',K('Left','اليسرى')]],d.chestSide))+row(d.chest==='closed'?K('Tension starts after (min)','يبدأ الاسترواح بعد (دقيقة)'):K('Tension after sealing (min, blank = never)','الاسترواح بعد الإغلاق (دقيقة، فارغ = أبداً)'),num('tensionMin',d.tensionMin,0,120)):''}
+ <h3>${tr(K('Circulation','الدورة الدموية'))}</h3>${row(K('Internal bleeding','نزيف داخلي'),sel('internal',[['',K('None','لا يوجد')],['slow',K('Slow','بطيء')],['fast',K('Fast','سريع')]],d.internal))}
+ ${chk('abd',K('Penetrating abdominal wound','جرح نافذ في البطن'),d.abd)}${chk('pelvic',K('Pelvic fracture (binder)','كسر الحوض (حزام)'),d.pelvic)}${chk('evis',K('Evisceration','خروج الأحشاء'),d.evis)}
+ <h3>${tr(K('Head, eyes, spine','الرأس والعينان والعمود الفقري'))}</h3>${row(K('Head injury','إصابة الرأس'),sel('tbi',[['',K('None','لا يوجد')],['mod',K('Moderate (confused)','متوسطة (مشوش)')],['sev',K('Severe','شديدة')]],d.tbi))}
+ ${d.tbi==='sev'?chk('herniation',K('Herniation signs (blown pupil)','علامات الانفتاق (حدقة متوسعة)'),d.herniation):''}${chk('headPen',K('Penetrating head wound','جرح نافذ في الرأس'),d.headPen)}
+ ${row(K('Eye injury','إصابة العين'),sel('eye',[['',K('None','لا يوجد')],['1',K('One eye','عين واحدة')],['2',K('Both eyes','العينان')]],d.eye))}${chk('blunt',K('Blunt mechanism (fall, rollover)','آلية رضية (سقوط، انقلاب)'),d.blunt)}${d.blunt?chk('spine',K('Neck pain or deficit: spine restriction needed','ألم في الرقبة أو عجز: يلزم تقييد العمود الفقري'),d.spine):''}
+ <h3>${tr(K('Burns and environment','الحروق والبيئة'))}</h3>${row(K('Burns (% body surface)','الحروق (% من مساحة الجسم)'),num('burn',d.burn,0,60))}${chk('smoke',K('Smoke inhalation','استنشاق الدخان'),d.smoke)}${d.burn>0?chk('circ',K('Circumferential forearm burn','حرق محيطي في الساعد'),d.circ):''}
+ ${row(K('Environment','البيئة'),sel('env',[['',K('Normal','عادية')],['wet',K('Wet and windy (hypothermia risk)','مبلل وعاصف (خطر انخفاض الحرارة)')],['cold',K('Cold-water immersion (32 °C)','غمر في ماء بارد (32 درجة)')],['heat',K('Heat illness (41 °C)','إصابة حرارية (41 درجة)')]],d.env))}
+ <h3>${tr(K('Other','أخرى'))}</h3>${row(K('Closed fracture','كسر مغلق'),sel('fracture',[['',K('None','لا يوجد')],['femur',K('Femur','عظم الفخذ')],['forearm',K('Forearm','الساعد')]],d.fracture))}
+ ${row(K('Pain','الألم'),sel('pain',[['auto',K('Work it out from the injuries','حسب الإصابات')],['none',K('None','لا يوجد')],['mild',K('Mild, can fight','خفيف، يستطيع القتال')],['severe',K('Severe','شديد')]],d.pain))}
+ <div class="card" style="margin-top:16px" id="eSum"></div>
+ ${EV.id?`<button class="btn" data-e="del" style="margin:10px 0 30px">${tr(EV.del?K('Tap again to delete this case','اضغط مرة أخرى لحذف هذه الحالة'):K('Delete case','حذف الحالة'))}</button>`:''}`;
+ renderESum()}
+function renderESum(){const s=$('#eSum');if(!s||!EV.d)return;const c=buildCase(EV.d),f=c.scn.f,v=(()=>{const p=f.lost0/5*100;return {hr:Math.round(78+1.9*Math.min(p,45)),sbp:Math.round(124-Math.max(0,p-12)*2.6)}})();
+ const bv=5,inter=(f.internal||0)*.7*(f.binder?.4:1),limbsR=(f.limbs||[]).reduce((a,l)=>a+l.r,0)*(c.scn.start==='cuf_start'?40:90),jR=f.junc?(f.jr||.0035)*120:0,proj=(f.lost0+limbsR+jR+inter*2100-(f.shock?1:0))/bv*100;
+ const warn=proj>=40?K('Warning: even with perfect care this casualty will probably bleed to death before handover (about '+Math.round(proj)+'% blood loss projected). Reduce the internal bleeding, the starting blood loss or the number of bleeding sources if you want a survivable case.','تحذير: حتى مع رعاية مثالية سينزف هذا المصاب غالباً حتى الوفاة قبل التسليم (فقد دم متوقع نحو '+Math.round(proj)+'%). قلّل النزيف الداخلي أو فقد الدم الابتدائي أو عدد مصادر النزيف إن أردت حالة قابلة للنجاة.'):proj>=30?K('Tight: survivable only with fast, correct care (about '+Math.round(proj)+'% blood loss projected).','صعبة: قابلة للنجاة فقط مع رعاية سريعة وصحيحة (فقد دم متوقع نحو '+Math.round(proj)+'%).'):null;
+ const tqw=EV.d.tqFail&&EV.d.start!=='cuf'?K('Tourniquet failure only happens when the case starts under fire (the tourniquet loosens during the drag to cover).','فشل العاصبة يحدث فقط عندما تبدأ الحالة تحت النيران (ترتخي العاصبة أثناء السحب إلى الساتر).'):null;
+ s.innerHTML=`${warn?`<p class="coach"${proj<40?' style="border-color:var(--amb)"':''}>${tr(warn)}</p>`:''}${tqw?`<p class="coach" style="border-color:var(--amb)">${tr(tqw)}</p>`:''}<h3>${tr(K('What the trainee will face','ما سيواجهه المتدرب'))}</h3><p class="note">${tr([`At first contact: HR about ${v.hr}, systolic about ${v.sbp}${f.shock?', in or near shock':''}${f.temp0?`, temperature ${f.temp0} °C`:''}.`,`عند أول تماس: النبض نحو ${v.hr}، والانقباضي نحو ${v.sbp}${f.shock?'، في الصدمة أو قريباً منها':''}${f.temp0?`، والحرارة ${f.temp0} درجة`:''}.`])}</p>
+ <h3>${tr(K('What this case will score','ما الذي ستقيّمه هذه الحالة'))}</h3><ul>${caseExpect(c).map(x=>`<li>${esc(tr(x))}</li>`).join('')}</ul>`}
+function setPath(o,p,v){const k=p.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]];x[k[k.length-1]]=v}
+function editorWire(){const el=$('#editor');
+ $('#editBtn').addEventListener('click',()=>{EV.d=null;EV.msg='';renderEditor();el.hidden=false;document.body.style.overflow='hidden'});
+ el.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||!EV.d)return;const v=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.value;setPath(EV.d,f,v);if(e.target.tagName==='SELECT'||e.target.type==='checkbox'){const y=el.scrollTop;renderEditor();el.scrollTop=y}else renderESum()});
+ el.addEventListener('change',e=>{if(e.target.id==='eImp'){const fl=e.target.files[0];if(!fl)return;fl.text().then(t=>{try{importCase(JSON.parse(t))}catch(err){EV.msg=tr(K('That file is not a case.','هذا الملف ليس حالة.'));renderEditor()}})}});
+ el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.e,id=b.dataset.id;
+  if(x==='close')return closePk('#editor');if(x==='back'){EV.d=null;EV.del=0;return renderEditor()}
+  if(x==='new'){EV.id=null;EV.d=JSON.parse(JSON.stringify(ED0));EV.del=0;el.scrollTop=0;return renderEditor()}
+  if(x==='edit'){EV.id=id;EV.d=JSON.parse(JSON.stringify(Object.assign({},ED0,CUSTOM[id])));EV.del=0;el.scrollTop=0;return renderEditor()}
+  if(x==='save'||x==='saveplay'){const nid=EV.id||('c'+Date.now().toString(36));if(!EV.id)EV.d.n=Math.max(0,...Object.values(CUSTOM).map(c=>c.n||0))+1;CUSTOM[nid]=EV.d;saveCustom();installCustom(nid);EV.id=nid;renderStatic();EV.msg=tr(K('Saved.','حُفظت.'));if(x==='saveplay')return playCustom(nid);EV.d=null;return renderEditor()}
+  if(x==='play')return playCustom(id);
+  if(x==='del'){if(EV.del){const wasCur=S&&S.k==='u_'+EV.id;delete CUSTOM[EV.id];saveCustom();uninstallCustom(EV.id);renderStatic();if(wasCur){$('#scn').value=Object.keys(SCN)[0];$('#scn').dispatchEvent(new Event('change'))}EV.d=null;EV.id=null;EV.del=0}else EV.del=1;return renderEditor()}
+  if(x==='file'){const d=CUSTOM[id];dl(`march-case-${(d.name[0]||'case').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.json`,JSON.stringify({march_case:1,def:d}),'application/json')}
+  if(x==='share'){const u=`${location.origin}${location.pathname}#case=${b64e(JSON.stringify(CUSTOM[id]))}`;try{if(navigator.share){await navigator.share({title:CUSTOM[id].name[0]||'MARCH case',url:u});return}}catch(err){return}try{await navigator.clipboard.writeText(u);b.textContent=tr(K('Link copied','نُسخ الرابط'))}catch(err){}}});
+ const m=location.hash.match(/#case=([A-Za-z0-9_-]+)/);if(m){try{const d=JSON.parse(b64d(m[1]));history.replaceState(null,'',location.pathname+location.search);importCase({march_case:1,def:d},1)}catch(e){}}}
+function importCase(o,fromLink){const d=o&&o.march_case&&o.def;if(!d||!Array.isArray(d.name)||!Array.isArray(d.limbs))throw new Error('bad');const clean=Object.assign(JSON.parse(JSON.stringify(ED0)),d);clean.name=[String(d.name[0]||'').slice(0,120),String(d.name[1]||'').slice(0,120)];clean.brief=[String((d.brief||[])[0]||'').slice(0,800),String((d.brief||[])[1]||'').slice(0,800)];
+ const nid='c'+Date.now().toString(36);clean.n=Math.max(0,...Object.values(CUSTOM).map(c=>c.n||0))+1;CUSTOM[nid]=clean;saveCustom();installCustom(nid);renderStatic();EV.d=null;EV.msg=tr([`Added “${clean.name[0]||'case'}” to your cases.`,`أُضيفت “${clean.name[1]||clean.name[0]||'الحالة'}” إلى حالاتك.`]);if(fromLink){renderEditor();$('#editor').hidden=false;document.body.style.overflow='hidden'}else renderEditor()}
+function playCustom(id){closePk('#editor');const s=$('#scn');s.value='u_'+id;s.dispatchEvent(new Event('change'));const st=$('#sim');if(st)st.scrollIntoView({block:'start'})}
+
 function pickerWire(){
  $('#pickBtn').addEventListener('click',openPicker);$('#resBtn').addEventListener('click',openResults);
  $('#picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1314,7 +1428,7 @@ function trainScore(){
  const OK=K('Correct call.','قرار صحيح.');
  add('M',K('Found or cleared massive bleeding','اكتشاف النزيف الشديد أو استبعاده'),10,n('MISSED_HEM')?0:10,n('MISSED_HEM')?K('Said "none" with massive bleeding present.','قال "لا يوجد" مع وجود نزيف شديد.'):OK);
  if(f.limb){const nL=Math.max(1,(f.limbs||[]).length),tgt=60+30*(nL-1),d=S.first.allTq==null?null:S.first.allTq-t0;add('M',[`Tourniquet speed${nL>1?' (all '+nL+' limbs)':''}, target ${tgt} s`,`سرعة العاصبات${nL>1?' ('+nL+' أطراف)':''}، الهدف ${tgt} ث`],8,d==null?0:d<=tgt?8:d<=tgt*2?4:1,d==null?K('Not every bleeding limb was controlled.','لم يُسيطر على كل الأطراف النازفة.'):[`All bleeding controlled ${fmt(d)} after first contact.`,`سُيطر على كل النزيف بعد ${fmt(d)} من أول تماس.`])}
- if(f.tqFail){const d=S.failFix!=null&&S.failAt!=null?S.failFix-S.failAt:null;add('M',K('Rebleed control after tourniquet failure','السيطرة على النزيف بعد فشل العاصبة'),4,d==null?0:d<=60?4:d<=120?2:0,d==null?(S.failAt!=null?K('Not controlled.','لم يُسيطر عليه.'):K('Failure did not occur in this run.','لم يحدث الفشل في هذا التمرين.')):[`Controlled ${fmt(d)} after it started.`,`سُيطر عليه بعد ${fmt(d)} من بدايته.`])}
+ if(f.tqFail&&S.failAt!=null){const d=S.failFix!=null&&S.failAt!=null?S.failFix-S.failAt:null;add('M',K('Rebleed control after tourniquet failure','السيطرة على النزيف بعد فشل العاصبة'),4,d==null?0:d<=60?4:d<=120?2:0,d==null?(S.failAt!=null?K('Not controlled.','لم يُسيطر عليه.'):K('Failure did not occur in this run.','لم يحدث الفشل في هذا التمرين.')):[`Controlled ${fmt(d)} after it started.`,`سُيطر عليه بعد ${fmt(d)} من بدايته.`])}
  else if(f.junc){const d=S.press==null?null:S.press-t0;add('M',K('Packing speed, target 90 s','سرعة الحشو، الهدف 90 ث'),8,d==null?0:d<=90?8:d<=180?4:1,d==null?K('Wound not packed.','لم يُحشَ الجرح.'):[`Packed ${fmt(d)} after first contact.`,`الحشو بعد ${fmt(d)} من أول تماس.`])}
  else if(f.priorTQ){const q=S.tqs[0];const late=t0>=7200,okRe=q.re!=null&&(late?q.re-t0<=300:q.re<=7200);add('M',late?K('Overdue tourniquet reassessed on arrival','إعادة تقييم العاصبة المتأخرة عند الوصول'):K('Tourniquet reassessed within 2 h','إعادة تقييم العاصبة خلال ساعتين'),8,okRe?8:q.re!=null?3:0,q.re!=null?[`Reassessed ${hm(q.re,0)} after application.`,`أُعيد التقييم بعد ${hm(q.re,1)} من التركيب.`]:K('Not reassessed.','لم يُعد التقييم.'))}
  else add('M',K('Hemorrhage control','السيطرة على النزيف'),8,8,K('Nothing to control.','لا شيء يستدعي السيطرة.'));
@@ -1361,7 +1475,7 @@ function trainScore(){
  add('C',K('Pelvic binder decision','قرار حزام الحوض'),3,n('MISSED_BINDER')?0:3,n('MISSED_BINDER')?K('Binder indicated but not applied.','الحزام مستطب ولم يُطبَّق.'):f.binder?K('Binder applied.','طُبّق الحزام.'):K('Correctly not applied.','لم يُطبَّق بشكل صحيح.'));
  if(f.herniation)add('H',K('Herniation: hypertonic saline','الانفتاق: المحلول مفرط التوتر'),4,S.hts!=null?4:0,S.hts!=null?[`Started ${hm(S.hts-t0,0)} after first contact.`,`بدأ بعد ${hm(S.hts-t0,1)} من أول تماس.`]:K('Not given.','لم يُعطَ.'));
  if(f.headPen)add('H',K('Penetrating head wound dressed','تضميد الجرح النافذ في الرأس'),3,n('HEAD_PACK')?0:S.headDr!=null?3:0,n('HEAD_PACK')?K('Packed or pressed.','حُشي أو ضُغط.'):S.headDr!=null?K('Loose dressing.','ضماد غير مشدود.'):K('Not dressed.','لم يُضمَّد.'));
- if(f.tbi===2){const v=phys(),ok=v.spo2>=92&&v.sbp>100;add('H',K('Head injury targets at handover','أهداف إصابة الرأس عند التسليم'),3,ok?3:0,[`SpO2 ${v.spo2}%, SBP ${v.sbp}.`,`التشبع ${v.spo2}%، والانقباضي ${v.sbp}.`])}
+ if(f.tbi===2){const v=phys(),ok=v.spo2>=92&&(v.sbp>=100||(S.ph.units||0)>=1);add('H',K('Head injury targets at handover','أهداف إصابة الرأس عند التسليم'),3,ok?3:0,[`SpO2 ${v.spo2}%, SBP ${v.sbp}.`,`التشبع ${v.spo2}%، والانقباضي ${v.sbp}.`])}
  if(f.blunt)add('H',K('Spinal motion restriction decision','قرار تقييد حركة العمود الفقري'),3,n('MISSED_SPINE')?0:n('SMR_UNNEEDED')?2:S.spineDone?3:0,n('MISSED_SPINE')?K('Indicated but not done.','مستطب ولم يُنفَّذ.'):S.smr!=null?K('Restricted.','قُيّد.'):K('Correctly not restricted.','لم يُقيَّد بشكل صحيح.'));
  if(f.eye)add('H',K('Eye shield','واقي العين'),4,n('EYE_PATCH')?0:S.eyeS!=null?4:0,n('EYE_PATCH')?K('Pressure patch used.','استُخدمت رقعة ضاغطة.'):S.eyeS!=null?K('Rigid shield on.','واقٍ صلب.'):K('Not done.','لم يُنفَّذ.'));
  const reachedP=S.marks.P!=null||S.node==='p_comm',reachedE=S.phase==='TACEVAC',nr=K('Not reached.','لم يُبلغ.');
@@ -1456,7 +1570,7 @@ const MEAS={h:K('How to measure it','كيف يُقاس'),p:K('A randomised cross
 function tbl(rows,cols,stack){return `<div class="scroll"><table${stack?' class="stack"':''}>${cols?`<thead><tr>${cols.map(c=>`<th>${tr(c)}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(tr(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function renderStatic(){
  document.querySelectorAll('[data-t]').forEach(el=>{const v=UI[el.dataset.t];if(v)el.textContent=tr(v)});
- {const pb=$('#pickBtn'),rb=$('#resBtn');if(pb)pb.textContent=tr(K('Browse cases','تصفح الحالات'));if(rb)rb.textContent=tr(K('Results','النتائج'));{const ib=$('#linkBtn');if(ib)ib.textContent=tr(K('Instructor link','رابط المدرب'));const pc=$('#pchkBtn');if(pc)pc.textContent=tr(K('Phone check','فحص الهاتف'));const sb=$('#studyBtn');if(sb)sb.textContent=tr(K('Research','البحث'))}if($('#study')&&!$('#study').hidden)renderStudy();if($('#pchk')&&!$('#pchk').hidden)renderPchk();if(!$('#instP').hidden)renderInstP();if(!$('#console').hidden)renderConsole();if(pb&&!$('#picker').hidden)renderPicker();if(rb&&!$('#results').hidden)renderResults()}
+ {const pb=$('#pickBtn'),rb=$('#resBtn');if(pb)pb.textContent=tr(K('Browse cases','تصفح الحالات'));if(rb)rb.textContent=tr(K('Results','النتائج'));{const ib=$('#linkBtn');if(ib)ib.textContent=tr(K('Instructor link','رابط المدرب'));const pc=$('#pchkBtn');if(pc)pc.textContent=tr(K('Phone check','فحص الهاتف'));const sb=$('#studyBtn');if(sb)sb.textContent=tr(K('Research','البحث'));const eb=$('#editBtn');if(eb)eb.textContent=tr(K('Case editor','محرر الحالات'))}if($('#editor')&&!$('#editor').hidden)renderEditor();if($('#study')&&!$('#study').hidden)renderStudy();if($('#pchk')&&!$('#pchk').hidden)renderPchk();if(!$('#instP').hidden)renderInstP();if(!$('#console').hidden)renderConsole();if(pb&&!$('#picker').hidden)renderPicker();if(rb&&!$('#results').hidden)renderResults()}
  $('#scn').innerHTML=Object.entries(SCN).map(([k,s])=>`<option value="${k}"${S&&S.k===k?' selected':''}>${esc(tr(s.name))}</option>`).join('');
  const to=$('#tier').options;to[0].text=tr(UI.medic);to[1].text=tr(UI.cls);
  const tro=$('#train').options;tro[0].text=tr(UI.tOn);tro[1].text=tr(UI.tBlind);tro[2].text=tr(UI.tOff);
@@ -1760,7 +1874,7 @@ function micCheck(){
 $('#mcheck').addEventListener('click',micCheck);
 $('#diag').addEventListener('click',async e=>{if(e.target.id==='dgX')$('#diag').hidden=true;if(e.target.id==='dgCopy'){try{await navigator.clipboard.writeText($('#diag pre').textContent);e.target.textContent=tr(UI.copied)}catch(err){e.target.textContent=tr(UI.copyNo)}}});
 window.marchDebug={S:()=>S,N,adv:s=>{advance(s);renderLive()}};
-window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,get STUDY(){return STUDY},studyCSV,QA,QB,susScore,openAAR,get AAR(){return AAR},PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
+window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,projLoss:d=>{const c=buildCase(d),f=c.scn.f,inter=(f.internal||0)*.7*(f.binder?.4:1),limbsR=(f.limbs||[]).reduce((a,l)=>a+l.r,0)*(c.scn.start==='cuf_start'?40:90),jR=f.junc?(f.jr||.0035)*120:0;return (f.lost0+limbsR+jR+inter*2100-(f.shock?1:0))/5*100},buildCase,get CUSTOM(){return CUSTOM},installCustom,get STUDY(){return STUDY},studyCSV,QA,QB,susScore,openAAR,get AAR(){return AAR},PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
 /* install + offline */
 let deferred=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1778,7 +1892,7 @@ $('#pads').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b)r
 $('#run').addEventListener('click',()=>{if(S.run){S.run=false;conv=false;stopRec();clearTimeout(repT);runLbl();micUI();try{speechSynthesis.cancel()}catch(e){}}else{beep(1,.01,.001);start()}});
 let rsT=0;$('#reset').addEventListener('click',()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent=tr(K('Tap again to reset','اضغط مجدداً للبدء من جديد'));clearTimeout(rsT);rsT=setTimeout(()=>{delete b.dataset.arm;b.textContent=tr(UI.reset)},3000);return}delete b.dataset.arm;clearTimeout(rsT);b.textContent=tr(UI.reset);conv=false;stopRec();clearTimeout(repT);try{speechSynthesis.cancel()}catch(e){}newRun()});
 $('#scn').addEventListener('change',()=>newRun());
-pickerWire();instWire();pchkWire();aarWire();studyWire();
+pickerWire();instWire();pchkWire();aarWire();studyWire();editorWire();
 $('#noise').addEventListener('input',()=>{$('#nz').textContent=$('#noise').value+' dB';$('#asrq').textContent=tr(UI.asr)+' '+Math.round(pErr()*100)+'%'});
 $('#train').addEventListener('change',()=>render());
 $('#vis3d').addEventListener('change',()=>{document.body.classList.toggle('vis-off',!$('#vis3d').checked);renderLive()});$('#showVit').addEventListener('change',renderLive);
