@@ -19,6 +19,11 @@
 .ibtns button.hot{border-color:var(--red)}
 .icode{font:700 34px var(--cond);letter-spacing:.12em}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mut);margin-inline-end:6px}.dot.on{background:var(--ok)}
+@media print{body.paar>*:not(#aar){display:none!important}body.paar{background:#fff;color:#111}#aar{position:static!important;overflow:visible!important;padding:0!important;background:#fff!important;color:#111}#aar .noprint{display:none!important}#aar .pbreak{break-inside:avoid}#aar table{font-size:11pt}@page{margin:14mm}}
+#aar .aarh{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 14px;font-size:14px;margin:8px 0}#aar .aarh b{display:block;font-size:15px}
+#aar .sev-critical{color:var(--red);font-weight:700}#aar .sev-major{color:var(--amb);font-weight:700}
+#aar textarea{width:100%;min-height:110px;font:15px var(--body);border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--pan);color:var(--ink);box-sizing:border-box}
+#aar .lines div{border-bottom:1px solid #999;height:28px}
 .pk{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:0 12px 40px}
 .pk .top{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
 .pk .top h2{margin:0;font:700 20px var(--cond);flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -158,7 +163,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 <nav id="nav"><a href="#sim" data-t="navSim"></a><a href="#tree" data-t="navTree"></a><a href="#cueing" data-t="navCue"></a><a href="#rules" data-t="navRules"></a><a href="#matrix" data-t="navMx"></a></nav>
 </div></header>
 
-<div class="pk" id="picker" hidden></div><div class="pk" id="results" hidden></div><div class="pk" id="instP" hidden></div><div class="pk" id="pchk" hidden></div><div class="pk" id="console" hidden></div>
+<div class="pk" id="picker" hidden></div><div class="pk" id="results" hidden></div><div class="pk" id="instP" hidden></div><div class="pk" id="pchk" hidden></div><div class="pk" id="aar" hidden></div><div class="pk" id="console" hidden></div>
 <main class="band"><div class="wrap">
 
 <section id="v-sim">
@@ -787,7 +792,7 @@ function nextH(){if(S.f.headPen&&S.headDr==null)return 'h_pen';if(S.f.blunt&&!S.
 function nextAbx(){return S.f.evis?'p_evis':S.f.burn?'p_burn':'p_wounds'}
 function mist(){const v=phys(),L=cardText();return [0,1].map(i=>(i?'الآلية: ':'Mechanism: ')+tr0x(S.sc.name,i)+(i?'. العلامات: النبض ':'. Signs: HR ')+v.hr+(i?'، الضغط ':', BP ')+v.sbp+'/'+v.dbp+(i?'، التشبع ':', SpO2 ')+v.spo2+'%'+(i?'. العلاج: ':'. Treatment: ')+L.map(x=>x[i]).join(i?'؛ ':'; ')+'.')}
 const tr0x=(x,i)=>Array.isArray(x)?x[i]:x;
-function log(w,x){S.log.push({t:S.t,w,x});renderLog()}
+function log(w,x){S.log.push({t:S.t,w,x,n:S.node});renderLog()}
 function speak(x,pri){if(!$('#voice').checked){setTimeout(spoke,50);return}if(Date.now()<quietUntil&&!pri)return;try{const ss=window.speechSynthesis;if(!ss){setTimeout(spoke,50);return}if(pri)ss.cancel();const txt=sayText(tr(x)),v=pickVoice();lastSpoken=nrm(txt);if(inMode()!=='hands'||IOSDEV)stopRec();speaking=true;clearTimeout(repT);micUI();clearTimeout(spkT);spkT=setTimeout(spoke,txt.length*95+3000);const u=new SpeechSynthesisUtterance(txt);u.lang=v?v.lang:(LANG==='ar'?'ar-SA':'en-US');if(v)u.voice=v;u.rate=vRate();u.pitch=1;u.onend=u.onerror=()=>setTimeout(()=>{if(!ss.speaking&&!ss.pending)spoke()},150);ss.speak(u)}catch(e){speaking=false}}
 function spoke(){clearTimeout(spkT);const was=speaking;speaking=false;spokeAt=Date.now();ignoreUntil=spokeAt+(IOSDEV?250:700);micUI();if(inMode()==='hands'&&conv&&S.run){if(was)setTimeout(()=>beep(880,.09,.12),350);if(!listening)startRec();armReprompt()}}
 function flag(id){const r=RULES[id];S.errs.push({id,t:S.t,sev:r.sev,live:r.live!==0});if(r.live===0)return;S.alert={id,sev:r.sev,msg:r.say,at:Date.now()};try{navigator.vibrate&&navigator.vibrate(r.sev==='critical'?[220,90,220,90,220]:[140])}catch(e){}log('RULE',r.say);speak(r.say,r.sev==='critical'||id==='SEAL_CHECK');renderAlert()}
@@ -983,7 +988,7 @@ let RES=[];try{RES=JSON.parse(localStorage.getItem('march-results')||'[]')}catch
 const saveRes=()=>{try{localStorage.setItem('march-results',JSON.stringify(RES.slice(-3000)))}catch(e){}};
 const who=()=>{try{return localStorage.getItem('march-trainee')||''}catch(e){return ''}};
 function recordResult(r){if(!S||!r)return;const e={id:S.id,t:Date.now(),who:who(),k:S.k,code:codeOf(S.k),score:r.total,dead:!!(S.ph&&S.ph.dead),lang:LANG,input:($('#inmode')||{}).value||'',tier:S.tierAt||'',sim:Math.round(S.t-S.sc.t0)};
- const i=RES.findIndex(x=>x.id===S.id);if(i>=0)RES[i]=e;else RES.push(e);saveRes()}
+ const i=RES.findIndex(x=>x.id===S.id);if(i>=0)RES[i]=e;else RES.push(e);saveRes();try{AAR[S.id]=snapRun(r);saveAAR()}catch(err){}}
 const best=(k,w)=>{const xs=RES.filter(x=>x.k===k&&(!w||x.who===w)).map(x=>x.score);return xs.length?Math.max(...xs):null};
 const scoreCol=v=>v>=85?'var(--ok)':v>=60?'var(--amb)':'var(--red)';
 const PK={q:'',lv:'',todo:0};
@@ -1017,7 +1022,7 @@ function renderResults(){const el=$('#results'),people=[...new Set(RES.map(x=>x.
  <button class="btn" data-x="csv">${tr(K('Export CSV','تصدير CSV'))}</button><button class="btn" data-x="clr">${tr(RV.clr?K('Tap again to delete all','اضغط مرة أخرى لحذف الكل'):K('Clear all','مسح الكل'))}</button></div>
  <div class="sum"><div>${tr(K('Runs scored','محاولات مقيّمة'))}<b>${n}</b></div><div>${tr(K('Mean score','متوسط الدرجة'))}<b>${n?mean:'–'}</b></div><div>${tr(K('Cases done','الحالات المنجزة'))}<b>${cases}/${Object.keys(SCN).length}</b></div><div>${tr(K('Casualty died','وفاة المصاب'))}<b>${died}</b></div></div>
  ${Object.keys(weak).length?`<h3>${tr(K('By category','حسب الفئة'))}</h3><table><tr><th>${tr(K('Category','الفئة'))}</th><th>${tr(K('Runs','المحاولات'))}</th><th>${tr(K('Mean','المتوسط'))}</th></tr>${CGROUPS.filter(([g])=>weak[g]).map(([g,gn])=>{const a=weak[g],m=Math.round(a.reduce((s,v)=>s+v,0)/a.length);return `<tr><td>${tr(gn)}</td><td>${a.length}</td><td style="color:${scoreCol(m)};font-weight:700">${m}</td></tr>`}).join('')}</table>`:''}
- <h3>${tr(K('Recent runs','آخر المحاولات'))}</h3>${n?`<div class="scroll"><table><tr><th>${tr(K('When','الوقت'))}</th>${RV.who==='*'?`<th>${tr(K('Trainee','المتدرب'))}</th>`:''}<th>${tr(K('Case','الحالة'))}</th><th>${tr(K('Score','الدرجة'))}</th></tr>${rows.slice(-60).reverse().map(x=>`<tr><td>${new Date(x.t).toLocaleString(LANG==='ar'?'ar-AE':'en-GB',{dateStyle:'short',timeStyle:'short'})}</td>${RV.who==='*'?`<td>${esc(nm(x.who))}</td>`:''}<td><span class="code" style="font:700 12px var(--cond)">${x.code}</span> ${esc(tr((SCN[x.k]||{name:[x.k,x.k]}).name))}</td><td style="color:${scoreCol(x.score)};font-weight:700">${x.score}${x.dead?' ✝':''}</td></tr>`).join('')}</table></div>`:`<p>${tr(K('No scored runs yet. Finish a case with training mode on.','لا توجد محاولات مقيّمة بعد. أنهِ حالة مع تفعيل وضع التدريب.'))}</p>`}`}
+ <h3>${tr(K('Recent runs','آخر المحاولات'))}</h3>${n?`<div class="scroll"><table><tr><th>${tr(K('When','الوقت'))}</th>${RV.who==='*'?`<th>${tr(K('Trainee','المتدرب'))}</th>`:''}<th>${tr(K('Case','الحالة'))}</th><th>${tr(K('Score','الدرجة'))}</th></tr>${rows.slice(-60).reverse().map(x=>`<tr><td>${new Date(x.t).toLocaleString(LANG==='ar'?'ar-AE':'en-GB',{dateStyle:'short',timeStyle:'short'})}</td>${RV.who==='*'?`<td>${esc(nm(x.who))}</td>`:''}<td><span class="code" style="font:700 12px var(--cond)">${x.code}</span> ${esc(tr((SCN[x.k]||{name:[x.k,x.k]}).name))}</td><td style="color:${scoreCol(x.score)};font-weight:700">${x.score}${x.dead?' ✝':''}${AAR[x.id]?` <button class="btn" data-aar="${x.id}" style="min-height:32px;font-size:13px">${tr(K('Report','التقرير'))}</button>`:''}</td></tr>`).join('')}</table></div>`:`<p>${tr(K('No scored runs yet. Finish a case with training mode on.','لا توجد محاولات مقيّمة بعد. أنهِ حالة مع تفعيل وضع التدريب.'))}</p>`}`}
 function openResults(){RV.clr=0;renderResults();$('#results').hidden=false;document.body.style.overflow='hidden'}
 
 // ---------- instructor live control (relay: ntfy.sh by default) ----------
@@ -1155,6 +1160,42 @@ function pchkWire(){$('#pchkBtn').addEventListener('click',()=>{renderPchk();$('
   if(x==='copy'){const t=PCI.map(([k,l])=>`${PC[k]?PC[k].s.toUpperCase():'-'}  ${l[0]}: ${PC[k]?tr0(PC[k].d,0):''}`).join('\n')+'\n'+navigator.userAgent;try{navigator.clipboard.writeText(t);b.textContent=tr(K('Copied','نُسخ'))}catch(err){}}})}
 const tr0=(x,i)=>Array.isArray(x)?x[i]:x;
 
+
+// ---------- after-action report ----------
+let AAR={};try{AAR=JSON.parse(localStorage.getItem('march-aar')||'{}')}catch(e){}
+function saveAAR(){const ks=Object.keys(AAR).sort((a,b)=>AAR[a].at-AAR[b].at);while(ks.length>60)delete AAR[ks.shift()];try{localStorage.setItem('march-aar',JSON.stringify(AAR))}catch(e){const k2=Object.keys(AAR);if(k2.length>10){delete AAR[k2[0]];saveAAR()}}}
+function snapRun(r){return {id:S.id,at:Date.now(),who:who(),k:S.k,code:codeOf(S.k),name:S.sc.name,lang:LANG,input:($('#inmode')||{}).value||'',tier:S.tierAt||'',t0:S.sc.t0,end:S.t,total:r.total,ph:r.ph,dead:r.dead||null,ded:r.ded||0,time:r.time,
+ it:(r.it||[]).map(i=>({ph:i.ph,label:i.label,got:i.got,max:i.max,note:i.note})),errs:S.errs.map(e=>({id:e.id,t:e.t,sev:e.sev})),log:S.log.filter(l=>l.w==='MEDIC'||l.w==='SYS'||l.w==='RULE').slice(-160).map(l=>({t:l.t,w:l.w,x:l.x,n:l.n})),
+ hist:S.hist||[],ev:evMarks(),seq:S.seq,iev:S.iev||[],notes:(AAR[S.id]&&AAR[S.id].notes)||''}}
+function openAAR(id){const s=AAR[id];if(!s)return;renderAAR(s);$('#aar').hidden=false;document.body.style.overflow='hidden'}
+function renderAAR(s){const el=$('#aar'),rel=t=>fmt(Math.max(0,t-s.t0)),secOf=n=>N[n]?(N[n].sec||''):'';
+ const rows=s.log.map(l=>({t:l.t,kind:l.w==='MEDIC'?'act':'sys',txt:tr(l.x),sec:secOf(l.n)}))
+  .concat(s.errs.filter(e=>RULES[e.id]&&RULES[e.id].kind!=='Gate').map(e=>({t:e.t,kind:'err',sev:e.sev,txt:tr(RULES[e.id].say||RULES[e.id].trig||e.id),sec:''}))).sort((a,b)=>a.t-b.t).filter((r,i,A)=>!(i+1<A.length&&A[i+1].t===r.t&&A[i+1].kind===r.kind&&A[i+1].txt.toLowerCase()===r.txt.toLowerCase()));
+ const miss=s.it.filter(i=>i.got<i.max-.01),flags=[...new Map(s.errs.filter(e=>RULES[e.id]&&RULES[e.id].kind!=='Event'&&RULES[e.id].kind!=='Gate').map(e=>[e.id,e])).values()];
+ const lbl={act:K('Medic','المسعف'),sys:K('Event','حدث'),err:K('Flag','تنبيه')};
+ el.innerHTML=`<div class="top noprint"><h2>${tr(K('After-action report','تقرير ما بعد التمرين'))} <span style="display:flex;gap:8px"><button class="btn go" data-x="print">${tr(K('Print or save PDF','طباعة أو حفظ PDF'))}</button><button class="btn" data-x="close">${tr(K('Close','إغلاق'))}</button></span></h2></div>
+ <h2 style="font:700 22px var(--cond);margin:14px 0 2px">${tr(K('After-action report','تقرير ما بعد التمرين'))} — ${esc(s.code)} ${esc(tr(s.name))}</h2>
+ <div class="aarh"><div>${tr(K('Trainee','المتدرب'))}<b>${esc(s.who||tr(K('(no name)','(بلا اسم)')))}</b></div><div>${tr(K('Date','التاريخ'))}<b>${new Date(s.at).toLocaleString(LANG==='ar'?'ar-AE':'en-GB',{dateStyle:'medium',timeStyle:'short'})}</b></div>
+  <div>${tr(K('Score','الدرجة'))}<b style="color:${scoreCol(s.total)}">${s.total} · ${tr(GRADE(s.total))}</b></div><div>${tr(K('Outcome','النتيجة'))}<b>${s.dead?tr(K('Casualty died','توفي المصاب'))+' — '+tr(CAUSE[s.dead.cause]||''):tr(K('Handed over alive','سُلّم حياً'))}</b></div>
+  <div>${tr(K('Simulated time','الوقت المحاكى'))}<b>${fmt(s.end-s.t0)}</b></div><div>${tr(K('Survey complete','اكتمال المسح'))}<b>${s.time!=null?fmt(s.time):'—'}</b></div><div>${tr(K('Input','الإدخال'))}<b>${esc(s.input)} · ${s.lang==='ar'?'العربية':'English'}</b></div><div>${tr(K('Level','المستوى'))}<b>${tr(LVNAME[LIBLV[s.code]]||'')}</b></div></div>
+ <div class="pbreak"><h3>${tr(K('Phase scores','درجات المراحل'))}</h3><div class="rows">${PH.map(([k,m])=>`<div><span>${tr(SECNAME[k])}</span><div class="bar"><i style="width:${s.ph[k]/m*100}%;background:${s.ph[k]/m>=.8?'var(--ok)':s.ph[k]/m>=.5?'var(--amb)':'var(--red)'}"></i></div><b class="n">${s.ph[k]}/${m}</b></div>`).join('')}</div>${s.ded?`<p class="note">${tr([`Closed-loop and placement deductions: −${s.ded}.`,`خصومات الحلقة المغلقة والتطبيق: −${s.ded}.`])}</p>`:''}</div>
+ <div class="pbreak"><h3>${tr(K('Vital signs and key interventions','العلامات الحيوية والتدخلات الرئيسية'))}</h3>${histSvg(s)||`<p class="note">${tr(K('Run too short to chart.','التمرين أقصر من أن يُرسم.'))}</p>`}</div>
+ <div class="pbreak"><h3>${tr(K('What was missed or late','ما فات أو تأخر'))}</h3>${miss.length?`<table><tr><th>${tr(K('Phase','المرحلة'))}</th><th>${tr(K('Item','البند'))}</th><th>${tr(K('Points','النقاط'))}</th><th>${tr(K('Why','السبب'))}</th></tr>${miss.map(i=>`<tr><td>${esc(i.ph)}</td><td>${esc(tr(i.label))}</td><td>${Math.round(i.got*10)/10}/${Math.round(i.max*10)/10}</td><td>${esc(tr(i.note))}</td></tr>`).join('')}</table>`:`<p>${tr(K('Nothing missed.','لم يفت شيء.'))}</p>`}</div>
+ ${flags.length?`<div class="pbreak"><h3>${tr(K('Errors flagged and the guidance behind them','الأخطاء المنبَّه عليها والإرشاد خلفها'))}</h3><table><tr><th>${tr(K('When','الوقت'))}</th><th>${tr(K('Error','الخطأ'))}</th><th>${tr(K('Guidance','الإرشاد'))}</th></tr>${flags.map(e=>{const R=RULES[e.id];return `<tr><td>${rel(e.t)}</td><td class="sev-${e.sev}">${esc(tr(R.say||R.trig))}</td><td>${esc(tr(R.basis||R.resp||R.trig||''))}</td></tr>`}).join('')}</table></div>`:''}
+ ${s.iev&&s.iev.length?`<div class="pbreak"><h3>${tr(K('Instructor events','أحداث المدرب'))}</h3><table>${s.iev.map(e=>`<tr><td>${rel(e.t)}</td><td>${esc(e.type)}</td><td>${e.ok!=null?tr([`recognised after ${fmt(e.ok-e.t)}`,`اكتُشف بعد ${fmt(e.ok-e.t)}`]):tr(K('not recognised','لم يُكتشف'))}</td></tr>`).join('')}</table></div>`:''}
+ <div><h3>${tr(K('Timeline','التسلسل الزمني'))}</h3><table><tr><th>${tr(K('Time','الوقت'))}</th><th>${tr(K('Step','الخطوة'))}</th><th></th><th></th></tr>${rows.map(r=>`<tr><td>${rel(r.t)}</td><td>${esc(r.sec)}</td><td>${tr(lbl[r.kind])}</td><td class="${r.kind==='err'?'sev-'+r.sev:''}">${esc(r.txt)}</td></tr>`).join('')}</table></div>
+ <div class="pbreak"><h3>${tr(K('Instructor notes','ملاحظات المدرب'))}</h3><textarea class="noprint" id="aarNotes" placeholder="${esc(tr(K('What went well, what to do differently, agreed learning points…','ما الذي أُحسن، وما الذي يُفعل بشكل مختلف، ونقاط التعلم المتفق عليها…')))}">${esc(s.notes||'')}</textarea><div id="aarNotesP" style="white-space:pre-wrap;display:none">${esc(s.notes||'')}</div>
+ <div class="lines" id="aarLines">${'<div></div>'.repeat(s.notes?0:5)}</div>
+ <p style="margin-top:14px">${tr(K('Trainee signature','توقيع المتدرب'))} ____________________ &nbsp; ${tr(K('Instructor signature','توقيع المدرب'))} ____________________</p></div>
+ <p class="note" style="margin-top:16px">${tr(K('Clinical content follows the TCCC Guidelines (CoTCCC), 01 May 2026. Local protocol and medical direction govern. Generated by the MARCH voice simulator.','المحتوى السريري وفق إرشادات TCCC (CoTCCC) بتاريخ 1 مايو 2026. البروتوكول المحلي والتوجيه الطبي هما المرجع. أُنشئ بواسطة محاكي MARCH الصوتي.'))}</p>`;
+ el.dataset.id=s.id}
+function aarWire(){const el=$('#aar');
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='close')return closePk('#aar');
+  if(b.dataset.x==='print'){const n=$('#aarNotesP');if(n){n.style.display=n.textContent.trim()?'block':'none'}document.body.classList.add('paar');const done=()=>{document.body.classList.remove('paar');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50);setTimeout(done,60000)}});
+ el.addEventListener('input',e=>{if(e.target.id==='aarNotes'){const s=AAR[el.dataset.id];if(!s)return;s.notes=e.target.value;$('#aarNotesP').textContent=s.notes;$('#aarLines').innerHTML=s.notes?'':'<div></div>'.repeat(5);saveAAR()}});
+ $('#score').addEventListener('click',e=>{if(e.target.id==='aarBtn')openAAR(S.id)});
+ $('#results').addEventListener('click',e=>{const b=e.target.closest('[data-aar]');if(b){closePk('#results');openAAR(b.dataset.aar)}})}
+
 function pickerWire(){
  $('#pickBtn').addEventListener('click',openPicker);$('#resBtn').addEventListener('click',openResults);
  $('#picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1259,7 +1300,7 @@ function renderScore(){
  const segs=S.seq.map((s,i)=>({sec:s.sec,a:s.t,b:i+1<S.seq.length?S.seq[i+1].t:end})).filter(s=>s.a<end&&s.sec!=='END').map(s=>({...s,b:Math.min(s.b,end)}));
  const tl=segs.map(s=>{const w=(s.b-s.a)/span*100;return `<span style="width:${Math.max(w,1.2)}%;background:${PCOL[s.sec]}" title="${esc(tr(SECNAME[s.sec]))} ${fmt(s.a-t0)}–${fmt(s.b-t0)}">${w>7?tr(SECLBL[s.sec]):''}</span>`}).join('');
  const weak=PH.filter(([k,m])=>r.ph[k]/m<.8),tierAt=S.tierAt||tier();
- d.innerHTML=`<h3>${tr(K('MARCH sequence score','درجة تسلسل MARCH'))}</h3>
+ d.innerHTML=`<h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${tr(K('MARCH sequence score','درجة تسلسل MARCH'))} <button class="btn go" id="aarBtn">${tr(K('After-action report','تقرير ما بعد التمرين'))}</button></h3>
  <div style="display:flex;gap:16px;align-items:end;flex-wrap:wrap"><span class="big">${r.total}</span><span><b>${tr(GRADE(r.total))}</b><br><span class="note">${esc(tr(S.sc.name))} · ${tr(tierAt==='cls'?UI.cls:UI.medic)} · ${S.noiseAt==='mic'?tr(K('microphone','الميكروفون')):(S.noiseAt||noise())+' dB'}</span></span></div>
  ${r.dead?`<p class="coach"><b>${tr(K('Casualty died','توفي المصاب'))}.</b> ${tr(CAUSE[r.dead.cause])} ${tr(K('Score capped at 40.','الدرجة محدودة بـ 40.'))}</p>`:''}
  <div class="tl">${tl}</div>${histSvg()}<div class="tlx"><span>${tr(K('first contact','أول تماس'))}</span><span>${tr(K('survey done','اكتمل المسح'))} ${r.time!=null?fmt(r.time):'—'} (${tr(K('lane target','هدف المسار'))} 5:00)</span></div>
@@ -1270,9 +1311,10 @@ function renderScore(){
  <p class="note">${tr(K('Tension can develop after the survey ends. Keep reassessing, then press Update score to include it. Weights and lane targets are training heuristics, not validated measures.','قد يتطور الاسترواح بعد انتهاء المسح. واصل إعادة التقييم ثم اضغط "تحديث الدرجة" لاحتسابه. الأوزان وأهداف المسار مؤشرات تدريبية وليست مقاييس مُعتمدة.'))}</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="rescore">${tr(K('Update score','تحديث الدرجة'))}</button><button class="btn go" id="nextScn">${tr(K('Next scenario','السيناريو التالي'))}</button></div>`;
 }
-function histSvg(){const H=S.hist||[];if(H.length<2)return '';const W=600,Hh=150,t0=H[0].t,t1=H[H.length-1].t||t0+1,x=t=>8+(t-t0)/(t1-t0||1)*(W-16),y=(v,lo,hi)=>Hh-14-(v-lo)/(hi-lo)*(Hh-28);
+function evMarks(){return [[S.first.tq,'TQ'],[S.press,'Pack'],[S.seal&&S.seal.t,'Seal'],[S.first.ndc,'NDC'],[S.cric,'Cric'],[S.txa,'TXA'],[S.blood,K('Blood','دم')],[S.binder,K('Binder','حزام')],[S.evacReq,'EVAC']].filter(e=>e[0]!=null)}
+function histSvg(o){const H=(o?o.hist:S.hist)||[];if(H.length<2)return '';const W=600,Hh=150,t0=H[0].t,t1=H[H.length-1].t||t0+1,x=t=>8+(t-t0)/(t1-t0||1)*(W-16),y=(v,lo,hi)=>Hh-14-(v-lo)/(hi-lo)*(Hh-28);
  const line=(k,lo,hi,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${H.map(p=>x(p.t).toFixed(1)+','+y(Math.max(lo,Math.min(hi,p[k])),lo,hi).toFixed(1)).join(' ')}"/>`;
- const ev=[[S.first.tq,'TQ'],[S.press,'Pack'],[S.seal&&S.seal.t,'Seal'],[S.first.ndc,'NDC'],[S.txa,'TXA'],[S.blood,tr(K('Blood','دم'))],[S.binder,tr(K('Binder','حزام'))],[S.evacReq,'EVAC']].filter(e=>e[0]!=null&&e[0]>=t0);
+ const ev=(o?o.ev:evMarks()).filter(e=>e[0]!=null&&e[0]>=t0).map(e=>[e[0],tr(e[1])]);
  return `<div style="margin-top:10px"><svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:auto;display:block" role="img" aria-label="Vital signs over time">${ev.map(e=>`<line x1="${x(e[0])}" x2="${x(e[0])}" y1="4" y2="${Hh-10}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/><text x="${x(e[0])+3}" y="12" font-size="11" fill="currentColor" opacity=".7">${e[1]}</text>`).join('')}${line('hr',40,170,'#c8102e')}${line('sbp',40,170,'#b07a12')}${line('spo2',60,100,'#3d6a28')}</svg><div class="tlx"><span style="color:#c8102e">${tr(K('HR','النبض'))}</span><span style="color:#b07a12">${tr(K('Systolic BP','الضغط الانقباضي'))}</span><span style="color:#3d6a28">SpO2</span><span>${fmt(t1-t0)}</span></div></div>`}
 function renderHist(){
  const d=$('#hist');if(!HIST.length){d.hidden=true;return}d.hidden=false;
@@ -1625,7 +1667,7 @@ function micCheck(){
 $('#mcheck').addEventListener('click',micCheck);
 $('#diag').addEventListener('click',async e=>{if(e.target.id==='dgX')$('#diag').hidden=true;if(e.target.id==='dgCopy'){try{await navigator.clipboard.writeText($('#diag pre').textContent);e.target.textContent=tr(UI.copied)}catch(err){e.target.textContent=tr(UI.copyNo)}}});
 window.marchDebug={S:()=>S,N,adv:s=>{advance(s);renderLive()}};
-window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
+window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,openAAR,get AAR(){return AAR},PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
 /* install + offline */
 let deferred=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1643,7 +1685,7 @@ $('#pads').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b)r
 $('#run').addEventListener('click',()=>{if(S.run){S.run=false;conv=false;stopRec();clearTimeout(repT);runLbl();micUI();try{speechSynthesis.cancel()}catch(e){}}else{beep(1,.01,.001);start()}});
 let rsT=0;$('#reset').addEventListener('click',()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent=tr(K('Tap again to reset','اضغط مجدداً للبدء من جديد'));clearTimeout(rsT);rsT=setTimeout(()=>{delete b.dataset.arm;b.textContent=tr(UI.reset)},3000);return}delete b.dataset.arm;clearTimeout(rsT);b.textContent=tr(UI.reset);conv=false;stopRec();clearTimeout(repT);try{speechSynthesis.cancel()}catch(e){}newRun()});
 $('#scn').addEventListener('change',()=>newRun());
-pickerWire();instWire();pchkWire();
+pickerWire();instWire();pchkWire();aarWire();
 $('#noise').addEventListener('input',()=>{$('#nz').textContent=$('#noise').value+' dB';$('#asrq').textContent=tr(UI.asr)+' '+Math.round(pErr()*100)+'%'});
 $('#train').addEventListener('change',()=>render());
 $('#vis3d').addEventListener('change',()=>{document.body.classList.toggle('vis-off',!$('#vis3d').checked);renderLive()});$('#showVit').addEventListener('change',renderLive);

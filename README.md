@@ -153,3 +153,7 @@ Run **Phone check** on every phone you will use, in the room you will train in. 
 8. Finish one scored case, open **Results**, and export the CSV.
 
 The instructor link sends a status update when the trainee moves to a new step and every 30 seconds otherwise (about 2 to 4 messages a minute), to stay within the free relay's limits.
+
+## After-action report
+
+After a scored run, tap **After-action report** (on the score panel, or **Report** next to any run in Results). It shows the trainee, date, score and outcome; phase scores; vital signs over time with key interventions marked; what was missed or late and why; each error flagged with the TCCC guidance behind it; instructor events; a full timeline of what the medic said and what happened; and space for instructor notes and signatures. **Print or save PDF** produces a clean A4 report (on iPhone, use Share › Print, then pinch out the preview to save as PDF). Notes typed into the report are saved with it. The last 60 reports are kept on the phone.
