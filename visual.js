@@ -32,7 +32,7 @@ const SC={
  wetcold:{junc:'L',night:1},heat:{},immersion:{},chem:{limbs:[{limb:'legL',wound:{seg:'upper',u:.55}}]},dogbite:{bite:'armR'},painfight:{},
  abdgsw:{abd:1},noblood:{junc:'R'},flightshock:{limbs:[{limb:'legR',wound:{seg:'upper',u:.55}}]},handover:{limbs:[{limb:'armL',amp:{seg:'lower',u:.5}}],chest:'L'},
  altitude:{chest:'R'},ambush:{limbs:[{limb:'legL',wound:{seg:'upper',u:.55}}]},overnight:{limbs:[{limb:'armR',wound:{seg:'upper',u:.5}}],night:1},twocas:{limbs:[{limb:'legR',amp:{seg:'upper',u:.6}}]},
- masscal:{limbs:[{limb:'legR',amp:{seg:'lower',u:.4}}]},child:{limbs:[{limb:'legL',amp:{seg:'lower',u:.45}}]},detainee:{limbs:[{limb:'armR',wound:{seg:'upper',u:.5}}]},selfaid:{limbs:[{limb:'armL',wound:{seg:'upper',u:.55}}]},
+ masscal:{limbs:[{limb:'legR',amp:{seg:'lower',u:.4}}]},child:{child:1,limbs:[{limb:'legL',amp:{seg:'lower',u:.45}}]},detainee:{limbs:[{limb:'armR',wound:{seg:'upper',u:.5}}]},selfaid:{limbs:[{limb:'armL',wound:{seg:'upper',u:.55}}]},
  pelvis:{pelvic:1},
  evis:{evis:1},
  eye:{eye:1},
@@ -117,23 +117,23 @@ function noPick(o){o.traverse(x=>{x.raycast=()=>{}});return o}
 function label(text,color){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='rgba(15,18,10,.85)';g.beginPath();g.roundRect?g.roundRect(4,8,248,80,16):g.rect(4,8,248,80);g.fill();g.fillStyle=color||'#f0b44c';let fs=46;g.font='bold '+fs+'px sans-serif';while(g.measureText(text).width>232&&fs>18){fs-=2;g.font='bold '+fs+'px sans-serif'}g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,50);const t=new T.CanvasTexture(c);const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(.2,.075,1);s.renderOrder=10;return noPick(s)}
 
 /* ---------------- the casualty ---------------- */
-const fig=new T.Group(),ivn=new T.Group(),fx=new T.Group(),cabin=new T.Group();scene.add(fig,ivn,fx,cabin);
+const fig=new T.Group(),ivn=new T.Group(),fx=new T.Group(),cabin=new T.Group(),body=new T.Group();body.add(fig,ivn,fx);scene.add(body,cabin);
 {const fl=new T.Mesh(new T.BoxGeometry(1.6,.02,2.6),MAT.floor);fl.position.y=-.01;fl.receiveShadow=true;cabin.add(fl);
  for(const s of[-1,1]){const w=new T.Mesh(new T.PlaneGeometry(2.6,1.2),MAT.cabin);w.position.set(s*.8,.6,0);w.rotation.y=-s*Math.PI/2;cabin.add(w);const seat=new T.Mesh(new T.BoxGeometry(.3,.08,2.2),MAT.cabin);seat.position.set(s*.62,.35,0);cabin.add(seat)}
 const lamp=new T.PointLight(0xff4a3a,.6,3);lamp.position.set(0,1.1,.3);cabin.add(lamp);cabin.visible=false;noPick(cabin)}
 let surf0=(x,z)=>P(x,.27,z),built='',torso,carrier,headM,eyes=[],pools=[],spurts=[],skinMats=[],woundPts={};
 function clear(g){while(g.children.length){const c=g.children.pop();c.traverse(x=>{if(x.geometry)x.geometry.dispose()})}}
-function build(){
+function build(){body.scale.setScalar(1);body.position.set(0,0,0);body.updateMatrixWorld(true);
  const st=S(),sc=SC[st.k]||{};clear(fig);clear(fx);eyes=[];pools=[];spurts=[];woundPts={};
  MAT.skin.color.set(0xc59a78);
  // torso, carrier, pelvis, neck, head
  torso=capsule(P(0,.13,.12),P(0,.13,.48),.17,MAT.camo,{part:'torso'});torso.scale.set(1.25,1,.85);fig.add(torso);
- carrier=new T.Mesh(new T.BoxGeometry(.34,.05,.32),MAT.carrier);carrier.position.set(0,.262,.33);carrier.castShadow=true;noPick(carrier);fig.add(carrier);
+ carrier=new T.Mesh(new T.BoxGeometry(.34,.05,.32),MAT.carrier);carrier.position.set(0,.262,.33);carrier.castShadow=true;noPick(carrier);fig.add(carrier);if(sc.child)carrier.visible=false;
  const pouch=new T.Mesh(new T.BoxGeometry(.3,.05,.08),MAT.carrier);pouch.position.set(0,.29,.2);carrier.add(pouch);pouch.position.set(0,.03,-.14);
  const pelvis=capsule(P(-.07,.12,-.02),P(.07,.12,-.02),.105,MAT.camo,{part:'pelvis'});fig.add(pelvis);
  fig.add(capsule(P(0,.12,.6),P(0,.12,.69),.05,MAT.skin,{part:'neck'}));
  headM=sphere(P(0,.12,.79),.105,MAT.skin,{part:'head'});fig.add(headM);
- const hel=new T.Mesh(new T.SphereGeometry(.12,24,14,0,Math.PI*2,0,Math.PI*.5),MAT.helmet);hel.position.set(0,.115,.795);hel.quaternion.setFromUnitVectors(UP,P(0,-.62,.78).normalize());hel.castShadow=true;noPick(hel);fig.add(hel);
+ if(!sc.child){const hel=new T.Mesh(new T.SphereGeometry(.12,24,14,0,Math.PI*2,0,Math.PI*.5),MAT.helmet);hel.position.set(0,.115,.795);hel.quaternion.setFromUnitVectors(UP,P(0,-.62,.78).normalize());hel.castShadow=true;noPick(hel);fig.add(hel);}
  const unresp=S().f.airway==='unresponsive';/* arrest closes the eyes via the dead look */
  for(const s of[-1,1]){const e=sphere(P(s*.036,.212,.81),.012,MAT.eye);noPick(e);if(unresp)e.scale.y=.25;eyes.push(e);fig.add(e)}
  const nose=new T.Mesh(new T.ConeGeometry(.016,.04,10),MAT.skin);nose.position.set(0,.228,.775);nose.rotation.x=-Math.PI/2*0+0;nose.userData={part:'head'};fig.add(nose);
@@ -197,6 +197,8 @@ function build(){
  sun.color.set(night?0x9bff9b:0xfff1dc);sun.intensity=night?.55:1.7;
  $('#tag3d').textContent=tr(S().sc.name)+(night?' · '+tr(K('night vision view','عرض الرؤية الليلية')):'');
  built=st.k+':'+st.id+(st.crushDone?':c':'');sig='';
+ if(sc.child){const civ=new T.MeshStandardMaterial({color:0x3f6fa8,roughness:.9}),civL=new T.MeshStandardMaterial({color:0x2b2f3a,roughness:.9});fig.traverse(o=>{if(o.material===MAT.camo)o.material=o.userData.limb&&o.userData.limb.startsWith('leg')?civL:civ;if(o.material===MAT.boot)o.material=new T.MeshStandardMaterial({color:0xd8d2c4,roughness:.8})})}
+ {const s=sc.child?.66:1;body.scale.setScalar(s);body.position.set(0,0,.1*(1-s));body.updateMatrixWorld(true);setView(s<1?'all':'all')}
 }
 
 /* ---------------- interventions drawn from engine state ---------------- */
@@ -260,7 +262,7 @@ function animate(now){
  const v=M.vitals(),rr=+v[2][1]||16,hr=+v[0][1]||80;acc+=dt;
  // breathing
  const br=dead?1:1+.035*Math.sin(acc*Math.PI*2*rr/60)*(rr>30?1.4:1);torso.scale.y=br;carrier.scale.y=br;
- carrier.visible=!(st.node&&/^r_|^c_|^h_|^p_|^t_|^end|^dead/.test(st.node))&&!st.seal;
+ carrier.visible=!(SC[st.k]||{}).child&&!(st.node&&/^r_|^c_|^h_|^p_|^t_|^end|^dead/.test(st.node))&&!st.seal;
  const evac=st.phase==='TACEVAC';if(cabin.visible!==evac){cabin.visible=evac;ground.visible=!evac;scene.background=new T.Color(evac?0x15181a:((SC[st.k]||{}).night?0x0c1a0e:0xa7ae97));scene.fog=new T.Fog(scene.background,3,9);$('#tag3d').textContent=tr(st.sc.name)+(evac?' · '+tr(K('evacuation aircraft','طائرة الإخلاء')):'')}
  // pallor
  const pale=M.bleeding()||M.shockActive()||M.tensionActive();MAT.skin.color.lerp(new T.Color(dead?0x8d9aa3:pale?0xb9ad9c:0xc59a78),dt*.6);if(dead)eyes.forEach(e=>e.scale.y=.2);
@@ -302,7 +304,7 @@ function drawMon(dt){if(!mg)return;const st=S(),lv=(st&&st.mon)||0;if(lv!==monSh
 const view={th:1.95,ph:.92,r:2.0,c:P(0,.12,0),tth:1.95,tph:.92,tr:2.0,tc:P(0,.12,0)};
 function placeCam(){const sp=Math.sin(view.ph),r=view.r*Math.max(1,1.15/(cam.aspect||1));cam.position.set(view.c.x+r*sp*Math.sin(view.th),view.c.y+r*Math.cos(view.ph),view.c.z+r*sp*Math.cos(view.th));cam.lookAt(view.c)}
 const VIEWS={all:[K('Whole body','الجسم كاملاً'),1.95,.92,2.0,P(0,.12,0)],head:[K('Head','الرأس'),2.6,.5,.7,P(0,.16,.74)],chest:[K('Chest','الصدر'),2.9,.42,.85,P(0,.2,.42)],groin:[K('Groin','الأربية'),2.9,.5,.85,P(0,.15,-.05)],legs:[K('Legs','الساقان'),2.4,.7,1.2,P(0,.1,-.48)],right:[K('Right side','الجانب الأيمن'),-1.45,1.05,1.5,P(0,.12,0)],left:[K('Left side','الجانب الأيسر'),1.45,1.05,1.5,P(0,.12,0)]};
-function setView(k){const v=VIEWS[k];view.tth=v[1];view.tph=v[2];view.tr=v[3];view.tc.copy(v[4])}
+function setView(k){const v=VIEWS[k],s=body.scale.x;view.tth=v[1];view.tph=v[2];view.tr=v[3]*(s<1?.55+.45*s:1);view.tc.copy(v[4]).multiplyScalar(s).add(body.position)}
 function renderViews(){$('#views').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${tr(v[0])}</button>`).join('')}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 const ptrs=new Map();let downAt=null,pinch0=0,moved=false;
@@ -319,14 +321,14 @@ new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)retur
 const ray=new T.Raycaster(),ndc=new T.Vector2(),rings=[];
 function pick(cx,cy){const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(ndc,cam);
  const hit=ray.intersectObjects(fig.children,false).find(h=>h.object.userData.part);if(!hit)return null;
- const ud=hit.object.userData,p=hit.point,o={part:ud.part,p:p.clone()};
+ const ud=hit.object.userData,p=body.worldToLocal(hit.point.clone()),o={part:ud.part,p:p.clone()};
  if(ud.part==='limb'){const a=ud.a,b=ud.b,ab=b.clone().sub(a);o.limb=ud.limb;o.seg=ud.seg;o.u=Math.max(0,Math.min(1,p.clone().sub(a).dot(ab)/ab.lengthSq()))}
  if(ud.part==='hand'){o.limb=ud.limb;o.seg='lower';o.u=1}
  if(ud.part==='torso'){o.side=p.x<0?'R':'L';o.region=p.z>.36?'chest':'abdomen';o.mid=Math.abs(p.x)<.045;
   for(const s of['R','L']){const lm=LM(s);for(const k in lm){if(Math.hypot(lm[k].x-p.x,lm[k].z-p.z)<.06){o.lm=k;o.lmSide=s}}}}
  if(ud.part==='pelvis'){o.side=p.x<0?'R':'L';o.groin=Math.abs(p.x)>.03;if(p.z<-.085){o.part='limb';o.limb=p.x<0?'legR':'legL';o.seg='upper';o.u=.03}}
  if(ud.part==='head'&&p.y>.2&&Math.abs(p.x)<.035&&p.z>.74&&p.z<.8)o.nose=1;
- const ring=new T.Mesh(new T.RingGeometry(.025,.035,24),new T.MeshBasicMaterial({color:0xf0b44c,transparent:true,depthTest:false}));ring.position.copy(p).add(hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld).multiplyScalar(.004):P(0,.004,0));ring.lookAt(cam.position);ring.userData.t=1;ring.renderOrder=11;fx.add(ring);rings.push(ring);
+ const ring=new T.Mesh(new T.RingGeometry(.025,.035,24),new T.MeshBasicMaterial({color:0xf0b44c,transparent:true,depthTest:false}));ring.position.copy(p).add(hit.face?hit.face.normal.clone().multiplyScalar(.004):P(0,.004,0));ring.lookAt(cam.position);ring.userData.t=1;ring.renderOrder=11;fx.add(ring);rings.push(ring);
  return o}
 
 /* ---------------- feedback ---------------- */

@@ -515,12 +515,12 @@ function rates(){const f=S.f;let r=0;
  if(f.internal)r+=f.internal*(S.binder!=null?.4:1)*(S.txa!=null?.7:1);
  return r}
 function phys(){const p=pct(),t=S.ph?S.ph.tens:0,dead=S.ph&&S.ph.dead;
- let hr=78+1.9*Math.min(p,45)+30*t,sbp=124-Math.max(0,p-12)*2.6-45*t,rr=16+.32*p+16*t-(airwayBad()?7:0),sp=97-22*t-(airwayBad()?Math.min(33,11+((S.ph&&S.ph.aw)||0)/25):0)-(p>38?4:0)-(S.f.chest&&!S.seal?3:0)-(S.f.smoke&&S.o2==null?3:0)+(S.o2!=null?3:0)-(S.f.blastLung?9:0)-(S.f.flail?(S.flailDone!=null?6:8):0)-(S.f.exit&&S.seal2==null?3:0);
+ const ch=!!S.f.child;let hr=(ch?102:78)+(ch?2.3:1.9)*Math.min(p,45)+30*t,sbp=(ch?104:124)-Math.max(0,p-(ch?25:12))*(ch?3.2:2.6)-45*t,rr=(ch?22:16)+.32*p+16*t-(airwayBad()?7:0),sp=97-22*t-(airwayBad()?Math.min(33,11+((S.ph&&S.ph.aw)||0)/25):0)-(p>38?4:0)-(S.f.chest&&!S.seal?3:0)-(S.f.smoke&&S.o2==null?3:0)+(S.o2!=null?3:0)-(S.f.blastLung?9:0)-(S.f.flail?(S.flailDone!=null?6:8):0)-(S.f.exit&&S.seal2==null?3:0);
  rr+=(S.f.blastLung?8:0)+(S.f.flail?10:0);
  if(S.crushRel!=null&&S.t-S.crushRel>60&&S.ca==null){hr=Math.min(hr,44);sbp-=22}
  if(dead||inArrest()){hr=0;sbp=0;rr=0;sp=0}
- return {hr:Math.round(Math.min(165,hr)),sbp:Math.round(Math.max(0,sbp)),dbp:Math.round(Math.max(0,sbp*.62)),rr:Math.round(Math.max(0,rr)),spo2:Math.round(Math.max(0,Math.min(100,sp))),temp:S.ph?S.ph.temp:36.6,pct:p}}
-const shockActive=()=>{if(!S.ph)return false;const v=phys();return v.sbp<90||pct()>30};
+ return {hr:Math.round(Math.min(ch?195:165,hr)),sbp:Math.round(Math.max(0,sbp)),dbp:Math.round(Math.max(0,sbp*.62)),rr:Math.round(Math.max(0,rr)),spo2:Math.round(Math.max(0,Math.min(100,sp))),temp:S.ph?S.ph.temp:36.6,pct:p}}
+const shockActive=()=>{if(!S.ph)return false;const v=phys();return S.f.child?(v.sbp<82||v.hr>140||pct()>25):(v.sbp<90||pct()>30)};
 const txaInd=()=>!!(S.f.shock||S.f.tbi||S.f.chest||S.f.evis||S.f.amp||S.f.internal);
 const canSwallow=()=>S.f.airway==='talking'&&!shockActive();
 const o2Needed=()=>{const v=phys();return v.spo2<90||!!S.f.blastLung||!!S.f.flail||S.f.airway==='unresponsive'||shockActive()||!!S.f.tbi||!!S.f.smoke};
@@ -528,7 +528,7 @@ const CAUSE={bleed:K('Cause: blood loss — the bleeding was not controlled in t
 function die(cause){const ph=S.ph;if(ph.dead)return;ph.dead={t:S.t,cause};S.errs.push({id:'DEATH',t:S.t,sev:'critical',live:true});log('SYS',J(K('The casualty has died.','توفي المصاب.'),CAUSE[cause]));try{navigator.vibrate&&navigator.vibrate([400,120,400])}catch(e){}if(!S.ff)goTo('dead')}
 function physStep(dt){const ph=S.ph;if(!ph||ph.dead)return;
  ph.lost+=rates()*dt;ph.aw=airwayBad()?(ph.aw||0)+dt:0;
- const want=(ph.units||0)*.5;if(ph.given<want)ph.given=Math.min(want,ph.given+dt*.0017);
+ const want=(ph.units||0)*(S.f.child?.25:.5);if(ph.given<want)ph.given=Math.min(want,ph.given+dt*.0017);
  ph.tens=tensionActive()?Math.min(1,ph.tens+dt/150):0;if(tensionActive()&&S.tensOn==null)S.tensOn=S.t;ph.tfull=ph.tens>=1?(ph.tfull||0)+dt:0;
  if(S.f.heat)ph.temp=Math.min(42.5,Math.max(37.4,ph.temp+dt/60*(S.cool!=null?-.12:.008)));
  else{const loss=.02+(pct()>20?.02:0)+(S.f.burn?.03:0)+(S.f.wet&&S.hypo==null?.05:0),gain=S.f.cold||S.f.wet?.035:.01;ph.temp=Math.min(36.8,Math.max(28,ph.temp+(S.hypo==null?-dt/60*loss:dt/60*gain)))}
@@ -671,7 +671,7 @@ const N={
   {k:K('Three hundred','ثلاثمئة'),h:K('300 mg: child dose, 15 mg/kg','300 ملغ: جرعة الطفل، 15 ملغ/كغ'),crit:1,block:()=>S.t>10800?'TXA_WINDOW':null,rb:()=>[`TXA 300 milligrams at ${fmt(S.t)}.`,`حمض الترانيكساميك 300 ملغ عند ${fmt(S.t)}.`],chk:()=>S.f.child?null:'PEDS_DOSE',act:()=>{S.txa=S.t;S.txaPed=1},go:()=>(S.cShock=shockActive())?'c_blood':toC()},
   {k:K('Given','أُعطي'),crit:1,block:()=>S.t>10800?'TXA_WINDOW':null,chk:()=>S.f.child?'PEDS_DOSE':null,rb:()=>[`TXA 2 grams at ${fmt(S.t)}. Write it on the card.`,`حمض الترانيكساميك 2 غرام عند ${fmt(S.t)}. سجّله على البطاقة.`],act:()=>{S.txa=S.t},to:'c_blood / h_start',go:()=>(S.cShock=shockActive())?'c_blood':toC()},
   {k:K('Skip','تخطَّ'),to:'c_blood / h_start',go:()=>(S.cShock=shockActive())?'c_blood':toC()}]},
- c_blood:{sec:'C',sp:K('Whole blood. Say: unit started, or none.','دم كامل. قل: بدأت الوحدة، أو غير متوفر.'),p:K('Shock. Whole blood under theatre protocol. Say "unit started", or "none".','صدمة. دم كامل وفق بروتوكول مسرح العمليات. قل "بدأت الوحدة" أو "غير متوفر".'),o:[
+ c_blood:{sec:'C',dyn:()=>S.f.child?K('Child, about 20 kg: 10 to 20 ml/kg per bolus — about 200 to 400 ml — then reassess.','طفلة، نحو 20 كغ: 10 إلى 20 مل/كغ لكل دفعة — نحو 200 إلى 400 مل — ثم أعد التقييم.'):'',sp:K('Whole blood. Say: unit started, or none.','دم كامل. قل: بدأت الوحدة، أو غير متوفر.'),p:K('Shock. Whole blood under theatre protocol. Say "unit started", or "none".','صدمة. دم كامل وفق بروتوكول مسرح العمليات. قل "بدأت الوحدة" أو "غير متوفر".'),o:[
   {k:K('Plasma','بلازما'),h:K('plasma or red cells, no whole blood','بلازما أو كريات حمراء، دون دم كامل'),crit:1,rb:()=>[`Plasma unit started at ${fmt(S.t)}.`,`بدأت وحدة البلازما عند ${fmt(S.t)}.`],chk:()=>S.f.noBlood?null:'BLOOD_ORDER',act:()=>{S.blood=S.blood==null?S.t:S.blood;S.plasma=S.t;S.ph.units=(S.ph.units||0)+1;if(S.access==null)S.access=S.t},go:'c_ca'},
   {k:K('Unit started','بدأت الوحدة'),crit:1,block:()=>S.f.noBlood?'NO_WB':null,rb:()=>[`Whole blood unit one started at ${fmt(S.t)}.`,`بدأت وحدة الدم الكامل الأولى عند ${fmt(S.t)}.`],act:()=>{S.blood=S.t;S.ph.units=(S.ph.units||0)+1},go:'c_ca'},
   {k:K('None','غير متوفر'),h:K('no blood available','لا يتوفر دم'),to:'h_start',act:()=>log('VA',K('No blood. Follow local resuscitation protocol and push for evacuation.','لا يتوفر دم. اتبع بروتوكول الإنعاش المحلي وعجّل الإخلاء.')),go:toC}]},
@@ -837,7 +837,7 @@ function wounds(){
  if(S.f.abd)w.push(K('Abdomen: gunshot wound left of the navel, tender and getting firmer','البطن: طلق ناري يسار السرة، مؤلم ويزداد صلابة'));
  if(S.f.second)w.push(S.secondDone!=null?K('Bravo: chest seal on, sitting up, watched for tension','برافو: لاصقة صدر، جالس، تحت المراقبة'):S.buddy!=null?K('Bravo: buddy holding a gloved hand over the chest wound','برافو: زميله يضع يداً بقفاز فوق الجرح الصدري'):K('Bravo: chest wound, breathing fast, nobody with him','برافو: جرح صدري، تنفس سريع، لا أحد معه'));
  if(S.f.mass&&S.tri)w.push([`Triage: ${[1,2,3,4,5].map(i=>i+' '+(S.tri[i]||'?')).join(', ')}`,`الفرز: ${[1,2,3,4,5].map(i=>i+' '+(S.tri[i]||'?')).join('، ')}`]);
- if(S.f.child)w.push(K('Child: frightened, crying for her mother','الطفلة: خائفة، تبكي وتنادي أمها'));
+ if(S.f.child)w.push(K('Child: frightened, crying for her mother. Normal at 6 years: heart rate 75–120, breathing 20–25, systolic 90–110. Children keep their blood pressure until late — a fast heart rate and cool, pale skin are the early signs of shock.','الطفلة: خائفة، تبكي وتنادي أمها. الطبيعي في عمر 6 سنوات: النبض 75–120، والتنفس 20–25، والانقباضي 90–110. يحافظ الأطفال على ضغطهم حتى وقت متأخر — تسرّع النبض والجلد البارد الشاحب هما العلامتان المبكرتان للصدمة.'));
  if(S.f.epw)w.push(S.epwSec!=null?K('Detainee: searched, restrained, escort present','المحتجز: فُتّش وقُيّد، والمرافق حاضر'):K('Detainee: not yet searched','المحتجز: لم يُفتَّش بعد'));
  if(S.f.dressBleed){const d=S.f.dressBleed;w.push(J([d.site[0]+': '+d.inj[0],d.site[1]+': '+d.inj[1]],S.pdress!=null?K('— pressure dressing on, bleeding controlled','— ضماد ضاغط، النزيف تحت السيطرة'):K('— still bleeding','— لا يزال ينزف')))}
  if(S.f.circBurn)w.push(S.circ>0?K('Right forearm: circumferential burn, elevated, fingers being checked','الساعد الأيمن: حرق محيطي، مرفوع، والأصابع تحت المراقبة'):K('Right forearm: burned all the way round, leathery; fingers cool, slow capillary refill','الساعد الأيمن: محروق من كل الجهات، جلدي؛ والأصابع باردة، وامتلاء الشعيرات بطيء'));
