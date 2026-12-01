@@ -305,7 +305,7 @@ function animate(now){
 const mon=document.getElementById('mon'),mg=mon&&mon.getContext('2d');let sweep=0,ph1=0,ph2=0,last1=null,last2=null,monShown=-1;
 function ecgAt(f){if(f<.08)return 0;if(f<.14)return .12*Math.sin((f-.08)/.06*Math.PI);if(f<.2)return 0;if(f<.22)return -.15;if(f<.25)return 1;if(f<.28)return -.3;if(f<.4)return 0;if(f<.52)return .25*Math.sin((f-.4)/.12*Math.PI);return 0}
 function plethAt(f){if(f<.12)return .05;if(f<.3)return .05+.95*Math.sin((f-.12)/.18*Math.PI/2);if(f<.5)return 1-.55*((f-.3)/.2);if(f<.56)return .45+.12*Math.sin((f-.5)/.06*Math.PI);return .45*(1-(f-.56)/.44)+.05}
-function drawMon(dt){if(!mg)return;const st=S(),lv=(st&&st.mon)||0;if(lv!==monShown){monShown=lv;mon.hidden=!lv;if(lv){mg.fillStyle='#05080a';mg.fillRect(0,0,mon.width,mon.height);sweep=0;last1=last2=null}}if(!lv)return;
+function drawMon(dt){if(!mg)return;const st=S(),sv=document.getElementById('showVit'),lv=sv&&sv.checked&&st&&st.ph?2:((st&&st.mon)||0);if(lv!==monShown){monShown=lv;mon.hidden=!lv;if(lv){mg.fillStyle='#05080a';mg.fillRect(0,0,mon.width,mon.height);sweep=0;last1=last2=null}}if(!lv)return;
  const W=mon.width,H=mon.height,v=M.phys(),dead=st.ph&&st.ph.dead,hr=dead?0:v.hr,wx=W*.64,px=60*dt;
  ph1=(ph1+dt*hr/60)%1;ph2=(ph2+dt*hr/60)%1;
  mg.fillStyle='#05080a';mg.fillRect(sweep,0,14,lv>=2?H*.72:H);
