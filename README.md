@@ -132,3 +132,9 @@ Edit the files, then change `VERSION` at the top of `sw.js` (for example `march-
 **Browse cases** opens all 59 scenarios grouped by MARCH category, with the case-library code, level (basic, intermediate, advanced) and where the case starts. Search by name or code, filter by level, or show only cases not yet done. Enter the trainee's name there: every scored run is saved on this phone under that name.
 
 **Results** shows runs scored, mean score, cases done, deaths, the mean score by category and recent runs, for one trainee or everyone. **Export CSV** downloads all results (date, trainee, case code, score, outcome, language, input mode) for an instructor's records. Results stay on the device they were run on.
+
+## Instructor link (live control from a second phone)
+
+On the trainee's phone, tap **Instructor link → Create a link** and send the link (or the 8-letter code) to the instructor. The instructor opens it on their own phone, or enters the code under *Are you the instructor?*, to get the **instructor console**: the case, step, phase, time, vital signs and recent events, updated every few seconds.
+
+From the console the instructor can loosen a tourniquet, start a tension pneumothorax, make the casualty vomit, start hidden bleeding (shock), make him cold and wet, put the team back under fire, move the clock on 10 minutes, pause or resume, and send a text message. Each event interrupts the trainee with a cue and the question *what has changed?* — the trainee has to name the problem (rebleed, tension, airway, shock, cold) and then treat it; recognised events are scored. Messages travel through the free public relay **ntfy.sh** under a random code; only the case status is sent. Both phones need an internet connection.
