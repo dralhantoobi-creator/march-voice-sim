@@ -126,3 +126,9 @@ The mic bar shows the reason in a line underneath it. The usual causes:
 ## Updating the app
 
 Edit the files, then change `VERSION` at the top of `sw.js` (for example `march-v2`) and upload again. Phones pick up the new version the next time the app is opened online.
+
+## Choosing cases and tracking results
+
+**Browse cases** opens all 59 scenarios grouped by MARCH category, with the case-library code, level (basic, intermediate, advanced) and where the case starts. Search by name or code, filter by level, or show only cases not yet done. Enter the trainee's name there: every scored run is saved on this phone under that name.
+
+**Results** shows runs scored, mean score, cases done, deaths, the mean score by category and recent runs, for one trainee or everyone. **Export CSV** downloads all results (date, trainee, case code, score, outcome, language, input mode) for an instructor's records. Results stay on the device they were run on.
