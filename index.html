@@ -158,7 +158,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 <nav id="nav"><a href="#sim" data-t="navSim"></a><a href="#tree" data-t="navTree"></a><a href="#cueing" data-t="navCue"></a><a href="#rules" data-t="navRules"></a><a href="#matrix" data-t="navMx"></a></nav>
 </div></header>
 
-<div class="pk" id="picker" hidden></div><div class="pk" id="results" hidden></div><div class="pk" id="instP" hidden></div><div class="pk" id="console" hidden></div>
+<div class="pk" id="picker" hidden></div><div class="pk" id="results" hidden></div><div class="pk" id="instP" hidden></div><div class="pk" id="pchk" hidden></div><div class="pk" id="console" hidden></div>
 <main class="band"><div class="wrap">
 
 <section id="v-sim">
@@ -198,7 +198,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
    <label><span data-t="lVsel"></span> <select id="vsel" style="max-width:220px"></select></label>
    <label><span data-t="lVrate"></span> <input type="range" id="vrate" min="0.7" max="1.3" step="0.05" aria-label="Speech rate"><span id="vrv"></span></label>
    <button class="btn" id="vtest" data-t="vtest"></button>
-   <button class="btn" id="mcheck" data-t="mcheck"></button>
+   <button class="btn" id="mcheck" data-t="mcheck"></button><button class="btn" id="pchkBtn" type="button"></button>
    <button class="btn go" id="run"></button><button class="btn" id="reset" data-t="reset"></button>
   </div>
  </div>
@@ -1050,7 +1050,7 @@ function applyInstr(m){if(!S||!S.ph)return {ok:0,note:'no run'};
  (S.iev=S.iev||[]).push({type:m.type,t:S.t,ok:null});log('SYS',ICUE[m.type]);
  S.ret=S.node;goTo(m.type==='ambush'?'i_amb':'i_check');return {ok:1,note}}
 function statusMsg(){if(!S)return null;const v=phys(),n=N[S.node]||{};return {kind:'status',k:S.k,name:S.sc.name,node:S.node,sp:n.sp||n.p||['',''],phase:S.phase,t:Math.round(S.t-S.sc.t0),run:!!S.run,dead:!!(S.ph&&S.ph.dead),done:!!S.done,v:{hr:v.hr,sbp:v.sbp,spo2:v.spo2,rr:v.rr,temp:+v.temp.toFixed(1),loss:Math.round(v.pct)},score:S.score?S.score.total:null,log:S.log.slice(-3).map(l=>Array.isArray(l.x)?l.x:[String(l.x),String(l.x)])}}
-function sendStatus(force){if(LINK.role!=='trainee')return;const now=Date.now();if(!force&&now-LINK.last<8000&&S.node===LINK.lastNode)return;if(!force&&now-LINK.last<5000)return;LINK.last=now;LINK.lastNode=S.node;relayPub(topic(LINK.code,'s'),statusMsg())}
+function sendStatus(force){if(LINK.role!=='trainee')return;const now=Date.now(),sig=S.node+'|'+S.run+'|'+!!(S.ph&&S.ph.dead)+'|'+!!S.done;if(!force){if(sig===LINK.lastSig&&now-LINK.last<30000)return;if(now-LINK.last<3000)return}LINK.lastSig=sig;LINK.sent=(LINK.sent||0)+1;LINK.last=now;LINK.lastNode=S.node;relayPub(topic(LINK.code,'s'),statusMsg())}
 function startTrainee(){if(LINK.es)return;LINK.code=LINK.code||newCode();LINK.role='trainee';LINK.es=relaySub(topic(LINK.code,'c'),m=>{
   if(m.type==='hello'){LINK.connected=1;renderInstP();sendStatus(1);return}
   LINK.connected=1;const r=applyInstr(m);relayPub(topic(LINK.code,'s'),{kind:'ack',id:m.id,type:m.type,ok:r.ok,note:r.note||''});setTimeout(()=>sendStatus(1),300);renderInstP()});
@@ -1097,6 +1097,63 @@ function instWire(){
   if(x==='join'){const c=($('#iJoin').value||'').trim();if(c.length>=6){closePk('#instP');startConsole(c)}}});
  const q=new URLSearchParams(location.search).get('instructor');if(q)startConsole(q);
 }
+
+
+// ---------- phone self-test ----------
+const PC={};
+const PCI=[
+ ['https',K('Secure page and installed app','صفحة آمنة وتطبيق مثبت')],
+ ['mic',K('Microphone and speech recognition','الميكروفون والتعرف على الكلام')],
+ ['tts',K('Spoken prompts (English and Arabic voices)','التوجيهات المنطوقة (أصوات إنجليزية وعربية)')],
+ ['gl',K('3D casualty (WebGL)','المصاب ثلاثي الأبعاد (WebGL)')],
+ ['store',K('Saving progress and results','حفظ التقدم والنتائج')],
+ ['offline',K('Works offline','يعمل دون اتصال')],
+ ['wake',K('Screen stays on','بقاء الشاشة مضاءة')],
+ ['relay',K('Instructor link relay','وسيط رابط المدرب')]];
+const pcSet=(k,s,d)=>{PC[k]={s,d};renderPchk()};
+function renderPchk(){const el=$('#pchk');if(!el)return;const ic={ok:'✓',warn:'!',bad:'✗',run:'…'},col={ok:'var(--ok)',warn:'var(--amb)',bad:'var(--red)',run:'var(--mut)'};
+ const n=PCI.filter(([k])=>PC[k]&&PC[k].s==='ok').length;
+ el.innerHTML=`<div class="top"><h2>${tr(K('Phone check','فحص الهاتف'))} <button class="btn" data-x="close">${tr(K('Close','إغلاق'))}</button></h2>
+ <div style="flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" data-x="run">${tr(K('Run all checks','شغّل كل الفحوص'))}</button><button class="btn" data-x="copy">${tr(K('Copy report','انسخ التقرير'))}</button></div>
+ <div style="flex:1 1 100%;font-size:14px;color:var(--mut)">${tr([`${n} of ${PCI.length} passed.`,`نجح ${n} من ${PCI.length}.`])}</div></div>
+ <ul style="list-style:none;padding:0;margin:12px 0">${PCI.map(([k,l])=>{const r=PC[k];return `<li style="border:1px solid var(--line);border-radius:12px;background:var(--pan);padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start"><b style="font:700 20px var(--cond);color:${r?col[r.s]:'var(--mut)'};min-width:1.2em">${r?ic[r.s]:'–'}</b><div style="flex:1"><b>${tr(l)}</b><div style="font-size:14px;color:var(--mut)">${r?esc(tr(r.d)):''}</div>
+  ${k==='mic'?`<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn" data-x="micEn">${tr(K('Test: say “tourniquet”','اختبار: قل “tourniquet”'))}</button><button class="btn" data-x="micAr">${tr(K('Test: say “نزيف”','اختبار: قل “نزيف”'))}</button></div>`:''}
+  ${k==='tts'?`<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn" data-x="ttsEn">${tr(K('Play English','تشغيل الإنجليزية'))}</button><button class="btn" data-x="ttsAr">${tr(K('Play Arabic','تشغيل العربية'))}</button></div>`:''}</div></li>`}).join('')}</ul>
+ <p style="font-size:13px;color:var(--mut)">${tr(K('Run this on each phone before a training session, with the volume up and in the room you will train in.','شغّل هذا الفحص على كل هاتف قبل جلسة التدريب، مع رفع الصوت وفي الغرفة التي ستتدرب فيها.'))}</p>`}
+function pcMic(lang){const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SRc)return pcSet('mic','bad',K('This browser has no speech recognition. On iPhone use Safari; on Android use Chrome. Tap mode still works.','لا يدعم هذا المتصفح التعرف على الكلام. على iPhone استخدم Safari، وعلى Android استخدم Chrome. وضع اللمس يعمل.'));
+ const b=micBlock&&micBlock();if(b)return pcSet('mic','bad',MIC[b]);
+ conv=false;try{stopRec()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
+ let r,got='';try{r=new SRc();r.lang=lang==='ar'?AR_LANGS[arIdx()]:'en-US';r.interimResults=true;r.continuous=false}catch(e){return pcSet('mic','bad',[`Could not start: ${e.message}`,`تعذّر البدء: ${e.message}`])}
+ pcSet('mic','run',lang==='ar'?K('Listening in Arabic… say “نزيف”.','يستمع بالعربية… قل “نزيف”.'):K('Listening in English… say “tourniquet”.','يستمع بالإنجليزية… قل “tourniquet”.'));
+ r.onresult=e=>{got=[...e.results].map(x=>x[0].transcript).join(' ')};
+ r.onerror=e=>pcSet('mic','bad',e.error==='not-allowed'||e.error==='service-not-allowed'?K('Microphone permission was refused. Allow it in the phone settings for this browser or app, then try again.','رُفض إذن الميكروفون. اسمح به في إعدادات الهاتف لهذا المتصفح أو التطبيق ثم أعد المحاولة.'):e.error==='language-not-supported'?K('This phone cannot recognise that language. Add it under the phone’s keyboard or dictation languages.','لا يستطيع هذا الهاتف التعرف على هذه اللغة. أضفها ضمن لغات لوحة المفاتيح أو الإملاء في الهاتف.'):[`Error: ${e.error}`,`خطأ: ${e.error}`]);
+ r.onend=()=>{if(PC.mic&&PC.mic.s!=='run')return;const want=lang==='ar'?/نزيف|نزف/:/tourniquet|tour?n/i;pcSet('mic',got?(want.test(got)?'ok':'warn'):'bad',got?[`Heard: “${got}”${want.test(got)?'':' — recognised speech, but not the test word. Speak closer and clearly.'}`,`سُمع: “${got}”${want.test(got)?'':' — تعرّف على الكلام لكن ليس كلمة الاختبار. تكلم بوضوح وأقرب.'}`]:K('Nothing was heard. Check the microphone is not covered and the room is not too loud.','لم يُسمع شيء. تأكد أن الميكروفون غير مغطى وأن الغرفة ليست صاخبة جداً.'))};
+ try{r.start()}catch(e){pcSet('mic','bad',[`Could not start: ${e.message}`,`تعذّر البدء: ${e.message}`])}setTimeout(()=>{try{r.stop()}catch(e){}},7000)}
+function pcTTS(play){const ss=window.speechSynthesis;if(!ss)return pcSet('tts','bad',K('No speech output in this browser. Prompts will be on screen only.','لا يوجد نطق في هذا المتصفح. ستظهر التوجيهات على الشاشة فقط.'));
+ const vs=ss.getVoices(),en=vs.filter(v=>/^en/i.test(v.lang)).length,ar=vs.filter(v=>/^ar/i.test(v.lang)).length;
+ if(play){try{ss.cancel();const u=new SpeechSynthesisUtterance(play==='ar'?'ضع عاصبة عالية ومشدودة.':'Tourniquet, high and tight.');u.lang=play==='ar'?'ar-SA':'en-US';const v=vs.find(x=>new RegExp('^'+play,'i').test(x.lang));if(v)u.voice=v;ss.speak(u)}catch(e){}}
+ pcSet('tts',en&&ar?'ok':en||ar?'warn':vs.length?'warn':'run',vs.length?[`${en} English and ${ar} Arabic voices.${ar?'':' No Arabic voice: add one in the phone’s speech or accessibility settings (iPhone: Settings › Accessibility › Spoken Content › Voices › Arabic).'}`,`${en} أصوات إنجليزية و${ar} أصوات عربية.${ar?'':' لا يوجد صوت عربي: أضفه من إعدادات النطق أو تسهيلات الاستخدام في الهاتف.'}`]:K('Loading voices… tap Run again in a moment.','جارٍ تحميل الأصوات… اضغط تشغيل مجدداً بعد لحظة.'))}
+function pcRelay(){const c='pc'+newCode(),t0=performance.now();let done=0;pcSet('relay','run',K('Sending a test message…','إرسال رسالة اختبار…'));
+ let es;try{es=relaySub(`march-sim-${c}-x`,m=>{if(m.ping&&!done){done=1;es.close();pcSet('relay','ok',[`Round trip ${Math.round(performance.now()-t0)} ms through ${RELAY()}.`,`ذهاب وإياب ${Math.round(performance.now()-t0)} ملث عبر ${RELAY()}.`])}})}catch(e){return pcSet('relay','bad',K('Could not connect to the relay.','تعذّر الاتصال بالوسيط.'))}
+ es.onopen=()=>relayPub(`march-sim-${c}-x`,{ping:1});setTimeout(()=>{if(!done){try{es.close()}catch(e){}pcSet('relay','bad',[`No reply from ${RELAY()} within 8 s. The instructor link needs internet; some military or hospital networks block it.`,`لا رد من ${RELAY()} خلال 8 ثوانٍ. يحتاج رابط المدرب إلى الإنترنت؛ وقد تحجبه بعض الشبكات العسكرية أو شبكات المستشفيات.`])}},8000)}
+async function runPchk(){
+ const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ pcSet('https',window.isSecureContext?(sa?'ok':'warn'):'bad',!window.isSecureContext?K('Not a secure (https) page: the microphone will not work. Open the GitHub Pages link.','الصفحة غير آمنة (https): لن يعمل الميكروفون. افتح رابط GitHub Pages.'):sa?K('Running as an installed app.','يعمل كتطبيق مثبت.'):K('Secure, but running in the browser. Add it to the home screen for full-screen use and fewer microphone prompts.','آمن، لكنه يعمل في المتصفح. أضفه إلى الشاشة الرئيسية للاستخدام بملء الشاشة وطلبات ميكروفون أقل.'));
+ const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;if(!PC.mic||PC.mic.s==='run')pcSet('mic',SRc?'warn':'bad',SRc?K('Recognition is available. Tap a test button and speak to confirm.','التعرف متاح. اضغط زر اختبار وتكلم للتأكيد.'):K('This browser has no speech recognition. On iPhone use Safari; on Android use Chrome. Tap mode still works.','لا يدعم هذا المتصفح التعرف على الكلام. على iPhone استخدم Safari، وعلى Android استخدم Chrome. وضع اللمس يعمل.'));
+ pcTTS(0);setTimeout(()=>pcTTS(0),1200);
+ let gl=null;try{gl=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl')}catch(e){}pcSet('gl',gl?'ok':'bad',gl?K('3D graphics available.','الرسوم ثلاثية الأبعاد متاحة.'):K('No WebGL: turn off "3D casualty" and use the text view.','لا يوجد WebGL: أوقف "المصاب ثلاثي الأبعاد" واستخدم العرض النصي.'));
+ let st=0;try{localStorage.setItem('march-pc','1');st=localStorage.getItem('march-pc')==='1';localStorage.removeItem('march-pc')}catch(e){}
+ let pers=false;try{pers=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false}catch(e){}
+ pcSet('store',st?(pers?'ok':'warn'):'bad',st?[`Saving works. ${RES.length} results stored.${pers?'':' The browser may clear them if the phone runs short of space — export the CSV after each session.'}`,`الحفظ يعمل. ${RES.length} نتيجة محفوظة.${pers?'':' قد يمسحها المتصفح إذا امتلأت ذاكرة الهاتف — صدّر CSV بعد كل جلسة.'}`]:K('Cannot save (private browsing?). Progress and results will be lost.','لا يمكن الحفظ (تصفح خاص؟). سيضيع التقدم والنتائج.'));
+ let off=false;try{off=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)&&(await caches.keys()).some(k=>/^march-/.test(k))}catch(e){}
+ pcSet('offline',off?'ok':'warn',off?K('Cached: the simulator works without signal (the instructor link does not).','محفوظ: يعمل المحاكي دون إشارة (ما عدا رابط المدرب).'):K('Not cached yet. Open the app once with internet, then reload.','غير محفوظ بعد. افتح التطبيق مرة مع الإنترنت ثم أعد التحميل.'));
+ pcSet('wake','wakeLock' in navigator?'ok':'warn','wakeLock' in navigator?K('Supported.','مدعوم.'):K('Not supported: set auto-lock to "never" during training.','غير مدعوم: اضبط القفل التلقائي على "أبداً" أثناء التدريب.'));
+ pcRelay()}
+function pchkWire(){$('#pchkBtn').addEventListener('click',()=>{renderPchk();$('#pchk').hidden=false;document.body.style.overflow='hidden';runPchk()});
+ $('#pchk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.x;
+  if(x==='close')return closePk('#pchk');if(x==='run')return runPchk();if(x==='micEn')return pcMic('en');if(x==='micAr')return pcMic('ar');if(x==='ttsEn')return pcTTS('en');if(x==='ttsAr')return pcTTS('ar');
+  if(x==='copy'){const t=PCI.map(([k,l])=>`${PC[k]?PC[k].s.toUpperCase():'-'}  ${l[0]}: ${PC[k]?tr0(PC[k].d,0):''}`).join('\n')+'\n'+navigator.userAgent;try{navigator.clipboard.writeText(t);b.textContent=tr(K('Copied','نُسخ'))}catch(err){}}})}
+const tr0=(x,i)=>Array.isArray(x)?x[i]:x;
 
 function pickerWire(){
  $('#pickBtn').addEventListener('click',openPicker);$('#resBtn').addEventListener('click',openResults);
@@ -1264,7 +1321,7 @@ const MEAS={h:K('How to measure it','كيف يُقاس'),p:K('A randomised cross
 function tbl(rows,cols,stack){return `<div class="scroll"><table${stack?' class="stack"':''}>${cols?`<thead><tr>${cols.map(c=>`<th>${tr(c)}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(tr(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function renderStatic(){
  document.querySelectorAll('[data-t]').forEach(el=>{const v=UI[el.dataset.t];if(v)el.textContent=tr(v)});
- {const pb=$('#pickBtn'),rb=$('#resBtn');if(pb)pb.textContent=tr(K('Browse cases','تصفح الحالات'));if(rb)rb.textContent=tr(K('Results','النتائج'));{const ib=$('#linkBtn');if(ib)ib.textContent=tr(K('Instructor link','رابط المدرب'))}if(!$('#instP').hidden)renderInstP();if(!$('#console').hidden)renderConsole();if(pb&&!$('#picker').hidden)renderPicker();if(rb&&!$('#results').hidden)renderResults()}
+ {const pb=$('#pickBtn'),rb=$('#resBtn');if(pb)pb.textContent=tr(K('Browse cases','تصفح الحالات'));if(rb)rb.textContent=tr(K('Results','النتائج'));{const ib=$('#linkBtn');if(ib)ib.textContent=tr(K('Instructor link','رابط المدرب'));const pc=$('#pchkBtn');if(pc)pc.textContent=tr(K('Phone check','فحص الهاتف'))}if($('#pchk')&&!$('#pchk').hidden)renderPchk();if(!$('#instP').hidden)renderInstP();if(!$('#console').hidden)renderConsole();if(pb&&!$('#picker').hidden)renderPicker();if(rb&&!$('#results').hidden)renderResults()}
  $('#scn').innerHTML=Object.entries(SCN).map(([k,s])=>`<option value="${k}"${S&&S.k===k?' selected':''}>${esc(tr(s.name))}</option>`).join('');
  const to=$('#tier').options;to[0].text=tr(UI.medic);to[1].text=tr(UI.cls);
  const tro=$('#train').options;tro[0].text=tr(UI.tOn);tro[1].text=tr(UI.tBlind);tro[2].text=tr(UI.tOff);
@@ -1568,7 +1625,7 @@ function micCheck(){
 $('#mcheck').addEventListener('click',micCheck);
 $('#diag').addEventListener('click',async e=>{if(e.target.id==='dgX')$('#diag').hidden=true;if(e.target.id==='dgCopy'){try{await navigator.clipboard.writeText($('#diag pre').textContent);e.target.textContent=tr(UI.copied)}catch(err){e.target.textContent=tr(UI.copyNo)}}});
 window.marchDebug={S:()=>S,N,adv:s=>{advance(s);renderLive()}};
-window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
+window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
 /* install + offline */
 let deferred=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1586,7 +1643,7 @@ $('#pads').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b)r
 $('#run').addEventListener('click',()=>{if(S.run){S.run=false;conv=false;stopRec();clearTimeout(repT);runLbl();micUI();try{speechSynthesis.cancel()}catch(e){}}else{beep(1,.01,.001);start()}});
 let rsT=0;$('#reset').addEventListener('click',()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent=tr(K('Tap again to reset','اضغط مجدداً للبدء من جديد'));clearTimeout(rsT);rsT=setTimeout(()=>{delete b.dataset.arm;b.textContent=tr(UI.reset)},3000);return}delete b.dataset.arm;clearTimeout(rsT);b.textContent=tr(UI.reset);conv=false;stopRec();clearTimeout(repT);try{speechSynthesis.cancel()}catch(e){}newRun()});
 $('#scn').addEventListener('change',()=>newRun());
-pickerWire();instWire();
+pickerWire();instWire();pchkWire();
 $('#noise').addEventListener('input',()=>{$('#nz').textContent=$('#noise').value+' dB';$('#asrq').textContent=tr(UI.asr)+' '+Math.round(pErr()*100)+'%'});
 $('#train').addEventListener('change',()=>render());
 $('#vis3d').addEventListener('change',()=>{document.body.classList.toggle('vis-off',!$('#vis3d').checked);renderLive()});$('#showVit').addEventListener('change',renderLive);

@@ -138,3 +138,18 @@ Edit the files, then change `VERSION` at the top of `sw.js` (for example `march-
 On the trainee's phone, tap **Instructor link → Create a link** and send the link (or the 8-letter code) to the instructor. The instructor opens it on their own phone, or enters the code under *Are you the instructor?*, to get the **instructor console**: the case, step, phase, time, vital signs and recent events, updated every few seconds.
 
 From the console the instructor can loosen a tourniquet, start a tension pneumothorax, make the casualty vomit, start hidden bleeding (shock), make him cold and wet, put the team back under fire, move the clock on 10 minutes, pause or resume, and send a text message. Each event interrupts the trainee with a cue and the question *what has changed?* — the trainee has to name the problem (rebleed, tension, airway, shock, cold) and then treat it; recognised events are scored. Messages travel through the free public relay **ntfy.sh** under a random code; only the case status is sent. Both phones need an internet connection.
+
+## Before a training session: real-phone checklist
+
+Run **Phone check** on every phone you will use, in the room you will train in. Then, once per phone model:
+
+1. Open the GitHub Pages link with internet, add it to the home screen, close it and reopen it from the icon.
+2. Phone check: all items green, or amber with the reason understood. Arabic voice present if you will train in Arabic.
+3. Mic tests: *tourniquet* (English) and *نزيف* (Arabic) are both heard.
+4. Run **Arm gunshot wound** in hands-free mode, English, to the handover without touching the screen except to start.
+5. Run the same case in Arabic.
+6. Turn on airplane mode, reopen the app, and start a case: it must work offline.
+7. With two phones online, create an instructor link, open the console on the second phone, and send *Loosen a tourniquet* and a message. Both should arrive within a few seconds.
+8. Finish one scored case, open **Results**, and export the CSV.
+
+The instructor link sends a status update when the trainee moves to a new step and every 30 seconds otherwise (about 2 to 4 messages a minute), to stay within the free relay's limits.
