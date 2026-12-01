@@ -157,3 +157,18 @@ The instructor link sends a status update when the trainee moves to a new step a
 ## After-action report
 
 After a scored run, tap **After-action report** (on the score panel, or **Report** next to any run in Results). It shows the trainee, date, score and outcome; phase scores; vital signs over time with key interventions marked; what was missed or late and why; each error flagged with the TCCC guidance behind it; instructor events; a full timeline of what the medic said and what happened; and space for instructor notes and signatures. **Print or save PDF** produces a clean A4 report (on iPhone, use Share › Print, then pinch out the preview to save as PDF). Notes typed into the report are saved with it. The last 60 reports are kept on the phone.
+
+## Research kit (pre/post validation study)
+
+**Research** sets up a study on the phone. For each participant (identified only by a code such as P-017, with an optional group):
+
+1. **Consent** screen (replace the text with your ethics-approved wording).
+2. **Before training:** 10-item knowledge test, 8-item confidence scale (1–5).
+3. **Training** on the simulator; scored runs are saved under the participant's code.
+4. **After training:** a parallel 10-item knowledge test, the confidence scale again, and the System Usability Scale (SUS, Brooke 1996).
+
+The two knowledge forms (A and B) cover the same topics with different questions, and their order is counterbalanced (alternate participants get A→B or B→A). The summary shows, per group, pre and post knowledge mean (SD), mean change, paired t with degrees of freedom and d<sub>z</sub>, and mean SUS — descriptive only; run inferential statistics in your analysis software.
+
+**Export CSV** gives one row per participant: group, consent and test times, form order, knowledge scores and item answers (A–D), confidence totals and items, SUS score and items, and simulator runs, mean score and cases done. **Back up (JSON)** and **Import from another phone** let you collect data from several phones into one.
+
+Before using it in a study: review the 20 knowledge items for content validity against your curriculum and the current TCCC guidelines, and check the Arabic SUS wording against a validated Arabic translation.
