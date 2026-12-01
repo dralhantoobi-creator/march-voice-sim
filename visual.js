@@ -121,6 +121,25 @@ const fig=new T.Group(),ivn=new T.Group(),fx=new T.Group(),cabin=new T.Group(),b
 {const fl=new T.Mesh(new T.BoxGeometry(1.6,.02,2.6),MAT.floor);fl.position.y=-.01;fl.receiveShadow=true;cabin.add(fl);
  for(const s of[-1,1]){const w=new T.Mesh(new T.PlaneGeometry(2.6,1.2),MAT.cabin);w.position.set(s*.8,.6,0);w.rotation.y=-s*Math.PI/2;cabin.add(w);const seat=new T.Mesh(new T.BoxGeometry(.3,.08,2.2),MAT.cabin);seat.position.set(s*.62,.35,0);cabin.add(seat)}
 const lamp=new T.PointLight(0xff4a3a,.6,3);lamp.position.set(0,1.1,.3);cabin.add(lamp);cabin.visible=false;noPick(cabin)}
+const extras=new T.Group();scene.add(extras);
+const XPOS={twocas:{B:[1.0,.2,-.3]},masscal:{'1':[-1.0,.8,.3],'3':[1.0,.8,-.2],'4':[-1.0,-.6,.15],'5':[1.05,-.6,-.25]}};
+const TAGCOL={Immediate:'#ff6372',Delayed:'#f0c24c',Minimal:'#7fd17a',Expectant:'#bdbdbd'};
+let xsig='';
+function figureAt(x,z,ry,mat){const g=new T.Group();const m=mat||MAT.camo;
+ g.add(capsule(P(0,.13,-.02),P(0,.13,.42),.13,m),sphere(P(0,.15,.62),.1,MAT.skin));
+ for(const s of[-1,1]){g.add(capsule(P(s*.2,.1,.38),P(s*.24,.08,-.05),.045,m),capsule(P(s*.08,.11,-.12),P(s*.1,.08,-.85),.065,m))}
+ g.position.set(x,0,z);g.rotation.y=ry;g.traverse(o=>{if(o.isMesh){o.castShadow=true;noPick(o)}});return g}
+function buildExtras(){const st=S(),os=st.others||[];clear(extras);const pos=XPOS[st.k]||{};
+ for(const o of os){const ps=pos[o.id];if(!ps)continue;const dead=o.dead!=null,tg=st.tri&&o.tri?st.tri[o.tri]:null;
+  const f=figureAt(ps[0],ps[1],ps[2],dead?new T.MeshStandardMaterial({color:0x3a3a33,roughness:1}):null);
+  if(o.chest&&st.secondDone!=null){const sl=new T.Mesh(new T.CircleGeometry(.05,20),MAT.seal||MAT.white);sl.rotation.x=-Math.PI/2;sl.position.set(-.05,.265,.3);f.add(sl)}
+  if(o.chest&&st.secondDone==null&&st.buddy!=null){const hd=sphere(P(-.05,.28,.3),.05,MAT.skin);hd.scale.set(1.2,.5,1.5);noPick(hd);f.add(hd)}
+  if(o.id==='3')f.add(noPick(sphere(P(.05,.2,.66),.035,MAT.wound)));
+  const v=M.oVit(o),txt=((M.LANG)==='ar'?o.name[1]:o.name[0])+(dead?' ✝':tg?' · '+((M.LANG)==='ar'?({Immediate:'فوري',Delayed:'مؤجل',Minimal:'بسيط',Expectant:'ميؤوس'})[tg]:tg):` · HR ${v.hr}`);
+  const lb=label(txt,dead?'#9a9a9a':tg?TAGCOL[tg]:'#f0b44c');lb.position.set(ps[0],.62,ps[1]+.35);lb.scale.set(.56,.21,1);extras.add(lb);extras.add(f)}
+ if(os.length){const mt=st.k==='masscal'?(st.tri&&st.tri[2]):null,mn=st.k==='masscal'?['Casualty 2','المصاب 2']:['Alpha','ألفا'];const lb=label((M.LANG==='ar'?mn[1]:mn[0])+(mt?' · '+(M.LANG==='ar'?({Immediate:'فوري',Delayed:'مؤجل',Minimal:'بسيط',Expectant:'ميؤوس'})[mt]:mt):''),mt?TAGCOL[mt]:'#f0b44c');lb.position.set(0,.7,1.0);lb.scale.set(.56,.21,1);extras.add(lb)}
+ xsig=extrasSig()}
+function extrasSig(){const st=S();return (st.others||[]).map(o=>{const v=M.oVit(o);return o.id+(o.dead!=null?'d':'')+(st.tri&&o.tri?st.tri[o.tri]:'')+(st.secondDone!=null?'s':'')+(st.buddy!=null?'b':'')+Math.round(v.hr/5)}).join('|')+(M.LANG)}
 let surf0=(x,z)=>P(x,.27,z),built='',torso,carrier,headM,eyes=[],pools=[],spurts=[],skinMats=[],woundPts={};
 function clear(g){while(g.children.length){const c=g.children.pop();c.traverse(x=>{if(x.geometry)x.geometry.dispose()})}}
 function build(){body.scale.setScalar(1);body.position.set(0,0,0);body.updateMatrixWorld(true);
@@ -196,9 +215,9 @@ function build(){body.scale.setScalar(1);body.position.set(0,0,0);body.updateMat
  hemi.color.set(night?0x7dff8c:0xe6edf7);hemi.groundColor.set(night?0x0a2a10:0x6f6247);hemi.intensity=night?.7:1.05;
  sun.color.set(night?0x9bff9b:0xfff1dc);sun.intensity=night?.55:1.7;
  $('#tag3d').textContent=tr(S().sc.name)+(night?' · '+tr(K('night vision view','عرض الرؤية الليلية')):'');
- built=st.k+':'+st.id+(st.crushDone?':c':'');sig='';
+ built=st.k+':'+st.id+(st.crushDone?':c':'');sig='';renderViews();buildExtras();
  if(sc.child){const civ=new T.MeshStandardMaterial({color:0x3f6fa8,roughness:.9}),civL=new T.MeshStandardMaterial({color:0x2b2f3a,roughness:.9});fig.traverse(o=>{if(o.material===MAT.camo)o.material=o.userData.limb&&o.userData.limb.startsWith('leg')?civL:civ;if(o.material===MAT.boot)o.material=new T.MeshStandardMaterial({color:0xd8d2c4,roughness:.8})})}
- {const s=sc.child?.66:1;body.scale.setScalar(s);body.position.set(0,0,.1*(1-s));body.updateMatrixWorld(true);setView(s<1?'all':'all')}
+ {const s=sc.child?.66:1;body.scale.setScalar(s);body.position.set(0,0,.1*(1-s));body.updateMatrixWorld(true);setView((st.others||[]).length?'scene':'all')}
 }
 
 /* ---------------- interventions drawn from engine state ---------------- */
@@ -263,6 +282,7 @@ function animate(now){
  // breathing
  const br=dead?1:1+.035*Math.sin(acc*Math.PI*2*rr/60)*(rr>30?1.4:1);torso.scale.y=br;carrier.scale.y=br;
  carrier.visible=!(SC[st.k]||{}).child&&!(st.node&&/^r_|^c_|^h_|^p_|^t_|^end|^dead/.test(st.node))&&!st.seal;
+ if(extrasSig()!==xsig)buildExtras();extras.visible=st.phase!=='TACEVAC';
  const evac=st.phase==='TACEVAC';if(cabin.visible!==evac){cabin.visible=evac;ground.visible=!evac;scene.background=new T.Color(evac?0x15181a:((SC[st.k]||{}).night?0x0c1a0e:0xa7ae97));scene.fog=new T.Fog(scene.background,3,9);$('#tag3d').textContent=tr(st.sc.name)+(evac?' · '+tr(K('evacuation aircraft','طائرة الإخلاء')):'')}
  // pallor
  const pale=M.bleeding()||M.shockActive()||M.tensionActive();MAT.skin.color.lerp(new T.Color(dead?0x8d9aa3:pale?0xb9ad9c:0xc59a78),dt*.6);if(dead)eyes.forEach(e=>e.scale.y=.2);
@@ -303,9 +323,9 @@ function drawMon(dt){if(!mg)return;const st=S(),lv=(st&&st.mon)||0;if(lv!==monSh
 /* ---------------- camera: drag to rotate, pinch / wheel to zoom ---------------- */
 const view={th:1.95,ph:.92,r:2.0,c:P(0,.12,0),tth:1.95,tph:.92,tr:2.0,tc:P(0,.12,0)};
 function placeCam(){const sp=Math.sin(view.ph),r=view.r*Math.max(1,1.15/(cam.aspect||1));cam.position.set(view.c.x+r*sp*Math.sin(view.th),view.c.y+r*Math.cos(view.ph),view.c.z+r*sp*Math.cos(view.th));cam.lookAt(view.c)}
-const VIEWS={all:[K('Whole body','الجسم كاملاً'),1.95,.92,2.0,P(0,.12,0)],head:[K('Head','الرأس'),2.6,.5,.7,P(0,.16,.74)],chest:[K('Chest','الصدر'),2.9,.42,.85,P(0,.2,.42)],groin:[K('Groin','الأربية'),2.9,.5,.85,P(0,.15,-.05)],legs:[K('Legs','الساقان'),2.4,.7,1.2,P(0,.1,-.48)],right:[K('Right side','الجانب الأيمن'),-1.45,1.05,1.5,P(0,.12,0)],left:[K('Left side','الجانب الأيسر'),1.45,1.05,1.5,P(0,.12,0)]};
+const VIEWS={all:[K('Whole body','الجسم كاملاً'),1.95,.92,2.0,P(0,.12,0)],scene:[K('Everyone','الجميع'),3.14,.62,4.8,P(0,0,.45)],head:[K('Head','الرأس'),2.6,.5,.7,P(0,.16,.74)],chest:[K('Chest','الصدر'),2.9,.42,.85,P(0,.2,.42)],groin:[K('Groin','الأربية'),2.9,.5,.85,P(0,.15,-.05)],legs:[K('Legs','الساقان'),2.4,.7,1.2,P(0,.1,-.48)],right:[K('Right side','الجانب الأيمن'),-1.45,1.05,1.5,P(0,.12,0)],left:[K('Left side','الجانب الأيسر'),1.45,1.05,1.5,P(0,.12,0)]};
 function setView(k){const v=VIEWS[k],s=body.scale.x;view.tth=v[1];view.tph=v[2];view.tr=v[3]*(s<1?.55+.45*s:1);view.tc.copy(v[4]).multiplyScalar(s).add(body.position)}
-function renderViews(){$('#views').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${tr(v[0])}</button>`).join('')}
+function renderViews(){$('#views').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='scene'||((S()&&S().others)||[]).length).map(([k,v])=>`<button data-v="${k}">${tr(v[0])}</button>`).join('')}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 const ptrs=new Map();let downAt=null,pinch0=0,moved=false;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){downAt={x:e.clientX,y:e.clientY,t:performance.now()};moved=false}if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}});
