@@ -194,3 +194,14 @@ Settings → **Stress**: *Off*, *Moderate* or *High*.
 - **Review due**: a case scored under 85 comes back the next day; a case scored 85 or more comes back after 3, 7, 14, 30 and then 60 days while the scores stay high. Cards in the list are marked *review due*.
 - **Weak area**: a new case in the category with the lowest mean score.
 - **New**: the next case in a category not tried yet, at the trainee's level. Intermediate suggestions start after three basic cases scored 85 or more, advanced after three intermediate ones. Every case can still be chosen at any time.
+
+## Team mode (two medics, two phones)
+
+**Team** → *Create a team* on the lead medic's phone, then send the link or code to the second medic, who taps *Join* with their name. The lead chooses the case and runs it as usual; the second medic's phone mirrors the casualty, vital signs and wounds.
+
+- The **lead medic** handles care under fire, massive bleeding, airway, respiration and evacuation care.
+- The **second medic** handles circulation (pelvic binder, access, TXA, blood, calcium), hypothermia and head, and PAWS (monitoring, pain, antibiotics, wounds, splints, the evacuation request), by voice or tap on their own phone. Critical actions still need *affirm*.
+- **Closed loop:** each report from the second medic is announced on the lead's phone ("Cpl Noor: TXA given. Say copy"). The lead must say **copy** (or tap Copy) within 10 seconds; the app reminds once. Each missed acknowledgement costs a point, and the report shows how many were acknowledged in time and the second medic's name.
+- If the second phone drops out, the lead taps **Take over** and carries on alone.
+
+Both phones need internet; messages use the same relay as the instructor link.

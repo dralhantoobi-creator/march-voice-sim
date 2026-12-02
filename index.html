@@ -166,7 +166,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 <nav id="nav"><a href="#sim" data-t="navSim"></a><a href="#tree" data-t="navTree"></a><a href="#cueing" data-t="navCue"></a><a href="#rules" data-t="navRules"></a><a href="#matrix" data-t="navMx"></a></nav>
 </div></header>
 
-<div class="pk" id="picker" hidden></div><div class="pk" id="results" hidden></div><div class="pk" id="instP" hidden></div><div class="pk" id="pchk" hidden></div><div class="pk" id="aar" hidden></div><div class="pk" id="study" hidden></div><div class="pk" id="editor" hidden></div><div class="pk" id="console" hidden></div>
+<div class="pk" id="picker" hidden></div><div class="pk" id="results" hidden></div><div class="pk" id="instP" hidden></div><div class="pk" id="pchk" hidden></div><div class="pk" id="aar" hidden></div><div class="pk" id="study" hidden></div><div class="pk" id="editor" hidden></div><div class="pk" id="teamP" hidden></div><div class="pk" id="console" hidden></div>
 <main class="band"><div class="wrap">
 
 <section id="v-sim">
@@ -187,14 +187,14 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
    <div class="top"><span><span data-t="clock"></span> <b id="clk">00:00</b></span><span id="phs"></span><span id="asrq"></span></div>
    <div class="ph" id="ph"></div>
    <div id="alr" hidden></div>
-   <div id="radioBox" class="coach" hidden style="border-color:var(--amb)"></div><div id="stbar" hidden style="height:6px;border-radius:3px;background:var(--line);margin:4px 0 8px;overflow:hidden"><i style="display:block;height:100%;width:100%"></i></div><div class="say" id="say"></div>
+   <div id="teamBar" class="coach" hidden></div><div id="radioBox" class="coach" hidden style="border-color:var(--amb)"></div><div id="stbar" hidden style="height:6px;border-radius:3px;background:var(--line);margin:4px 0 8px;overflow:hidden"><i style="display:block;height:100%;width:100%"></i></div><div class="say" id="say"></div>
    <div class="dyn" id="dyn"></div>
    <div class="pads" id="pads"></div>
    <button class="mic" id="mic" hidden><i></i><span id="micTxt"></span></button><div class="heard" id="heard"></div><div class="heard" id="micTip" style="color:#6f775a"></div>
   </div>
   <div class="ctl">
    <label><span data-t="lScn"></span> <select id="scn"></select></label>
-   <button class="btn" id="pickBtn" type="button"></button><button class="btn" id="resBtn" type="button"></button><button class="btn" id="linkBtn" type="button"></button><button class="btn" id="studyBtn" type="button"></button><button class="btn" id="editBtn" type="button"></button>
+   <button class="btn" id="pickBtn" type="button"></button><button class="btn" id="resBtn" type="button"></button><button class="btn" id="linkBtn" type="button"></button><button class="btn" id="studyBtn" type="button"></button><button class="btn" id="editBtn" type="button"></button><button class="btn" id="teamBtn" type="button"></button>
    <label><span data-t="lTier"></span> <select id="tier"><option value="medic"></option><option value="cls"></option></select></label>
    <label><span data-t="lClk"></span> <select id="spd"><option value="1" selected>1×</option><option value="10">10×</option><option value="60">60×</option><option value="300">300×</option></select></label>
    <label><span data-t="lNoise"></span> <input type="range" id="noise" min="60" max="140" value="95" aria-label="Noise dB"><span id="nz"></span></label>
@@ -533,7 +533,7 @@ function rates(){const f=S.f;let r=0;
  if(f.junc&&!S.jctl)r+=S.press!=null?(S.node==='m_press'?.0003:.0008):(f.jr||.0035);
  if(f.internal)r+=f.internal*(S.binder!=null?.4:1)*(S.txa!=null?.7:1);
  return r}
-function phys(){const p=pct(),t=S.ph?S.ph.tens:0,dead=S.ph&&S.ph.dead;
+function phys(){if(TEAM.role==='partner'&&TEAM.st&&TEAM.st.phys)return TEAM.st.phys;const p=pct(),t=S.ph?S.ph.tens:0,dead=S.ph&&S.ph.dead;
  const ch=!!S.f.child;let hr=(ch?102:78)+(ch?2.3:1.9)*Math.min(p,45)+30*t,sbp=(ch?104:124)-Math.max(0,p-(ch?25:12))*(ch?3.2:2.6)-45*t,rr=(ch?22:16)+.32*p+16*t-(airwayBad()?7:0),sp=97-22*t-(airwayBad()?Math.min(33,11+((S.ph&&S.ph.aw)||0)/25):0)-(p>38?4:0)-(S.f.chest&&!S.seal?3:0)-(S.f.smoke&&S.o2==null?3:0)+(S.o2!=null?3:0)-(S.f.blastLung?9:0)-(S.f.flail?(S.flailDone!=null?6:8):0)-(S.f.exit&&S.seal2==null?3:0);
  rr+=(S.f.blastLung?8:0)+(S.f.flail?10:0);
  if(S.crushRel!=null&&S.t-S.crushRel>60&&S.ca==null){hr=Math.min(hr,44);sbp-=22}
@@ -812,7 +812,7 @@ function newRun(){
  log('SYS',J(sc.name,[`Injury clock at ${fmt(S.t)}.`,`ساعة الإصابة عند ${fmt(S.t)}.`]));
  render();
 }
-function goTo(id){if(id==='a_start'&&S.f&&S.f.junc&&!S.jctl&&S.press==null&&!S.juncRouted&&!(S.ph&&S.ph.dead)){S.juncRouted=1;id='m_junc'}if(id==='r_start'&&S.f&&S.f.arrest&&!S.arrest&&!(S.ph&&S.ph.dead)){S.arrest=S.t;flag('ARREST')}if(id==='tfc_start'&&S.f&&S.f.tqFail&&!S.failQ&&!S.ff){S.node=id;if(tqFailCheck(1))return}S.node=id;S.pend=null;const n=N[id];if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});log('VA',J(n.p,n.dyn?n.dyn():''));speak(PS(n));render();if(LINK.role==='trainee')setTimeout(()=>sendStatus(0),50);if(id==='end'&&!S.done){S.done=true;if($('#train').value==='off')debrief();else scoreRun()}}
+function goTo(id){if(id==='a_start'&&S.f&&S.f.junc&&!S.jctl&&S.press==null&&!S.juncRouted&&!(S.ph&&S.ph.dead)){S.juncRouted=1;id='m_junc'}if(id==='r_start'&&S.f&&S.f.arrest&&!S.arrest&&!(S.ph&&S.ph.dead)){S.arrest=S.t;flag('ARREST')}if(id==='tfc_start'&&S.f&&S.f.tqFail&&!S.failQ&&!S.ff){S.node=id;if(tqFailCheck(1))return}S.node=id;S.pend=null;const n=N[id];if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});log('VA',J(n.p,n.dyn?n.dyn():''));speak(PS(n));render();if(TEAM.role==='host')teamPub(0);if(LINK.role==='trainee')setTimeout(()=>sendStatus(0),50);if(id==='end'&&!S.done){S.done=true;if($('#train').value==='off')debrief();else scoreRun()}}
 function start(silent){if(S.run)return;S.run=true;wake();if(inMode()==='hands'&&!micBlock()&&!conv){conv=true;startRec()}if(S.tierAt==null){S.tierAt=tier();S.noiseAt=$('#inmode')&&$('#inmode').value!=='tap'?'mic':noise()}runLbl();const n=N[S.node];if(!silent)speak(PS(n),1)}
 const runLbl=()=>$('#run').textContent=tr(S.run?UI.pause:S.tierAt!=null?UI.resume:UI.start);
 function press(i){
@@ -832,6 +832,8 @@ function askConfirm(heard,wrong){S.asr.conf++;const t=(heard.crit&&heard.rb)?hea
 function answer(yes){const p=S.pend;if(!p)return;S.pend=null;log('MEDIC',yes?K('"Affirm"','"مؤكد"'):K('"Negative"','"سلبي"'));
  if(yes){if(p.wrong)flag('ASR_WRONG_ACCEPT');commit(p.o)}else{if(p.wrong)S.asr.caught++;speak(J(K('Cancelled.','أُلغي.'),N[S.node].sp||N[S.node].p),1);render()}}
 function commit(o){
+ if(TEAM.role==='partner'){if(!partnerTurn())return;relayPub(tTopic('p'),{type:'ans',node:S.node,k:o.k[0]});log('MEDIC',[`Me: “${o.k[0]}”`,`أنا: “${o.k[1]}”`]);$('#heard').textContent=tr(K('Sent to the lead medic.','أُرسل إلى القائد.'));return}
+ if(teamWait()&&!TEAM.fromPartner){$('#heard').textContent=tr(K('This is the second medic’s task — wait for the report.','هذه مهمة المسعف الثاني — انتظر البلاغ.'));return}
  if(o.block){const b=o.block();if(b){flag(b);render();return}}
  if(o.chk){const e=o.chk();if(e)flag(e)}
  if(o.act)o.act();
@@ -855,7 +857,7 @@ function vitals(){const v=phys(),p=v.pct,dead=S.ph&&S.ph.dead;
  const ment=dead||inArrest()?K('No response','لا استجابة'):(v.sbp<55||p>42)?K('Unresponsive','لا يستجيب'):S.f.airway==='unresponsive'?K('Pain only','للألم فقط'):(S.ph&&(S.ph.temp>=40||S.ph.temp<33.5))?K('Confused','مشوش'):(p>30||v.sbp<80)?K('Confused','مشوش'):S.f.tbi?K('GCS 13','غلاسكو 13'):p>15?K('Anxious','قلق'):K('Alert','واعٍ');
  return [[K('HR','النبض'),v.hr,v.hr>120||v.hr<50,'hr'],[K('SpO2','تشبع O2'),v.spo2+'%',v.spo2<90,'spo2'],[K('RR','التنفس'),v.rr,v.rr>30||v.rr<10,'rr'],[K('Radial','الكعبري'),rad,rad[0]!=='Strong','radial'],[K('Mental','الوعي'),ment,ment[0]!=='Alert','mental'],[K('BP','الضغط'),v.sbp+'/'+v.dbp,v.sbp<90,'bp'],[K('Temp','الحرارة'),v.temp.toFixed(1)+'°',v.temp<36,'temp']];
 }
-function wounds(){
+function wounds(){if(TEAM.role==='partner'&&TEAM.st)return TEAM.st.w;
  const w=[],L=S.sc.L||{},site=(k,d)=>L[k]||d,fmtW=(st,inj)=>[st[0]+': '+inj[0],st[1]+': '+inj[1]];
  for(const l of limbs()){const st=LIMBNM[l.id],inj=l.amp?K('amputation','بتر'):l.openFx?K('open fracture, bone visible','كسر مفتوح، العظم ظاهر'):l.near?K('near amputation, foot turned out','شبه بتر، القدم ملتوية'):K('gunshot wound','طلق ناري'),on=S.tqs.filter(q=>q.limb===l.id),conv=on.length&&on.every(q=>q.conv),fail=on.some(q=>q.fail)&&limbBleeding(l);
   w.push(J(fmtW(st,inj),limbBleeding(l)?(fail?K('— fresh bleeding below the loosened tourniquet','— نزيف جديد تحت العاصبة المرتخية'):K('— bright red bleeding, pulsing','— نزيف أحمر قانٍ نابض')):conv?K('— tourniquet converted to a pressure dressing, no rebleed','— حُوّلت العاصبة إلى ضماد ضاغط، لا نزيف'):K('— tourniquet on, bleeding controlled','— العاصبة مركّبة، والنزيف تحت السيطرة')))}
@@ -920,7 +922,7 @@ function renderLive(){
  $('#tms').innerHTML=rows.join('');
 }
 function render(){
- const n=N[S.node];
+ const n=N[S.node];setTimeout(teamPads,0);
  $('#phs').textContent=tr(S.phase==='CUF'?UI.cuf:S.phase==='TACEVAC'?K('TACTICAL EVACUATION CARE','رعاية الإخلاء التكتيكي'):UI.tfc)+' · '+tr(SECNAME[n.sec]);
  $('#ph').innerHTML=SECS.map(k=>`<span class="${n.sec===k?'on':S.marks[k]!=null?'done':''}">${tr(SECLBL[k])}</span>`).join('');
  $('#asrq').textContent=$('#inmode').value==='tap'?tr(UI.asr)+' '+Math.round(pErr()*100)+'%':tr(K('MICROPHONE','الميكروفون'));
@@ -1173,7 +1175,7 @@ let AAR={};try{AAR=JSON.parse(localStorage.getItem('march-aar')||'{}')}catch(e){
 function saveAAR(){const ks=Object.keys(AAR).sort((a,b)=>AAR[a].at-AAR[b].at);while(ks.length>60)delete AAR[ks.shift()];try{localStorage.setItem('march-aar',JSON.stringify(AAR))}catch(e){const k2=Object.keys(AAR);if(k2.length>10){delete AAR[k2[0]];saveAAR()}}}
 function snapRun(r){return {id:S.id,at:Date.now(),who:who(),k:S.k,code:codeOf(S.k),name:S.sc.name,lang:LANG,input:($('#inmode')||{}).value||'',tier:S.tierAt||'',t0:S.sc.t0,end:S.t,total:r.total,ph:r.ph,dead:r.dead||null,ded:r.ded||0,time:r.time,
  it:(r.it||[]).map(i=>({ph:i.ph,label:i.label,got:i.got,max:i.max,note:i.note})),errs:S.errs.map(e=>({id:e.id,t:e.t,sev:e.sev})),log:S.log.filter(l=>l.w==='MEDIC'||l.w==='SYS'||l.w==='RULE').slice(-160).map(l=>({t:l.t,w:l.w,x:l.x,n:l.n})),
- hist:S.hist||[],ev:evMarks(),stress:STR.lvl,night:STR.night,slow:S.slow||0,radio:(S.radioLog||[]).length,seq:S.seq,iev:S.iev||[],notes:(AAR[S.id]&&AAR[S.id].notes)||''}}
+ hist:S.hist||[],ev:evMarks(),team:TEAM.role==='host'&&TEAM.partner?TEAM.partner:null,stress:STR.lvl,night:STR.night,slow:S.slow||0,radio:(S.radioLog||[]).length,seq:S.seq,iev:S.iev||[],notes:(AAR[S.id]&&AAR[S.id].notes)||''}}
 function openAAR(id){const s=AAR[id];if(!s)return;renderAAR(s);$('#aar').hidden=false;document.body.style.overflow='hidden'}
 function renderAAR(s){const el=$('#aar'),rel=t=>fmt(Math.max(0,t-s.t0)),secOf=n=>N[n]?(N[n].sec||''):'';
  const rows=s.log.map(l=>({t:l.t,kind:l.w==='MEDIC'?'act':'sys',txt:tr(l.x),sec:secOf(l.n)}))
@@ -1184,7 +1186,7 @@ function renderAAR(s){const el=$('#aar'),rel=t=>fmt(Math.max(0,t-s.t0)),secOf=n=
  <h2 style="font:700 22px var(--cond);margin:14px 0 2px">${tr(K('After-action report','تقرير ما بعد التمرين'))} — ${esc(s.code)} ${esc(tr(s.name))}</h2>
  <div class="aarh"><div>${tr(K('Trainee','المتدرب'))}<b>${esc(s.who||tr(K('(no name)','(بلا اسم)')))}</b></div><div>${tr(K('Date','التاريخ'))}<b>${new Date(s.at).toLocaleString(LANG==='ar'?'ar-AE':'en-GB',{dateStyle:'medium',timeStyle:'short'})}</b></div>
   <div>${tr(K('Score','الدرجة'))}<b style="color:${scoreCol(s.total)}">${s.total} · ${tr(GRADE(s.total))}</b></div><div>${tr(K('Outcome','النتيجة'))}<b>${s.dead?tr(K('Casualty died','توفي المصاب'))+' — '+tr(CAUSE[s.dead.cause]||''):tr(K('Handed over alive','سُلّم حياً'))}</b></div>
-  <div>${tr(K('Simulated time','الوقت المحاكى'))}<b>${fmt(s.end-s.t0)}</b></div><div>${tr(K('Survey complete','اكتمال المسح'))}<b>${s.time!=null?fmt(s.time):'—'}</b></div><div>${tr(K('Input','الإدخال'))}<b>${esc(s.input)} · ${s.lang==='ar'?'العربية':'English'}</b></div><div>${tr(K('Level','المستوى'))}<b>${tr(LVNAME[LIBLV[s.code]]||'')}</b></div>${s.stress&&s.stress!=='off'?`<div>${tr(K('Stress','الضغط'))}<b>${s.stress==='high'?tr(K('High','عالٍ')):tr(K('Moderate','متوسط'))}${s.night?' · '+tr(K('night','ليلاً')):''} · ${tr([`${s.slow||0} slow decisions`,`${s.slow||0} قرارات بطيئة`])}${s.radio?` · ${tr([`radio answered ${s.radio}`,`رُدّ على اللاسلكي ${s.radio}`])}`:''}</b></div>`:''}</div>
+  <div>${tr(K('Simulated time','الوقت المحاكى'))}<b>${fmt(s.end-s.t0)}</b></div><div>${tr(K('Survey complete','اكتمال المسح'))}<b>${s.time!=null?fmt(s.time):'—'}</b></div><div>${tr(K('Input','الإدخال'))}<b>${esc(s.input)} · ${s.lang==='ar'?'العربية':'English'}</b></div><div>${tr(K('Level','المستوى'))}<b>${tr(LVNAME[LIBLV[s.code]]||'')}</b></div>${s.team?`<div>${tr(K('Second medic','المسعف الثاني'))}<b>${esc(s.team)}</b></div>`:''}${s.stress&&s.stress!=='off'?`<div>${tr(K('Stress','الضغط'))}<b>${s.stress==='high'?tr(K('High','عالٍ')):tr(K('Moderate','متوسط'))}${s.night?' · '+tr(K('night','ليلاً')):''} · ${tr([`${s.slow||0} slow decisions`,`${s.slow||0} قرارات بطيئة`])}${s.radio?` · ${tr([`radio answered ${s.radio}`,`رُدّ على اللاسلكي ${s.radio}`])}`:''}</b></div>`:''}</div>
  <div class="pbreak"><h3>${tr(K('Phase scores','درجات المراحل'))}</h3><div class="rows">${PH.map(([k,m])=>`<div><span>${tr(SECNAME[k])}</span><div class="bar"><i style="width:${s.ph[k]/m*100}%;background:${s.ph[k]/m>=.8?'var(--ok)':s.ph[k]/m>=.5?'var(--amb)':'var(--red)'}"></i></div><b class="n">${s.ph[k]}/${m}</b></div>`).join('')}</div>${s.ded?`<p class="note">${tr([`Closed-loop and placement deductions: −${s.ded}.`,`خصومات الحلقة المغلقة والتطبيق: −${s.ded}.`])}</p>`:''}</div>
  <div class="pbreak"><h3>${tr(K('Vital signs and key interventions','العلامات الحيوية والتدخلات الرئيسية'))}</h3>${histSvg(s)||`<p class="note">${tr(K('Run too short to chart.','التمرين أقصر من أن يُرسم.'))}</p>`}</div>
  <div class="pbreak"><h3>${tr(K('What was missed or late','ما فات أو تأخر'))}</h3>${miss.length?`<table><tr><th>${tr(K('Phase','المرحلة'))}</th><th>${tr(K('Item','البند'))}</th><th>${tr(K('Points','النقاط'))}</th><th>${tr(K('Why','السبب'))}</th></tr>${miss.map(i=>`<tr><td>${esc(i.ph)}</td><td>${esc(tr(i.label))}</td><td>${Math.round(i.got*10)/10}/${Math.round(i.max*10)/10}</td><td>${esc(tr(i.note))}</td></tr>`).join('')}</table>`:`<p>${tr(K('Nothing missed.','لم يفت شيء.'))}</p>`}</div>
@@ -1481,6 +1483,58 @@ function suggestHTML(w,compact){const s=suggest(w);if(!s.list.length)return '';
  return `<h3>${tr(K('Suggested next','المقترح التالي'))}${w?' — '+esc(w):''}</h3><div class="cards">${s.list.map(x=>{const sc=SCN[x.k];return `<button class="cc" data-k="${x.k}" data-sg="1" style="border-color:${x.kind==='due'?'var(--amb)':x.kind==='weak'?'var(--red)':'var(--line)'}"><b>${esc(tr(sc.name))}</b><span class="meta"><span class="code">${codeOf(x.k)}</span><span>${tr(kindLbl[x.kind])}</span></span><span style="font-size:13.5px">${esc(tr(x.why))}</span></button>`}).join('')}</div>
  ${s.next&&!compact?`<p class="note">${tr(s.next[0]==='I'?[`Intermediate cases unlock after ${Math.max(0,s.next[1])} more basic case${s.next[1]===1?'':'s'} scored 85 or more.`,`تُفتح الحالات المتوسطة بعد ${Math.max(0,s.next[1])} حالة أساسية أخرى بدرجة 85 أو أكثر.`]:[`Advanced cases unlock after ${Math.max(0,s.next[1])} more intermediate case${s.next[1]===1?'':'s'} scored 85 or more.`,`تُفتح الحالات المتقدمة بعد ${Math.max(0,s.next[1])} حالة متوسطة أخرى بدرجة 85 أو أكثر.`])} ${tr(K('All cases stay open to choose.','تبقى كل الحالات متاحة للاختيار.'))}</p>`:''}`}
 
+
+// ---------- team mode: lead medic + second medic on two phones ----------
+const TEAMSECS=['C','H','P'],MIRROR=['tqs','seal','decomp','ndc','npa','cric','binder','access','mon','hypo','blood','splint','eyeS','press','jctl','o2','dressed','suct','txa','cool','secondDone','buddy','crushDone','phase','marks','first','evacReq','headDr','smr','pdress','circ'];
+const TEAM={role:null,code:null,es:null,partner:null,st:null,last:0,timer:null,name:''};
+const tTopic=d=>`march-team-${TEAM.code}-${d}`;
+const isMine=n=>{const s=N[n]&&N[n].sec;return TEAMSECS.includes(s)};
+const teamWait=()=>TEAM.role==='host'&&TEAM.partner&&S&&N[S.node]&&isMine(S.node)&&!S.pend&&!/^(end|dead)$/.test(S.node);
+const partnerTurn=()=>TEAM.role==='partner'&&TEAM.st&&isMine(TEAM.st.node)&&!TEAM.st.dead&&!TEAM.st.done;
+function teamState(){const v=phys(),m={};for(const k of MIRROR)if(S[k]!==undefined)m[k]=S[k];
+ const lp=(S.loops||[]).slice(-1)[0];
+ return {type:'st',k:S.k,id:S.id,node:S.node,t:S.t,dead:!!(S.ph&&S.ph.dead),done:!!S.done,run:!!S.run,phys:v,w:wounds().slice(0,9),m,score:S.score?S.score.total:null,loop:lp?{k:lp.k,ack:!!lp.ack}:null,alert:S.alert&&Date.now()-S.alert.at<6000?S.alert.msg:null}}
+function teamPub(force){if(TEAM.role!=='host'||!TEAM.partner||!S)return;const now=Date.now();if(!force&&now-TEAM.last<600){clearTimeout(TEAM.pt);TEAM.pt=setTimeout(()=>teamPub(1),650);return}TEAM.last=now;relayPub(tTopic('h'),teamState())}
+function teamAck(){const lp=(S.loops||[]).filter(l=>!l.ack).slice(-1)[0];if(!lp)return false;lp.ack=Date.now();log('MEDIC',K('Lead: “Copy.”','القائد: “تم.”'));beep(990,.07);teamPub(1);return true}
+function teamFromPartner(m){if(m.type==='hi'){const first=!TEAM.partner;TEAM.partner=m.name||'Medic 2';if(first&&S)log('SYS',[`${TEAM.partner} joined as second medic.`,`انضم ${TEAM.partner} مسعفاً ثانياً.`]);renderTeamP();if(S){render();teamPub(1)}return}
+ if(m.type==='ans'){if(!S||S.node!==m.node||S.pend)return teamPub(1);const n=N[S.node],o=(n.o||[]).find(o=>o.k[0]===m.k);if(!o)return teamPub(1);
+  if(!S.run)start(true);log('MEDIC',[`${TEAM.partner||'Medic 2'}: “${o.k[0]}”`,`${TEAM.partner||'المسعف 2'}: “${o.k[1]}”`]);(S.loops=S.loops||[]).push({k:o.k,at:Date.now(),t:S.t,ack:null,rem:0});
+  speak([`${TEAM.partner||'Medic 2'}: ${o.k[0]}. Say copy.`,`${TEAM.partner||'المسعف 2'}: ${o.k[1]}. قل: تم.`],1);TEAM.fromPartner=1;try{commit(o)}finally{TEAM.fromPartner=0}teamPub(1)}}
+function teamFromHost(m){if(m.type!=='st')return;const prev=TEAM.st;TEAM.st=m;
+ if(!S||S.k!==m.k||TEAM.hid!==m.id){TEAM.hid=m.id;const s=$('#scn');if(s.value!==m.k){s.value=m.k}newRun();S.run=false}
+ S.run=false;S.node=m.node;S.t=m.t;for(const k in m.m)S[k]=m.m[k];if(m.dead&&S.ph)S.ph.dead=S.ph.dead||{cause:'bleed'};S.done=m.done;
+ render();renderLive();
+ if(partnerTurn()&&(!prev||prev.node!==m.node)){speak(PS(N[m.node]),1);beep(880,.08)}
+ renderTeamBar()}
+function renderTeamBar(){const el=$('#teamBar');if(!el)return;if(!TEAM.role||!TEAM.es){el.hidden=true;return}el.hidden=false;
+ if(TEAM.role==='host'){const lp=(S&&S.loops||[]).filter(l=>!l.ack).slice(-1)[0];el.innerHTML=`<b>${tr(K('Team','الفريق'))}</b> · ${TEAM.partner?esc(TEAM.partner)+' '+tr(K('connected','متصل')):tr(K('waiting for the second medic…','بانتظار المسعف الثاني…'))}${lp?` · <span style="color:var(--amb);font-weight:700">${tr(K('Say “copy”','قل “تم”'))}</span> <button class="btn" data-tm="copy">${tr(K('Copy','تم'))}</button>`:''}`;return}
+ const s=TEAM.st;el.innerHTML=!s?tr(K('Joined. Waiting for the lead medic to start a case…','انضممت. بانتظار القائد لبدء حالة…')):s.dead?tr(K('The casualty has died.','توفي المصاب.')):s.done?tr([`Handed over. Team score ${s.score??'–'}.`,`سُلّم المصاب. درجة الفريق ${s.score??'–'}.`]):partnerTurn()?`<b style="color:var(--ok)">${tr(K('Your task','مهمتك'))}</b>${s.loop&&!s.loop.ack?' · '+tr(K('waiting for the lead’s “copy”','بانتظار “تم” من القائد')):''}`:`${tr(K('Lead medic is working','القائد يعمل'))}${s.loop&&s.loop.ack?' · '+tr(K('lead: “copy”','القائد: “تم”')):''}`}
+function teamHost(){TEAM.role='host';TEAM.code=TEAM.code||newCode();TEAM.es=relaySub(tTopic('p'),teamFromPartner);TEAM.timer=setInterval(()=>{if(!S)return;
+  for(const l of (S.loops||[])){if(!l.ack&&!l.rem&&Date.now()-l.at>10000){l.rem=1;speak(K('Lead: acknowledge your second medic. Say copy.','القائد: أكّد لمسعفك الثاني. قل: تم.'),1)}}
+  renderTeamBar();if(Date.now()-TEAM.last>8000)teamPub(1)},1000);renderTeamP();renderTeamBar()}
+function teamJoin(code,name){TEAM.role='partner';TEAM.code=code.toUpperCase();TEAM.name=name;TEAM.es=relaySub(tTopic('h'),teamFromHost);const hi=()=>relayPub(tTopic('p'),{type:'hi',name});TEAM.es.onopen=hi;setTimeout(hi,1500);TEAM.timer=setInterval(()=>{if(!TEAM.st)hi()},6000);renderTeamP();renderTeamBar()}
+function teamLeave(){if(TEAM.es)TEAM.es.close();clearInterval(TEAM.timer);Object.assign(TEAM,{role:null,code:null,es:null,partner:null,st:null});renderTeamP();renderTeamBar();if(S)render()}
+const teamURL=()=>`${location.origin}${location.pathname}?team=${TEAM.code}${new URLSearchParams(location.search).get('relay')?'&relay='+encodeURIComponent(RELAY()):''}`;
+function renderTeamP(){const el=$('#teamP');if(!el)return;
+ el.innerHTML=`<div class="top"><h2>${tr(K('Team mode','وضع الفريق'))} <button class="btn" data-tm="close">${tr(K('Close','إغلاق'))}</button></h2></div>
+ <p>${tr(K('Two medics, one casualty, two phones. The lead medic’s phone runs the case and handles care under fire, bleeding, airway, breathing and evacuation. The second medic’s phone takes the circulation, hypothermia and head, and PAWS steps (access, TXA, blood, warming, pain, antibiotics, splints). Every report from the second medic must be acknowledged by the lead with “copy” within 10 seconds.','مسعفان ومصاب واحد وهاتفان. يدير هاتف القائد الحالة ويتولى الرعاية تحت النيران والنزيف ومجرى الهواء والتنفس والإخلاء. ويتولى هاتف المسعف الثاني خطوات الدورة الدموية والحرارة والرأس وPAWS (الخط الوريدي، TXA، الدم، التدفئة، الألم، المضادات، الجبائر). ويجب أن يؤكد القائد كل بلاغ من المسعف الثاني بقول “تم” خلال 10 ثوانٍ.'))}</p>
+ ${TEAM.role==='host'?`<p>${tr(K('Team code','رمز الفريق'))}</p><div class="icode">${TEAM.code}</div><p><span class="dot ${TEAM.partner?'on':''}"></span>${TEAM.partner?esc(TEAM.partner)+' '+tr(K('connected. Choose a case and press Run.','متصل. اختر حالة واضغط تشغيل.')):tr(K('Waiting for the second medic to join…','بانتظار انضمام المسعف الثاني…'))}</p>
+  <p style="word-break:break-all;font-size:14px">${esc(teamURL())}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" data-tm="share">${tr(K('Send link to second medic','أرسل الرابط للمسعف الثاني'))}</button><button class="btn" data-tm="leave">${tr(K('End team','إنهاء الفريق'))}</button></div>`
+ :TEAM.role==='partner'?`<p><span class="dot ${TEAM.st?'on':''}"></span>${TEAM.st?tr(K('Connected to the lead medic.','متصل بالقائد.')):tr([`Joining team ${TEAM.code}…`,`جارٍ الانضمام إلى الفريق ${TEAM.code}…`])}</p><button class="btn" data-tm="leave">${tr(K('Leave team','مغادرة الفريق'))}</button>`
+ :`<h3>${tr(K('Lead medic','القائد'))}</h3><button class="btn go" data-tm="host">${tr(K('Create a team','أنشئ فريقاً'))}</button>
+  <h3>${tr(K('Second medic','المسعف الثاني'))}</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="tmName" placeholder="${esc(tr(K('Your name','اسمك')))}" value="${esc(who())}" style="flex:1 1 140px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);font:16px var(--body)"><input id="tmCode" placeholder="${esc(tr(K('Team code','رمز الفريق')))}" maxlength="8" autocapitalize="characters" style="width:11ch;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);font:700 18px var(--cond)"><button class="btn" data-tm="join">${tr(K('Join','انضمام'))}</button></div>`}
+ <p class="note">${tr(K('Both phones need internet. Messages pass through the same relay as the instructor link.','يحتاج الهاتفان إلى الإنترنت. تمر الرسائل عبر الوسيط نفسه المستخدم في رابط المدرب.'))}</p>`}
+function teamPads(){if(!S||!TEAM.role||!TEAM.es)return;const pads=$('#pads');if(!pads)return;
+ if(teamWait())pads.innerHTML=`<div class="coach" style="grid-column:1/-1">${tr([`${TEAM.partner||'Medic 2'}'s task. Wait for the report, then say “copy”.`,`مهمة ${TEAM.partner||'المسعف 2'}. انتظر البلاغ ثم قل “تم”.`])} <button class="btn" data-tm="take">${tr(K('Take over','تولَّ المهمة'))}</button></div>`;
+ else if(TEAM.role==='partner'&&!partnerTurn())pads.innerHTML=`<div class="coach" style="grid-column:1/-1">${tr(K('The lead medic is on this step. Watch the casualty and get ready.','القائد يتولى هذه الخطوة. راقب المصاب واستعد.'))}</div>`;renderTeamBar()}
+function teamWire(){
+ $('#teamBtn').addEventListener('click',()=>{renderTeamP();$('#teamP').hidden=false;document.body.style.overflow='hidden'});
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tm]');if(!b)return;const x=b.dataset.tm;
+  if(x==='take'){TEAM.partner=null;renderTeamBar();return render()}if(x==='close')return closePk('#teamP');if(x==='host')return teamHost();if(x==='leave')return teamLeave();if(x==='copy'){teamAck();return renderTeamBar()}
+  if(x==='join'){const c=($('#tmCode').value||'').trim(),n=($('#tmName').value||'').trim()||'Medic 2';if(c.length>=6){closePk('#teamP');teamJoin(c,n)}}
+  if(x==='share'){const u=teamURL();try{if(navigator.share){await navigator.share({title:'MARCH simulator — team',text:`Team code ${TEAM.code}`,url:u});return}}catch(err){return}try{await navigator.clipboard.writeText(u);b.textContent=tr(K('Link copied','نُسخ الرابط'))}catch(err){}}});
+ const q=new URLSearchParams(location.search).get('team');if(q){TEAM.code=q.toUpperCase();renderTeamP();$('#teamP').hidden=false;setTimeout(()=>{const c=$('#tmCode');if(c)c.value=TEAM.code},0)}}
+
 function pickerWire(){
  $('#pickBtn').addEventListener('click',openPicker);$('#resBtn').addEventListener('click',openResults);
  $('#picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1545,6 +1599,7 @@ function trainScore(){
  if(f.child)add('C',K('Weight-based TXA','حمض الترانيكساميك حسب الوزن'),3,S.txaPed?3:0,S.txaPed?K('300 mg.','300 ملغ.'):K('Adult dose or none.','جرعة بالغ أو لا شيء.'));
  if(f.hold)add('P',K('Overnight serial reassessment','إعادة التقييم الليلية المتكررة'),4,Math.round(4*(S.holdOK||0)/3),[`${S.holdOK||0} of 3 reassessments.`,`${S.holdOK||0} من 3 مرات إعادة تقييم.`]);
  if(f.ambush)add('E',K('Back to care under fire in the ambush','العودة إلى الرعاية تحت النيران في الكمين'),3,S.ambushOK?3:0,S.ambushOK?K('Returned fire, casualty kept low.','رُدّت النيران وأُبقي المصاب منخفضاً.'):K('Kept treating under fire.','واصل العلاج تحت النيران.'));
+ if((S.loops||[]).length){const L=S.loops,ok=L.filter(l=>l.ack&&l.ack-l.at<=10000).length;add('E',K('Closed-loop calls (lead said “copy” within 10 s)','الحلقة المغلقة (قال القائد “تم” خلال 10 ث)'),10,Math.floor(10*ok/L.length),[`${ok} of ${L.length} reports acknowledged in time.`,`أُكّد ${ok} من ${L.length} بلاغات في الوقت المناسب.`])}
  if(S.done||S.node==='end')add('E',K('Casualty card','بطاقة الإصابة'),2,S.card!=null?2:0,S.card!=null?K('Completed.','اكتملت.'):K('Not completed.','لم تكتمل.'));
  if((S.iev||[]).length){const ev=S.iev,ok=ev.filter(e=>e.ok!=null).length;add('E',K('Instructor events recognised','أحداث المدرب المكتشفة'),4,Math.round(4*ok/ev.length),[`${ok} of ${ev.length}: ${ev.map(e=>e.type+(e.ok!=null?' ✓':' ✗')).join(', ')}.`,`${ok} من ${ev.length}: ${ev.map(e=>e.type+(e.ok!=null?' ✓':' ✗')).join('، ')}.`])}
  if(f.dressBleed)add('M',K('Pressure dressing for bleeding','الضماد الضاغط للنزيف'),5,S.pdress!=null?5:0,S.pdress!=null?K('Controlled with a pressure dressing.','سُيطر عليه بضماد ضاغط.'):K('Not dressed.','لم يُضمَّد.'));
@@ -1567,7 +1622,7 @@ function trainScore(){
  add('E',K('Handover','التسليم'),2,S.marks.E!=null?2:0,S.marks.E!=null?K('MIST handover done.','تم التسليم بتقرير MIST.'):nr);
  for(const [k,m] of PH){const xs=it.filter(x=>x.ph===k),tot=xs.reduce((a,x)=>a+x.max,0);if(!tot)continue;const fct=m/tot;xs.forEach(x=>{x.max=+(x.max*fct).toFixed(1);x.got=+(x.got*fct).toFixed(1)})}
  const ph={};PH.forEach(([k])=>ph[k]=Math.round(it.filter(x=>x.ph===k).reduce((a,x)=>a+x.got,0)));
- const ded=5*n('ASR_WRONG_ACCEPT')+3*n('WRONG_SITE')+n('WRONG_TOOL')+n('OUT_OF_ORDER');
+ const ded=5*n('ASR_WRONG_ACCEPT')+3*n('WRONG_SITE')+n('WRONG_TOOL')+n('OUT_OF_ORDER')+(S.loops||[]).filter(l=>!(l.ack&&l.ack-l.at<=10000)).length;
  const dead=S.ph&&S.ph.dead;let total=Math.max(0,PH.reduce((a,[k])=>a+ph[k],0)-ded);if(dead)total=Math.min(total,40);
  return {it,ph,ded,total,dead,time:S.marks.H!=null?S.marks.H-t0:null};
 }
@@ -1649,7 +1704,7 @@ const MEAS={h:K('How to measure it','كيف يُقاس'),p:K('A randomised cross
 function tbl(rows,cols,stack){return `<div class="scroll"><table${stack?' class="stack"':''}>${cols?`<thead><tr>${cols.map(c=>`<th>${tr(c)}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(tr(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function renderStatic(){
  document.querySelectorAll('[data-t]').forEach(el=>{const v=UI[el.dataset.t];if(v)el.textContent=tr(v)});
- {const pb=$('#pickBtn'),rb=$('#resBtn');if(pb)pb.textContent=tr(K('Browse cases','تصفح الحالات'));if(rb)rb.textContent=tr(K('Results','النتائج'));{const so=$('#stress');if(so){const L=[K('Off','إيقاف'),K('Moderate','متوسط'),K('High','عالٍ')];[...so.options].forEach((o,i)=>o.textContent=tr(L[i]))}}{const ib=$('#linkBtn');if(ib)ib.textContent=tr(K('Instructor link','رابط المدرب'));const pc=$('#pchkBtn');if(pc)pc.textContent=tr(K('Phone check','فحص الهاتف'));const sb=$('#studyBtn');if(sb)sb.textContent=tr(K('Research','البحث'));const eb=$('#editBtn');if(eb)eb.textContent=tr(K('Case editor','محرر الحالات'))}if($('#editor')&&!$('#editor').hidden)renderEditor();if($('#study')&&!$('#study').hidden)renderStudy();if($('#pchk')&&!$('#pchk').hidden)renderPchk();if(!$('#instP').hidden)renderInstP();if(!$('#console').hidden)renderConsole();if(pb&&!$('#picker').hidden)renderPicker();if(rb&&!$('#results').hidden)renderResults()}
+ {const pb=$('#pickBtn'),rb=$('#resBtn');if(pb)pb.textContent=tr(K('Browse cases','تصفح الحالات'));if(rb)rb.textContent=tr(K('Results','النتائج'));{const so=$('#stress');if(so){const L=[K('Off','إيقاف'),K('Moderate','متوسط'),K('High','عالٍ')];[...so.options].forEach((o,i)=>o.textContent=tr(L[i]))}}{const ib=$('#linkBtn');if(ib)ib.textContent=tr(K('Instructor link','رابط المدرب'));const pc=$('#pchkBtn');if(pc)pc.textContent=tr(K('Phone check','فحص الهاتف'));const sb=$('#studyBtn');if(sb)sb.textContent=tr(K('Research','البحث'));const eb=$('#editBtn');if(eb)eb.textContent=tr(K('Case editor','محرر الحالات'));const tb=$('#teamBtn');if(tb)tb.textContent=tr(K('Team','الفريق'))}if($('#teamP')&&!$('#teamP').hidden)renderTeamP();if(typeof renderTeamBar==='function')renderTeamBar();if($('#editor')&&!$('#editor').hidden)renderEditor();if($('#study')&&!$('#study').hidden)renderStudy();if($('#pchk')&&!$('#pchk').hidden)renderPchk();if(!$('#instP').hidden)renderInstP();if(!$('#console').hidden)renderConsole();if(pb&&!$('#picker').hidden)renderPicker();if(rb&&!$('#results').hidden)renderResults()}
  $('#scn').innerHTML=Object.entries(SCN).map(([k,s])=>`<option value="${k}"${S&&S.k===k?' selected':''}>${esc(tr(s.name))}</option>`).join('');
  const to=$('#tier').options;to[0].text=tr(UI.medic);to[1].text=tr(UI.cls);
  const tro=$('#train').options;tro[0].text=tr(UI.tOn);tro[1].text=tr(UI.tBlind);tro[2].text=tr(UI.tOff);
@@ -1809,7 +1864,9 @@ function matchText(raw,cs,fuzzy){
  return best;
 }
 function handleHeard(raw,m){
- if(!S.run)start(true);
+ if(TEAM.role==='host'&&/\b(copy|roger|copied)\b|تم|مفهوم/i.test(raw)&&teamAck()){renderTeamBar();return}
+ if(TEAM.role==='partner'&&!partnerTurn()){$('#heard').textContent=tr(K('Not your task — the lead medic is working.','ليست مهمتك — القائد يعمل.'));return}
+ if(!S.run&&TEAM.role!=='partner')start(true);
  clearTimeout(repT);reps=0;
  $('#heard').textContent=tr(UI.heard)+' "'+raw+'"'+(m?'':' — '+tr(UI.notMatched));
  if(!m){if(Date.now()-lastSay>6000){lastSay=Date.now();S.asr.again++;log('MEDIC','"'+raw+'"');log('VA',K('Say again.','أعِد.'));beep(330,.16);speak(K('Say again.','أعِد.'),1)}else armReprompt();return}
@@ -1953,7 +2010,7 @@ function micCheck(){
 $('#mcheck').addEventListener('click',micCheck);
 $('#diag').addEventListener('click',async e=>{if(e.target.id==='dgX')$('#diag').hidden=true;if(e.target.id==='dgCopy'){try{await navigator.clipboard.writeText($('#diag pre').textContent);e.target.textContent=tr(UI.copied)}catch(err){e.target.textContent=tr(UI.copyNo)}}});
 window.marchDebug={S:()=>S,N,adv:s=>{advance(s);renderLive()}};
-window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,suggest:w=>{const s=suggest(w);return {list:s.list,due:[...s.dueSet],unlocked:s.unlocked,next:s.next}},STR,showRadio,projLoss:d=>{const c=buildCase(d),f=c.scn.f,inter=(f.internal||0)*.7*(f.binder?.4:1),limbsR=(f.limbs||[]).reduce((a,l)=>a+l.r,0)*(c.scn.start==='cuf_start'?40:90),jR=f.junc?(f.jr||.0035)*120:0;return (f.lost0+limbsR+jR+inter*2100-(f.shock?1:0))/5*100},buildCase,get CUSTOM(){return CUSTOM},installCustom,get STUDY(){return STUDY},studyCSV,QA,QB,susScore,openAAR,get AAR(){return AAR},PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
+window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,TEAM,teamAck,suggest:w=>{const s=suggest(w);return {list:s.list,due:[...s.dueSet],unlocked:s.unlocked,next:s.next}},STR,showRadio,projLoss:d=>{const c=buildCase(d),f=c.scn.f,inter=(f.internal||0)*.7*(f.binder?.4:1),limbsR=(f.limbs||[]).reduce((a,l)=>a+l.r,0)*(c.scn.start==='cuf_start'?40:90),jR=f.junc?(f.jr||.0035)*120:0;return (f.lost0+limbsR+jR+inter*2100-(f.shock?1:0))/5*100},buildCase,get CUSTOM(){return CUSTOM},installCustom,get STUDY(){return STUDY},studyCSV,QA,QB,susScore,openAAR,get AAR(){return AAR},PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
 /* install + offline */
 let deferred=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1970,8 +2027,8 @@ $('#lgEn').addEventListener('click',()=>setLang('en'));$('#lgAr').addEventListen
 $('#pads').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b)return;if(b.dataset.a!=null)answer(b.dataset.a==='1');else press(+b.dataset.i)});
 $('#run').addEventListener('click',()=>{if(S.run){S.run=false;conv=false;stopRec();clearTimeout(repT);runLbl();micUI();try{speechSynthesis.cancel()}catch(e){}}else{beep(1,.01,.001);start()}});
 let rsT=0;$('#reset').addEventListener('click',()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent=tr(K('Tap again to reset','اضغط مجدداً للبدء من جديد'));clearTimeout(rsT);rsT=setTimeout(()=>{delete b.dataset.arm;b.textContent=tr(UI.reset)},3000);return}delete b.dataset.arm;clearTimeout(rsT);b.textContent=tr(UI.reset);conv=false;stopRec();clearTimeout(repT);try{speechSynthesis.cancel()}catch(e){}newRun()});
-$('#scn').addEventListener('change',()=>newRun());
-pickerWire();instWire();pchkWire();aarWire();studyWire();editorWire();stressWire();
+$('#scn').addEventListener('change',()=>{newRun();if(TEAM.role==='host')setTimeout(()=>teamPub(1),50)});
+pickerWire();instWire();pchkWire();aarWire();studyWire();editorWire();stressWire();teamWire();
 $('#noise').addEventListener('input',()=>{$('#nz').textContent=$('#noise').value+' dB';$('#asrq').textContent=tr(UI.asr)+' '+Math.round(pErr()*100)+'%'});
 $('#train').addEventListener('change',()=>render());
 $('#vis3d').addEventListener('change',()=>{document.body.classList.toggle('vis-off',!$('#vis3d').checked);renderLive()});$('#showVit').addEventListener('change',()=>{try{localStorage.setItem('march-showvit',$('#showVit').checked?'1':'0')}catch(e){}renderLive()});
