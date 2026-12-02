@@ -214,3 +214,20 @@ Both phones need internet; messages use the same relay as the instructor link.
 - **Instructor console → Monitor:** the instructor sets HR, systolic BP, SpO2, RR, EtCO2 and temperature with − / + or by typing. *Live* sends each change at once; *Staged* collects changes until "Send changes". "Change over" ramps the values over 15 s to 2 min. "Back to physiology" hands the monitor back to the model. These overrides change only what the trainee sees (monitor and vital-signs card), not the physiology or the score; use the events above them to change the casualty. Each override is logged in the run for the debrief.
 - **Tablet landscape** (≥1000 px wide): the 3D casualty and monitor sit on the left and the voice device on the right, so both are visible without scrolling.
 - **Keyboard:** 1–9 answer, Space microphone, A/N yes/no, S settings, ? guide, Esc close. The quick guide has a Print button.
+
+## TCCC tiers (scope of practice)
+Settings → Training → Tier: **Tier 1 All Service Members**, **Tier 2 Combat Lifesaver**, **Tier 3 Combat Medic/Corpsman** (default) and **Tier 4 Combat Paramedic/Provider**. Scope follows the TCCC *Skill Sets by Responder Level* master list.
+- The aid bag shows only that tier's kit: IFAK, CLS bag, medic aid bag, or advanced provider kit.
+- When the correct next step is above your tier, the app tells you which tier it needs and asks you to **call the medic**. The medic arrives after 2 minutes in field care or 30 seconds in evacuation (at once for mass-casualty triage), while the physiology keeps running, then does those skills. "The medic has done: …" is read out, and each one is logged.
+- Choosing "Do it myself" is blocked and scored as a scope error (−5). Runs where the medic was called get a "Scope of practice" score item.
+- Some prompts carry a tier note, for example no nasal airway at Tier 1, no suction below Tier 3, and capnography targets at Tier 4.
+- The monitor's EtCO2 (capnography) trace appears only at Tier 4, unless the instructor sets EtCO2.
+- The quick guide (?) has a table of the main skills by tier.
+
+## Scenes: environment, phase and sound
+- **Environment per case:** desert, urban compound, convoy route (burnt vehicle, crater, smoke), burning vehicle (flames, firelight), mountain valley, woodland, cold rain, river crossing, contaminated area (warning sign, yellow haze), extreme heat.
+- **Care under fire:** red-tinted frame and device, tracers with muzzle flashes, dust strikes near the casualty, blasts with a screen flash and camera shake, denser dust haze.
+- **Tactical field care:** the casualty is behind cover (sandbags, or concrete blocks in built-up areas), amber theme, sporadic distant fire and radio traffic.
+- **Tactical evacuation care:** aircraft cabin with red light, rotor and turbine noise, vibration and lamp flicker, blue-green theme.
+- **Casualty:** breathing sounds follow his airway and breathing (snoring when obstructed, gurgling with vomit, rapid shallow breaths with tension or a high breathing rate). He groans when in pain and sometimes speaks: "I'm hit!", "I can't see!", "Mama!" for the child, "Where are you taking me?" in the aircraft. His lines appear as a speech bubble and in the log, and avoid answer keywords.
+- **Settings → Monitor and display → Scene sound:** Off, On (default) or Loud. Stress mode raises the rate of fire and blasts. All sound drops to about a quarter while the app listens or speaks.
