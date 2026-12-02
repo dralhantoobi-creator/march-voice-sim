@@ -157,6 +157,20 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .scroll{overflow-x:auto}html{scroll-padding-top:72px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.vit{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.alr{animation:pulse .9s ease-out 2}@keyframes pulse{0%{transform:scale(1.02)}100%{transform:none}}}
+.sgrp{border:1px solid var(--line);border-radius:14px;padding:6px 14px 14px;margin:12px 0;background:var(--pan)}
+.sgrp h3{margin:8px 0 2px}.sgrp .ctl{color:var(--ink)}.sgn{font-size:13px;color:var(--mut);margin:8px 0 0}
+.pin{min-height:44px;font:700 20px var(--cond);letter-spacing:.2em;width:9ch;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#sbar .btn.go{min-width:110px}#sbar label:first-child{flex:1 1 100%}#sbar label:first-child select{flex:1;min-width:0}
+.stage canvas.mon{cursor:zoom-in;z-index:4}
+.stage canvas#mon.big{width:min(94%,720px);height:auto;aspect-ratio:16/9;top:10px;bottom:auto;inset-inline-end:3%;cursor:zoom-out}
+.vb{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:6px 8px;align-items:center;margin:8px 0}
+.vb b{font:700 22px var(--cond);font-variant-numeric:tabular-nums;text-align:end;min-width:3.5ch}
+.vb input{width:7ch;min-height:44px;font:700 18px var(--cond);text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink)}
+.vb input.dirty{border-color:var(--amb)}.vb .btn{min-width:44px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{min-height:40px;padding:0 12px;border:0;background:var(--pan);color:var(--ink);font:600 15px var(--body)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hk{display:inline-block;min-width:1.6em;text-align:center;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 5px;font:600 14px var(--cond)}
+@media(min-width:1000px) and (orientation:landscape){#v-sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}#v-sim .stage{position:sticky;top:8px;margin:0}#v-sim #c3d{height:calc(100vh - 190px);min-height:380px}#v-sim .con{grid-template-columns:minmax(0,1fr)}.vis-off #v-sim{display:block}}
+@media print{body.phelp>*:not(#helpP){display:none!important}body.phelp #helpP{position:static;overflow:visible}body.phelp #helpP .btn{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -167,6 +181,17 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 </div></header>
 
 <div class="pk" id="picker" hidden></div><div class="pk" id="results" hidden></div><div class="pk" id="instP" hidden></div><div class="pk" id="pchk" hidden></div><div class="pk" id="aar" hidden></div><div class="pk" id="study" hidden></div><div class="pk" id="editor" hidden></div><div class="pk" id="teamP" hidden></div><div class="pk" id="console" hidden></div>
+<div class="pk" id="setP" hidden role="dialog" aria-labelledby="setH"><div class="wrap">
+<div class="top"><h2 id="setH"><span id="setT"></span> <button class="btn" data-x="close" id="setX"></button></h2></div>
+<div id="setGate" hidden><p id="gateTxt"></p><div style="display:flex;gap:8px"><input id="pinIn" inputmode="numeric" type="password" maxlength="8" class="pin"><button class="btn go" id="pinGo"></button></div><p id="pinErr" style="color:var(--red)"></p></div>
+<div id="setBody">
+<section class="sgrp"><h3 id="sgTr"></h3><div class="ctl"><label><span data-t="lTier"></span> <select id="tier"><option value="medic"></option><option value="cls"></option></select></label><label><span data-t="lClk"></span> <select id="spd"><option value="1" selected>1×</option><option value="10">10×</option><option value="60">60×</option><option value="300">300×</option></select></label><label><span data-t="lTrain"></span> <select id="train"><option value="on" selected></option><option value="blind"></option><option value="off"></option></select></label><label><span data-t="lStress"></span> <select id="stress"><option value="off"></option><option value="mod"></option><option value="high"></option></select></label><label><input type="checkbox" id="night"> <span data-t="lNight"></span></label></div></section>
+<section class="sgrp"><h3 id="sgVo"></h3><div class="ctl"><label><span data-t="lIn"></span> <select id="inmode"><option value="hands"></option><option value="ptt"></option><option value="tap"></option></select></label><label><input type="checkbox" id="voice" checked> <span data-t="lVoice"></span></label><label><span data-t="lVsel"></span> <select id="vsel" style="max-width:220px"></select></label><label><span data-t="lVrate"></span> <input type="range" id="vrate" min="0.7" max="1.3" step="0.05" aria-label="Speech rate"><span id="vrv"></span></label><button class="btn" id="vtest" data-t="vtest"></button><button class="btn" id="mcheck" data-t="mcheck"></button></div></section>
+<section class="sgrp"><h3 id="sgMo"></h3><div class="ctl"><label><input type="checkbox" id="vis3d" checked> <span data-t="l3d"></span></label><label><input type="checkbox" id="showVit" checked> <span data-t="lShowVit"></span></label><label><span id="lMonSnd"></span> <select id="monSnd"><option value="off"></option><option value="alarm"></option><option value="pulse"></option></select></label><label><span data-t="lNoise"></span> <input type="range" id="noise" min="60" max="140" value="95" aria-label="Noise dB"><span id="nz"></span></label></div><p class="sgn" id="sgMoN"></p></section>
+<section class="sgrp"><h3 id="sgTo"></h3><div class="ctl"><button class="btn" data-tool="1" id="resBtn" type="button"></button><button class="btn" data-tool="1" id="linkBtn" type="button"></button><button class="btn" data-tool="1" id="studyBtn" type="button"></button><button class="btn" data-tool="1" id="editBtn" type="button"></button><button class="btn" data-tool="1" id="teamBtn" type="button"></button><button class="btn" data-tool="1" id="pchkBtn" type="button"></button></div></section>
+<section class="sgrp"><h3 id="sgPin"></h3><p class="sgn" id="pinTxt"></p><div class="ctl"><input id="pinSet" inputmode="numeric" type="password" maxlength="8" class="pin"><button class="btn" id="pinSave"></button><button class="btn" id="pinDel"></button><button class="btn" id="pinLock"></button></div></section>
+</div></div></div>
+<div class="pk" id="helpP" hidden role="dialog"><div class="wrap" id="helpBody"></div></div>
 <main class="band"><div class="wrap">
 
 <section id="v-sim">
@@ -174,7 +199,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
  <div class="scene3d">
  <canvas id="c3d" aria-label="3D casualty. Drag to rotate, pinch to zoom, tap to use the selected item."></canvas>
  <div class="cap"><div class="q" id="capQ"></div><div class="fb" id="capFb" hidden></div></div>
- <canvas id="mon" class="mon" width="320" height="180" hidden aria-label="Patient monitor"></canvas>
+ <canvas id="mon" class="mon" width="640" height="360" title="" hidden aria-label="Patient monitor"></canvas>
  <div class="tag" id="tag3d"></div>
  <div class="views" id="views"></div>
  </div>
@@ -192,24 +217,11 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
    <div class="pads" id="pads"></div>
    <button class="mic" id="mic" hidden><i></i><span id="micTxt"></span></button><div class="heard" id="heard"></div><div class="heard" id="micTip" style="color:#6f775a"></div>
   </div>
-  <div class="ctl">
+  <div class="ctl" id="sbar">
    <label><span data-t="lScn"></span> <select id="scn"></select></label>
-   <button class="btn" id="pickBtn" type="button"></button><button class="btn" id="resBtn" type="button"></button><button class="btn" id="linkBtn" type="button"></button><button class="btn" id="studyBtn" type="button"></button><button class="btn" id="editBtn" type="button"></button><button class="btn" id="teamBtn" type="button"></button>
-   <label><span data-t="lTier"></span> <select id="tier"><option value="medic"></option><option value="cls"></option></select></label>
-   <label><span data-t="lClk"></span> <select id="spd"><option value="1" selected>1×</option><option value="10">10×</option><option value="60">60×</option><option value="300">300×</option></select></label>
-   <label><span data-t="lNoise"></span> <input type="range" id="noise" min="60" max="140" value="95" aria-label="Noise dB"><span id="nz"></span></label>
-   <label><span data-t="lIn"></span> <select id="inmode"><option value="hands"></option><option value="ptt"></option><option value="tap"></option></select></label>
-   <label><span data-t="lTrain"></span> <select id="train"><option value="on" selected></option><option value="blind"></option><option value="off"></option></select></label>
-   <label><input type="checkbox" id="vis3d" checked> <span data-t="l3d"></span></label>
-   <label><input type="checkbox" id="showVit" checked> <span data-t="lShowVit"></span></label>
-   <label><span data-t="lStress"></span> <select id="stress"><option value="off"></option><option value="mod"></option><option value="high"></option></select></label>
-   <label><input type="checkbox" id="night"> <span data-t="lNight"></span></label>
-   <label><input type="checkbox" id="voice" checked> <span data-t="lVoice"></span></label>
-   <label><span data-t="lVsel"></span> <select id="vsel" style="max-width:220px"></select></label>
-   <label><span data-t="lVrate"></span> <input type="range" id="vrate" min="0.7" max="1.3" step="0.05" aria-label="Speech rate"><span id="vrv"></span></label>
-   <button class="btn" id="vtest" data-t="vtest"></button>
-   <button class="btn" id="mcheck" data-t="mcheck"></button><button class="btn" id="pchkBtn" type="button"></button>
+   <button class="btn" id="pickBtn" type="button"></button>
    <button class="btn go" id="run"></button><button class="btn" id="reset" data-t="reset"></button>
+   <button class="btn" id="setBtn" type="button" aria-haspopup="dialog"></button><button class="btn" id="helpBtn" type="button" aria-haspopup="dialog" style="min-width:44px">?</button>
   </div>
  </div>
  <p class="note" data-t="simNote"></p>
@@ -538,7 +550,8 @@ function phys(){if(TEAM.role==='partner'&&TEAM.st&&TEAM.st.phys)return TEAM.st.p
  rr+=(S.f.blastLung?8:0)+(S.f.flail?10:0);
  if(S.crushRel!=null&&S.t-S.crushRel>60&&S.ca==null){hr=Math.min(hr,44);sbp-=22}
  if(dead||inArrest()){hr=0;sbp=0;rr=0;sp=0}
- return {hr:Math.round(Math.min(ch?195:165,hr)),sbp:Math.round(Math.max(0,sbp)),dbp:Math.round(Math.max(0,sbp*.62)),rr:Math.round(Math.max(0,rr)),spo2:Math.round(Math.max(0,Math.min(100,sp))),temp:S.ph?S.ph.temp:36.6,pct:p}}
+ const et=dead||inArrest()?0:Math.max(8,Math.min(55,38-.35*Math.max(0,p-15)-8*t-(rr>20?(rr-20)*.45:0)-(airwayBad()?6:0)));
+ return {et:Math.round(et),hr:Math.round(Math.min(ch?195:165,hr)),sbp:Math.round(Math.max(0,sbp)),dbp:Math.round(Math.max(0,sbp*.62)),rr:Math.round(Math.max(0,rr)),spo2:Math.round(Math.max(0,Math.min(100,sp))),temp:S.ph?S.ph.temp:36.6,pct:p}}
 const shockActive=()=>{if(!S.ph)return false;const v=phys();return S.f.child?(v.sbp<82||v.hr>140||pct()>25):(v.sbp<90||pct()>30)};
 const txaInd=()=>!!(S.f.shock||S.f.tbi||S.f.chest||S.f.evis||S.f.amp||S.f.internal);
 const canSwallow=()=>S.f.airway==='talking'&&!shockActive();
@@ -852,7 +865,11 @@ function checkTimed(){
  if(txaInd()&&S.txa==null&&S.t>=9000&&S.t<10800)once('txa','TXA_WARN');
 }
 
-function vitals(){const v=phys(),p=v.pct,dead=S.ph&&S.ph.dead;
+const VOK={hr:[0,220],sbp:[0,250],spo2:[0,100],rr:[0,60],et:[0,80],temp:[28,43]};
+function dispPhys(){const v=phys();if(!S||!S.vo||(S.ph&&S.ph.dead))return v;const o={...v},now=Date.now();
+ for(const [k,e] of Object.entries(S.vo)){const f=e.dur?Math.min(1,(now-e.t0)/e.dur):1,x=e.from+(e.to-e.from)*f;o[k]=k==='temp'?Math.round(x*10)/10:Math.round(x)}
+ if(S.vo.sbp)o.dbp=Math.round(o.sbp*.62);return o}
+function vitals(){const v=dispPhys(),p=v.pct,dead=S.ph&&S.ph.dead;
  const rad=dead||inArrest()||v.sbp<70?K('Absent','غائب'):v.sbp<90?K('Weak','ضعيف'):K('Strong','قوي');
  const ment=dead||inArrest()?K('No response','لا استجابة'):(v.sbp<55||p>42)?K('Unresponsive','لا يستجيب'):S.f.airway==='unresponsive'?K('Pain only','للألم فقط'):(S.ph&&(S.ph.temp>=40||S.ph.temp<33.5))?K('Confused','مشوش'):(p>30||v.sbp<80)?K('Confused','مشوش'):S.f.tbi?K('GCS 13','غلاسكو 13'):p>15?K('Anxious','قلق'):K('Alert','واعٍ');
  return [[K('HR','النبض'),v.hr,v.hr>120||v.hr<50,'hr'],[K('SpO2','تشبع O2'),v.spo2+'%',v.spo2<90,'spo2'],[K('RR','التنفس'),v.rr,v.rr>30||v.rr<10,'rr'],[K('Radial','الكعبري'),rad,rad[0]!=='Strong','radial'],[K('Mental','الوعي'),ment,ment[0]!=='Alert','mental'],[K('BP','الضغط'),v.sbp+'/'+v.dbp,v.sbp<90,'bp'],[K('Temp','الحرارة'),v.temp.toFixed(1)+'°',v.temp<36,'temp']];
@@ -1017,7 +1034,7 @@ function renderPicker(){const el=$('#picker'),w=who(),q=PK.q.trim().toLowerCase(
  if(!keys.length)out+=`<p style="margin-top:20px">${tr(K('No cases match.','لا توجد حالات مطابقة.'))}</p>`;
  el.innerHTML=out}
 function openPicker(){renderPicker();$('#picker').hidden=false;document.body.style.overflow='hidden'}
-function closePk(id){$(id).hidden=true;if($('#picker').hidden&&$('#results').hidden)document.body.style.overflow=''}
+function closePk(id){$(id).hidden=true;if(![...document.querySelectorAll('.pk')].some(e=>!e.hidden))document.body.style.overflow=''}
 const csvCell=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 function resultsCSV(){const head=['date','trainee','case_code','case','score','outcome','language','input','tier','sim_seconds'];
  return [head.join(',')].concat(RES.map(x=>[new Date(x.t).toISOString(),x.who,x.code,(SCN[x.k]||{name:[x.k]}).name[0],x.score,x.dead?'died':'handed over',x.lang,x.input,x.tier,x.sim].map(csvCell).join(','))).join('\n')}
@@ -1050,6 +1067,7 @@ function applyInstr(m){if(!S||!S.ph)return {ok:0,note:'no run'};
  if(m.type==='msg'){log('SYS',[`Instructor: ${m.text}`,`المدرب: ${m.text}`]);S.alert={id:'MSG',sev:'major',msg:[`Instructor: ${m.text}`,`المدرب: ${m.text}`],at:Date.now()};speak([`Instructor: ${m.text}`,`المدرب: ${m.text}`],1);renderLive();return {ok:1}}
  if(m.type==='pause'){if(S.run){S.run=false;try{speechSynthesis.cancel()}catch(e){}runLbl()}log('SYS',K('Paused by the instructor.','أوقفه المدرب مؤقتاً.'));return {ok:1}}
  if(m.type==='resume'){if(!S.run)start(1);return {ok:1}}
+ if(m.type==='vo'){if(S.ph.dead||S.done)return {ok:0,note:'run over'};if(m.clear){S.vo=null}else{const cur=dispPhys();S.vo=S.vo||{};for(const [k,x] of Object.entries(m.set||{})){if(!VOK[k]||!isFinite(+x))continue;S.vo[k]={from:cur[k],to:clamp(+x,VOK[k][0],VOK[k][1]),t0:Date.now(),dur:clamp(+m.dur||0,0,300)*1000}}}(S.voLog=S.voLog||[]).push({t:S.t,set:m.set||null,clear:!!m.clear,dur:m.dur||0});renderLive();return {ok:1}}
  if(m.type==='ff'){if(S.ph.dead||S.done)return {ok:0,note:'run over'};ff(600);log('SYS',K('Instructor moved the clock on 10 minutes.','قدّم المدرب الساعة 10 دقائق.'));renderLive();return {ok:1}}
  const busy=S.ph.dead||S.done||S.pend||S.ret||/^i_|^m_rebleed|^r_burp|^r_ndc|^r_nchk|^e_amb|^dead|^end/.test(S.node);
  if(busy)return {ok:0,note:'busy: '+S.node};
@@ -1063,8 +1081,8 @@ function applyInstr(m){if(!S||!S.ph)return {ok:0,note:'no run'};
  else return {ok:0,note:'unknown'};
  (S.iev=S.iev||[]).push({type:m.type,t:S.t,ok:null});log('SYS',ICUE[m.type]);
  S.ret=S.node;goTo(m.type==='ambush'?'i_amb':'i_check');return {ok:1,note}}
-function statusMsg(){if(!S)return null;const v=phys(),n=N[S.node]||{};return {kind:'status',k:S.k,name:S.sc.name,node:S.node,sp:n.sp||n.p||['',''],phase:S.phase,t:Math.round(S.t-S.sc.t0),run:!!S.run,dead:!!(S.ph&&S.ph.dead),done:!!S.done,v:{hr:v.hr,sbp:v.sbp,spo2:v.spo2,rr:v.rr,temp:+v.temp.toFixed(1),loss:Math.round(v.pct)},score:S.score?S.score.total:null,log:S.log.slice(-3).map(l=>Array.isArray(l.x)?l.x:[String(l.x),String(l.x)])}}
-function sendStatus(force){if(LINK.role!=='trainee')return;const now=Date.now(),sig=S.node+'|'+S.run+'|'+!!(S.ph&&S.ph.dead)+'|'+!!S.done;if(!force){if(sig===LINK.lastSig&&now-LINK.last<30000)return;if(now-LINK.last<3000)return}LINK.lastSig=sig;LINK.sent=(LINK.sent||0)+1;LINK.last=now;LINK.lastNode=S.node;relayPub(topic(LINK.code,'s'),statusMsg())}
+function statusMsg(){if(!S)return null;const v=dispPhys(),n=N[S.node]||{};return {kind:'status',k:S.k,name:S.sc.name,node:S.node,sp:n.sp||n.p||['',''],phase:S.phase,t:Math.round(S.t-S.sc.t0),run:!!S.run,dead:!!(S.ph&&S.ph.dead),done:!!S.done,v:{hr:v.hr,sbp:v.sbp,spo2:v.spo2,rr:v.rr,et:v.et,temp:+v.temp.toFixed(1),loss:Math.round(v.pct)},vo:!!S.vo,mon:($('#showVit')&&$('#showVit').checked)?2:(S.mon||0),score:S.score?S.score.total:null,log:S.log.slice(-3).map(l=>Array.isArray(l.x)?l.x:[String(l.x),String(l.x)])}}
+function sendStatus(force){if(LINK.role!=='trainee')return;const now=Date.now(),sig=S.node+'|'+S.run+'|'+!!(S.ph&&S.ph.dead)+'|'+!!S.done+'|'+(S.vo?Object.keys(S.vo).map(k=>dispPhys()[k]).join(','):'')+'|'+(S.mon||0);if(!force){if(sig===LINK.lastSig&&now-LINK.last<30000)return;if(now-LINK.last<3000)return}LINK.lastSig=sig;LINK.sent=(LINK.sent||0)+1;LINK.last=now;LINK.lastNode=S.node;relayPub(topic(LINK.code,'s'),statusMsg())}
 function startTrainee(){if(LINK.es)return;LINK.code=LINK.code||newCode();LINK.role='trainee';LINK.es=relaySub(topic(LINK.code,'c'),m=>{
   if(m.type==='hello'){LINK.connected=1;renderInstP();sendStatus(1);return}
   LINK.connected=1;const r=applyInstr(m);relayPub(topic(LINK.code,'s'),{kind:'ack',id:m.id,type:m.type,ok:r.ok,note:r.note||''});setTimeout(()=>sendStatus(1),300);renderInstP()});
@@ -1085,24 +1103,87 @@ function renderInstP(){const el=$('#instP');if(!el)return;const on=!!LINK.es;
  <p style="font-size:13px;color:var(--mut)">${tr(K('Messages pass through the free ntfy.sh relay under a random code; no names or scores beyond the case status are sent.','تمر الرسائل عبر خدمة ntfy.sh المجانية برمز عشوائي؛ ولا تُرسل أسماء أو بيانات سوى حالة التمرين.'))}</p>`}
 // instructor console
 const IEV=[['rebleed',K('Loosen a tourniquet','أرخِ عاصبة'),K('fresh bleeding below it','نزيف جديد تحته')],['tension',K('Tension pneumothorax','استرواح ضاغط'),K('starts now','يبدأ الآن')],['airway',K('Vomiting','قيء'),K('airway soiled','تلوث مجرى الهواء')],['shock',K('Shock','صدمة'),K('hidden bleeding, 5 min','نزيف خفي، 5 دقائق')],['cold',K('Cold and wet','برد وبلل'),K('temperature drops','تنخفض الحرارة')],['ambush',K('Under fire','تحت النيران'),K('back to care under fire','العودة إلى الرعاية تحت النيران')],['ff',K('+10 minutes','+10 دقائق'),K('move the clock on','قدّم الساعة')],['pause',K('Pause','إيقاف مؤقت'),K('freeze the run','تجميد التمرين')],['resume',K('Resume','استئناف'),K('carry on','المتابعة')]];
+const VBR=[['hr',K('HR','النبض'),10],['sbp',K('Systolic BP','الضغط الانقباضي'),10],['spo2',K('SpO2','تشبع O2'),2],['rr',K('RR','التنفس'),4],['et',K('EtCO2','ثاني أكسيد الكربون'),5],['temp',K('Temp','الحرارة'),.5]];
+const VB={mode:'live',dirty:{}};
+function vbVal(k){const i=$('#vbI-'+k);return i&&i.value!==''?+i.value:null}
+function vbSend(set){if(!Object.keys(set).length)return;const m={type:'vo',set,dur:+($('#vbDur')||{}).value||0,id:Date.now()};relayPub(topic(LINK.code,'c'),m);VB.dirty={};updVB(1)}
+function updVB(force){const s=LINK.status;$('#vbMode')&&[...$('#vbMode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===VB.mode));if($('#vbSend'))$('#vbSend').hidden=VB.mode!=='staged';
+ for(const [k] of VBR){const n=$('#vbN-'+k),i=$('#vbI-'+k);if(!n)continue;const v=s&&s.v?s.v[k]:null;n.textContent=v==null?'–':v;if(!VB.dirty[k]&&(force||document.activeElement!==i))i.value=v==null?'':v;i.classList.toggle('dirty',!!VB.dirty[k])}
+ if($('#vbNote'))$('#vbNote').textContent=s?(s.vo?tr(K('Monitor is under your control.','جهاز المراقبة تحت تحكمك.')):tr(K('Monitor follows the physiology.','جهاز المراقبة يتبع الفسيولوجيا.')))+(s.mon?'':' '+tr(K('The trainee has not connected the monitor yet; changes show on the vital-signs card.','لم يوصل المتدرب جهاز المراقبة بعد؛ تظهر التغييرات في بطاقة العلامات الحيوية.'))):''}
+function wireVB(){const el=$('#console');if(el.dataset.vb)return;el.dataset.vb=1;
+ el.addEventListener('click',e=>{const m=e.target.closest('#vbMode button');if(m){VB.mode=m.dataset.m;return updVB()}
+  const b=e.target.closest('button[data-vb]');if(b){const k=b.dataset.vb,i=$('#vbI-'+k),st=+b.dataset.d,cur=vbVal(k)??0,nv=Math.round((cur+st)*10)/10;i.value=nv;if(VB.mode==='live'){vbSend({[k]:nv})}else{VB.dirty[k]=1;updVB()}return}
+  const x=e.target.closest('button[data-vbx]');if(!x)return;if(x.dataset.vbx==='clear'){relayPub(topic(LINK.code,'c'),{type:'vo',clear:1,id:Date.now()});VB.dirty={};return}
+  const set={};for(const k in VB.dirty){const v=vbVal(k);if(v!=null)set[k]=v}vbSend(set)});
+ el.addEventListener('change',e=>{const i=e.target.closest('#vb input');if(!i)return;const k=i.dataset.k,v=vbVal(k);if(v==null)return;if(VB.mode==='live')vbSend({[k]:v});else{VB.dirty[k]=1;updVB()}})}
 function renderConsole(){const el=$('#console');
  if(!$('#cStat')||el.dataset.lang!==LANG){el.dataset.lang=LANG;el.innerHTML=`<div class="top"><h2>${tr(K('Instructor console','لوحة المدرب'))} <span class="icode" style="font-size:22px">${LINK.code}</span></h2><div style="flex:1 1 100%" id="cConn"></div></div>
  <div id="cStat"></div>
  <h3>${tr(K('Change the scenario','غيّر السيناريو'))}</h3><div class="ibtns">${IEV.map(([k,l,d])=>`<button data-ev="${k}" class="${['rebleed','tension','airway','shock','ambush'].includes(k)?'hot':''}">${tr(l)}<small>${tr(d)}</small></button>`).join('')}</div>
  <div style="display:flex;gap:8px"><input id="iMsg" placeholder="${esc(tr(K('Message to the trainee','رسالة إلى المتدرب')))}" style="flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);font:16px var(--body)"><button class="btn" data-ev="msg">${tr(K('Send','إرسال'))}</button></div>
- <h3>${tr(K('Replies','الردود'))}</h3><ul style="font-size:14px" id="cAck"></ul>`}
+ <h3>${tr(K('Monitor','جهاز المراقبة'))}</h3><p style="font-size:13px;color:var(--mut);margin:0">${tr(K('Sets what the trainee’s monitor and vital signs show. The casualty’s physiology and scoring do not change — use the events above for that.','يضبط ما يعرضه جهاز مراقبة المتدرب وعلاماته الحيوية. لا تتغير فسيولوجيا المصاب ولا التقييم — استخدم الأحداث أعلاه لذلك.'))}</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0"><span class="seg" id="vbMode"><button data-m="live">${tr(K('Live','مباشر'))}</button><button data-m="staged">${tr(K('Staged','مُجهّز'))}</button></span>
+ <label>${tr(K('Change over','التغيير خلال'))} <select id="vbDur">${[[0,K('Now','فوراً')],[15,K('15 s','15 ث')],[30,K('30 s','30 ث')],[60,K('1 min','1 د')],[120,K('2 min','2 د')]].map(([v,l])=>`<option value="${v}">${tr(l)}</option>`).join('')}</select></label></div>
+ <div class="vb" id="vb">${VBR.map(([k,l,st])=>`<span>${tr(l)}</span><b id="vbN-${k}">–</b><button class="btn" data-vb="${k}" data-d="-${st}" aria-label="−">−</button><input id="vbI-${k}" data-k="${k}" inputmode="decimal"><button class="btn" data-vb="${k}" data-d="${st}" aria-label="+">+</button>`).join('')}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" id="vbSend" data-vbx="send">${tr(K('Send changes','أرسل التغييرات'))}</button><button class="btn" data-vbx="clear">${tr(K('Back to physiology','العودة إلى الفسيولوجيا'))}</button></div><p id="vbNote" style="font-size:13px;color:var(--mut)"></p>
+ <h3>${tr(K('Replies','الردود'))}</h3><ul style="font-size:14px" id="cAck"></ul>`;wireVB()}
  const s=LINK.status;
  $('#cConn').innerHTML=`<span class="dot ${s?'on':''}"></span>${s?tr(K('Connected to the trainee.','متصل بالمتدرب.')):tr(K('Waiting for the trainee’s phone… ask them to keep the app open.','بانتظار هاتف المتدرب… اطلب منه إبقاء التطبيق مفتوحاً.'))}`;
  $('#cStat').innerHTML=s?`<div class="sum"><div>${tr(K('Case','الحالة'))}<b style="font-size:16px">${esc(tr(s.name))}</b></div><div>${tr(K('Phase','المرحلة'))}<b>${esc(s.phase)}</b></div><div>${tr(K('Time','الوقت'))}<b>${fmt(s.t)}</b></div><div>${tr(K('Status','الحالة'))}<b style="font-size:16px">${s.dead?tr(K('Died','توفي')):s.done?tr(K('Handed over','سُلّم'))+(s.score!=null?' · '+s.score:''):s.run?tr(K('Running','جارٍ')):tr(K('Paused','متوقف'))}</b></div></div>
- <div class="sum"><div>HR<b>${s.v.hr}</b></div><div>BP<b>${s.v.sbp}</b></div><div>SpO2<b>${s.v.spo2}%</b></div><div>RR<b>${s.v.rr}</b></div><div>${tr(K('Temp','الحرارة'))}<b>${s.v.temp}°</b></div><div>${tr(K('Blood loss','فقد الدم'))}<b>${s.v.loss}%</b></div></div>
+ <div class="sum"><div>HR<b>${s.v.hr}</b></div><div>BP<b>${s.v.sbp}</b></div><div>SpO2<b>${s.v.spo2}%</b></div><div>RR<b>${s.v.rr}</b></div><div>EtCO2<b>${s.v.et??'–'}</b></div><div>${tr(K('Temp','الحرارة'))}<b>${s.v.temp}°</b></div><div>${tr(K('Blood loss','فقد الدم'))}<b>${s.v.loss}%</b></div></div>
  <p><b>${tr(K('Now:','الآن:'))}</b> ${esc(tr(s.sp))}</p><ul style="font-size:14px;color:var(--mut)">${(s.log||[]).map(l=>`<li>${esc(tr(l))}</li>`).join('')}</ul>`:'';
- const nm={msg:K('Message','رسالة'),pause:K('Pause','إيقاف مؤقت'),resume:K('Resume','استئناف'),ff:K('+10 minutes','+10 دقائق')};
+ updVB();
+ const nm={vo:K('Monitor','جهاز المراقبة'),msg:K('Message','رسالة'),pause:K('Pause','إيقاف مؤقت'),resume:K('Resume','استئناف'),ff:K('+10 minutes','+10 دقائق')};
  $('#cAck').innerHTML=LINK.ack.slice(-8).reverse().map(a=>{const ev=IEV.find(x=>x[0]===a.type);return `<li>${tr(ev?ev[1]:nm[a.type]||K(a.type,a.type))}: ${a.ok?'✓':'✗ '+esc(a.note||'')}</li>`}).join('')}
 function startConsole(code){LINK.role='instructor';LINK.code=code.toUpperCase();$('#console').hidden=false;document.body.style.overflow='hidden';
  LINK.es=relaySub(topic(LINK.code,'s'),m=>{if(m.kind==='status'){LINK.status=m;renderConsole()}if(m.kind==='ack'){LINK.ack.push(m);renderConsole()}});
  const hello=()=>relayPub(topic(LINK.code,'c'),{type:'hello',id:Date.now()});LINK.es.onopen=hello;setTimeout(hello,1500);LINK.timer=setInterval(()=>{if(!LINK.status)hello()},10000);
  $('#console').addEventListener('click',e=>{const b=e.target.closest('button[data-ev]');if(!b)return;const ev=b.dataset.ev,m={type:ev,id:Date.now()};if(ev==='msg'){const i=$('#iMsg');if(!i.value.trim())return;m.text=i.value.trim().slice(0,200);i.value=''}relayPub(topic(LINK.code,'c'),m);b.disabled=true;setTimeout(()=>{b.disabled=false},1500)});
  renderConsole()}
+
+// ---- session bar, settings sheet (optional instructor PIN), help ----
+const UIX={unlocked:0};
+const pinGet=()=>{try{return localStorage.getItem('march-pin')||''}catch(e){return ''}};
+async function pinHash(x){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('march:'+x));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+x}}
+function setTexts(){const T=(id,k)=>{const e=$(id);if(e)e.textContent=tr(k)};
+ T('#setBtn',K('⚙ Settings','⚙ الإعدادات'));T('#setT',K('Settings','الإعدادات'));T('#setX',K('Close','إغلاق'));
+ T('#sgTr',K('Training','التدريب'));T('#sgVo',K('Voice and input','الصوت والإدخال'));T('#sgMo',K('Monitor and display','جهاز المراقبة والعرض'));T('#sgTo',K('Tools','الأدوات'));T('#sgPin',K('Instructor lock','قفل المدرب'));
+ T('#lMonSnd',K('Monitor sound','صوت جهاز المراقبة'));const ms=$('#monSnd');if(ms)[K('Off','إيقاف'),K('Alarms','الإنذارات'),K('Pulse tone + alarms','نغمة النبض + الإنذارات')].forEach((l,i)=>ms.options[i].textContent=tr(l));
+ T('#sgMoN',K('Alarms sound when HR is above 130 or below 50, systolic below 90, SpO2 below 90, RR above 30 or below 8, EtCO2 below 25, or temperature below 35°. The pulse tone drops in pitch as saturation falls. Tap the monitor to enlarge it.','تُطلق الإنذارات عندما يزيد النبض عن 130 أو يقل عن 50، أو الانقباضي أقل من 90، أو التشبع أقل من 90، أو التنفس أكثر من 30 أو أقل من 8، أو ثاني أكسيد الكربون أقل من 25، أو الحرارة أقل من 35°. تنخفض نغمة النبض كلما انخفض التشبع. اضغط على جهاز المراقبة لتكبيره.'));
+ const on=!!pinGet();T('#pinTxt',on?K('A PIN is set. Trainees can choose cases, start and reset, but need the PIN to open Settings.','تم تعيين رمز. يستطيع المتدرب اختيار الحالات والبدء وإعادة التعيين، لكنه يحتاج الرمز لفتح الإعدادات.'):K('Set a PIN so trainees cannot change the settings during a session.','عيّن رمزاً حتى لا يغيّر المتدربون الإعدادات أثناء الجلسة.'));
+ T('#pinSave',on?K('Change PIN','غيّر الرمز'):K('Set PIN','عيّن الرمز'));T('#pinDel',K('Remove PIN','احذف الرمز'));T('#pinLock',K('Lock now','اقفل الآن'));$('#pinDel').hidden=$('#pinLock').hidden=!on;
+ T('#gateTxt',K('Settings are locked by the instructor. Enter the PIN.','الإعدادات مقفلة من المدرب. أدخل الرمز.'));T('#pinGo',K('Unlock','افتح'));
+ T('#helpBtn','?');$('#helpBtn').title=tr(K('Quick guide','دليل سريع'));$('#mon').title=tr(K('Tap to enlarge','اضغط للتكبير'));
+ if(!$('#helpP').hidden)renderHelp()}
+function openSet(){const g=!!pinGet()&&!UIX.unlocked;$('#setGate').hidden=!g;$('#setBody').hidden=g;$('#pinErr').textContent='';$('#pinIn').value='';setTexts();$('#setP').hidden=false;document.body.style.overflow='hidden';(g?$('#pinIn'):$('#setX')).focus()}
+function renderHelp(){const h=(a,b)=>tr(K(a,b)),k=x=>`<span class="hk">${x}</span>`;
+ $('#helpBody').innerHTML=`<div class="top"><h2>${h('Quick guide','دليل سريع')} <span><button class="btn" data-x="print">${h('Print','اطبع')}</button> <button class="btn" data-x="close">${h('Close','إغلاق')}</button></span></h2></div>
+ <h3>${h('A run','التمرين')}</h3><ol><li>${h('Choose a case (Browse cases), then press Start.','اختر حالة (تصفح الحالات)، ثم اضغط ابدأ.')}</li><li>${h('Listen to each prompt and answer by voice or by tapping an answer. Treat the casualty with the aid bag: pick an item, then tap or drag it onto him.','استمع لكل سؤال وأجب بالصوت أو بالضغط على إجابة. عالج المصاب بحقيبة الإسعاف: اختر أداة ثم اضغط أو اسحبها إليه.')}</li><li>${h('The run ends at handover or death. The score, debrief and after-action report follow.','ينتهي التمرين بالتسليم أو الوفاة. ثم تظهر النتيجة والمراجعة وتقرير ما بعد التمرين.')}</li></ol>
+ <h3>${h('Monitor','جهاز المراقبة')}</h3><p>${h('Connect it from the aid bag (or keep “Show all vital signs” on). Lanes: ECG, pulse oximetry and capnography (EtCO2). Values blink when outside limits; sounds are in Settings. Tap the monitor to enlarge it.','وصّله من حقيبة الإسعاف (أو أبقِ «إظهار كل العلامات الحيوية»). المسارات: تخطيط القلب، والتأكسج، وثاني أكسيد الكربون. تومض القيم خارج الحدود؛ والأصوات في الإعدادات. اضغط على الجهاز لتكبيره.')}</p>
+ <h3>${h('Voice','الصوت')}</h3><p>${h('Say the word on the answer button. Say “repeat” to hear the prompt again. In team mode, answer the leader’s call with “copy”.','قل الكلمة المكتوبة على زر الإجابة. قل «كرر» لسماع السؤال مجدداً. في وضع الفريق، رد على نداء القائد بـ«علم».')}</p>
+ <h3>${h('Keyboard','لوحة المفاتيح')}</h3><p>${k('1')}–${k('9')} ${h('choose an answer','اختر إجابة')} · ${k('Space')} ${h('microphone','الميكروفون')} · ${k('A')}/${k('N')} ${h('yes / no','نعم / لا')} · ${k('S')} ${h('settings','الإعدادات')} · ${k('?')} ${h('this guide','هذا الدليل')} · ${k('Esc')} ${h('close','إغلاق')}</p>
+ <h3>${h('Instructor','المدرب')}</h3><p>${h('Settings → Tools → Instructor link gives a code for the instructor’s phone. From the console the instructor can trigger events (a loosened tourniquet, tension pneumothorax, vomiting, shock, cold, ambush), drive the monitor values live, staged or as a trend, and pause or move the clock on. Settings → Instructor lock sets a PIN.','الإعدادات ← الأدوات ← رابط المدرب يعطي رمزاً لهاتف المدرب. من اللوحة يستطيع المدرب إطلاق أحداث (عاصبة مرتخية، استرواح ضاغط، قيء، صدمة، برد، كمين)، والتحكم بقيم جهاز المراقبة مباشرة أو مُجهّزة أو بشكل تدريجي، وإيقاف الوقت أو تقديمه. الإعدادات ← قفل المدرب يعيّن رمزاً.')}</p>
+ <h3>${h('Settings','الإعدادات')}</h3><p>${h('Training: tier, clock speed, coaching, stress, night. Voice and input: hands-free, push-to-talk or tap; voice and rate. Monitor and display: 3D, vital signs, monitor sound, noise. Tools: results, instructor link, research kit, case editor, team mode, phone check.','التدريب: المستوى، وسرعة الساعة، والتوجيه، والضغط النفسي، والوضع الليلي. الصوت والإدخال: بدون يدين أو اضغط للتحدث أو اللمس؛ الصوت والسرعة. المراقبة والعرض: ثلاثي الأبعاد، والعلامات الحيوية، وصوت المراقبة، والضوضاء. الأدوات: النتائج، ورابط المدرب، وأدوات البحث، ومحرر الحالات، ووضع الفريق، وفحص الهاتف.')}</p>`}
+function uiWire(){
+ try{$('#monSnd').value=localStorage.getItem('march-monsnd')||'off'}catch(e){}
+ $('#monSnd').addEventListener('change',e=>{try{localStorage.setItem('march-monsnd',e.target.value)}catch(err){}if(e.target.value!=='off')beep(660,.05,.08)});
+ $('#setBtn').addEventListener('click',openSet);
+ $('#helpBtn').addEventListener('click',()=>{renderHelp();$('#helpP').hidden=false;document.body.style.overflow='hidden'});
+ $('#helpP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='close')closePk('#helpP');if(b.dataset.x==='print'){document.body.classList.add('phelp');setTimeout(()=>{print();document.body.classList.remove('phelp')},50)}});
+ $('#setP').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.x==='close')return closePk('#setP');
+  if(b.dataset.tool){closePk('#setP');return}
+  if(b.id==='pinGo'){const v=$('#pinIn').value.trim();if(v&&await pinHash(v)===pinGet()){UIX.unlocked=1;openSet()}else{$('#pinErr').textContent=tr(K('Wrong PIN.','رمز خاطئ.'));$('#pinIn').select()}return}
+  if(b.id==='pinSave'){const v=$('#pinSet').value.trim();if(!/^\d{4,8}$/.test(v)){$('#pinTxt').textContent=tr(K('Use 4 to 8 digits.','استخدم من 4 إلى 8 أرقام.'));return}try{localStorage.setItem('march-pin',await pinHash(v))}catch(err){}UIX.unlocked=1;$('#pinSet').value='';setTexts();return}
+  if(b.id==='pinDel'){try{localStorage.removeItem('march-pin')}catch(err){}UIX.unlocked=0;setTexts();return}
+  if(b.id==='pinLock'){UIX.unlocked=0;closePk('#setP');return}});
+ $('#pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pinGo').click()});
+ $('#mon').addEventListener('click',()=>$('#mon').classList.toggle('big'));
+ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;
+  if(e.key==='Escape'){for(const id of ['#setP','#helpP','#instP','#pchk','#aar','#study'])if($(id)&&!$(id).hidden)closePk(id);if($('#mon').classList.contains('big'))$('#mon').classList.remove('big');return}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;const open=[...document.querySelectorAll('.pk')].some(x=>!x.hidden);if(open)return;
+  if(e.key==='?'){e.preventDefault();$('#helpBtn').click()}else if(e.key==='s'||e.key==='S'){if(!(S&&S.pend)){e.preventDefault();openSet()}}});
+ setTexts()}
 function instWire(){
  $('#linkBtn').addEventListener('click',()=>{renderInstP();$('#instP').hidden=false;document.body.style.overflow='hidden'});
  $('#instP').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.x;
@@ -1703,6 +1784,7 @@ const MEAS={h:K('How to measure it','كيف يُقاس'),p:K('A randomised cross
  [K('System','النظام'),K('ASR word error rate at each noise level and in each language, confirmations and say-agains per run, misheard keywords that were accepted','معدل أخطاء التعرف عند كل مستوى ضجيج وفي كل لغة، وعدد التأكيدات وطلبات الإعادة في كل تمرين، والكلمات المسموعة خطأً التي قُبلت')]]};
 function tbl(rows,cols,stack){return `<div class="scroll"><table${stack?' class="stack"':''}>${cols?`<thead><tr>${cols.map(c=>`<th>${tr(c)}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(tr(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function renderStatic(){
+ try{if($('#setBtn'))setTexts()}catch(e){}
  document.querySelectorAll('[data-t]').forEach(el=>{const v=UI[el.dataset.t];if(v)el.textContent=tr(v)});
  {const pb=$('#pickBtn'),rb=$('#resBtn');if(pb)pb.textContent=tr(K('Browse cases','تصفح الحالات'));if(rb)rb.textContent=tr(K('Results','النتائج'));{const so=$('#stress');if(so){const L=[K('Off','إيقاف'),K('Moderate','متوسط'),K('High','عالٍ')];[...so.options].forEach((o,i)=>o.textContent=tr(L[i]))}}{const ib=$('#linkBtn');if(ib)ib.textContent=tr(K('Instructor link','رابط المدرب'));const pc=$('#pchkBtn');if(pc)pc.textContent=tr(K('Phone check','فحص الهاتف'));const sb=$('#studyBtn');if(sb)sb.textContent=tr(K('Research','البحث'));const eb=$('#editBtn');if(eb)eb.textContent=tr(K('Case editor','محرر الحالات'));const tb=$('#teamBtn');if(tb)tb.textContent=tr(K('Team','الفريق'))}if($('#teamP')&&!$('#teamP').hidden)renderTeamP();if(typeof renderTeamBar==='function')renderTeamBar();if($('#editor')&&!$('#editor').hidden)renderEditor();if($('#study')&&!$('#study').hidden)renderStudy();if($('#pchk')&&!$('#pchk').hidden)renderPchk();if(!$('#instP').hidden)renderInstP();if(!$('#console').hidden)renderConsole();if(pb&&!$('#picker').hidden)renderPicker();if(rb&&!$('#results').hidden)renderResults()}
  $('#scn').innerHTML=Object.entries(SCN).map(([k,s])=>`<option value="${k}"${S&&S.k===k?' selected':''}>${esc(tr(s.name))}</option>`).join('');
@@ -2010,7 +2092,7 @@ function micCheck(){
 $('#mcheck').addEventListener('click',micCheck);
 $('#diag').addEventListener('click',async e=>{if(e.target.id==='dgX')$('#diag').hidden=true;if(e.target.id==='dgCopy'){try{await navigator.clipboard.writeText($('#diag pre').textContent);e.target.textContent=tr(UI.copied)}catch(err){e.target.textContent=tr(UI.copyNo)}}});
 window.marchDebug={S:()=>S,N,adv:s=>{advance(s);renderLive()}};
-window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,TEAM,teamAck,suggest:w=>{const s=suggest(w);return {list:s.list,due:[...s.dueSet],unlocked:s.unlocked,next:s.next}},STR,showRadio,projLoss:d=>{const c=buildCase(d),f=c.scn.f,inter=(f.internal||0)*.7*(f.binder?.4:1),limbsR=(f.limbs||[]).reduce((a,l)=>a+l.r,0)*(c.scn.start==='cuf_start'?40:90),jR=f.junc?(f.jr||.0035)*120:0;return (f.lost0+limbsR+jR+inter*2100-(f.shock?1:0))/5*100},buildCase,get CUSTOM(){return CUSTOM},installCustom,get STUDY(){return STUDY},studyCSV,QA,QB,susScore,openAAR,get AAR(){return AAR},PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
+window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,vit:dispPhys,nextUnre,pct,TEAM,teamAck,suggest:w=>{const s=suggest(w);return {list:s.list,due:[...s.dueSet],unlocked:s.unlocked,next:s.next}},STR,showRadio,projLoss:d=>{const c=buildCase(d),f=c.scn.f,inter=(f.internal||0)*.7*(f.binder?.4:1),limbsR=(f.limbs||[]).reduce((a,l)=>a+l.r,0)*(c.scn.start==='cuf_start'?40:90),jR=f.junc?(f.jr||.0035)*120:0;return (f.lost0+limbsR+jR+inter*2100-(f.shock?1:0))/5*100},buildCase,get CUSTOM(){return CUSTOM},installCustom,get STUDY(){return STUDY},studyCSV,QA,QB,susScore,openAAR,get AAR(){return AAR},PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
 /* install + offline */
 let deferred=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -2028,7 +2110,7 @@ $('#pads').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b)r
 $('#run').addEventListener('click',()=>{if(S.run){S.run=false;conv=false;stopRec();clearTimeout(repT);runLbl();micUI();try{speechSynthesis.cancel()}catch(e){}}else{beep(1,.01,.001);start()}});
 let rsT=0;$('#reset').addEventListener('click',()=>{const b=$('#reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent=tr(K('Tap again to reset','اضغط مجدداً للبدء من جديد'));clearTimeout(rsT);rsT=setTimeout(()=>{delete b.dataset.arm;b.textContent=tr(UI.reset)},3000);return}delete b.dataset.arm;clearTimeout(rsT);b.textContent=tr(UI.reset);conv=false;stopRec();clearTimeout(repT);try{speechSynthesis.cancel()}catch(e){}newRun()});
 $('#scn').addEventListener('change',()=>{newRun();if(TEAM.role==='host')setTimeout(()=>teamPub(1),50)});
-pickerWire();instWire();pchkWire();aarWire();studyWire();editorWire();stressWire();teamWire();
+pickerWire();uiWire();instWire();pchkWire();aarWire();studyWire();editorWire();stressWire();teamWire();
 $('#noise').addEventListener('input',()=>{$('#nz').textContent=$('#noise').value+' dB';$('#asrq').textContent=tr(UI.asr)+' '+Math.round(pErr()*100)+'%'});
 $('#train').addEventListener('change',()=>render());
 $('#vis3d').addEventListener('change',()=>{document.body.classList.toggle('vis-off',!$('#vis3d').checked);renderLive()});$('#showVit').addEventListener('change',()=>{try{localStorage.setItem('march-showvit',$('#showVit').checked?'1':'0')}catch(e){}renderLive()});

@@ -205,3 +205,12 @@ Settings → **Stress**: *Off*, *Moderate* or *High*.
 - If the second phone drops out, the lead taps **Take over** and carries on alone.
 
 Both phones need internet; messages use the same relay as the instructor link.
+
+## Screen layout, settings and monitor (reorganized after DART Sim)
+- **Session bar** under the device: scenario, Browse cases, Start/Pause, Reset, **⚙ Settings** and **?** (quick guide). Everything else moved into Settings, grouped as Training, Voice and input, Monitor and display, Tools (results, instructor link, research kit, case editor, team mode, phone check) and Instructor lock.
+- **Instructor lock:** Settings → Instructor lock sets a 4–8 digit PIN (stored only as a hash on the device). Trainees can still pick cases, start and reset; opening Settings asks for the PIN. "Lock now" re-locks; "Remove PIN" clears it.
+- **Monitor:** ECG, pulse-oximetry and capnography (EtCO2) lanes. Values blink red outside the limits (HR <50 or >130, systolic <90, SpO2 <90, RR <8 or >30, EtCO2 <25 or >50, temperature <35°). Tap the monitor to enlarge it; tap again or press Esc to shrink.
+- **Monitor sound** (Settings → Monitor and display): Off (default), Alarms, or Pulse tone + alarms. The pulse tone drops in pitch as saturation falls. Sounds play only while a run is going.
+- **Instructor console → Monitor:** the instructor sets HR, systolic BP, SpO2, RR, EtCO2 and temperature with − / + or by typing. *Live* sends each change at once; *Staged* collects changes until "Send changes". "Change over" ramps the values over 15 s to 2 min. "Back to physiology" hands the monitor back to the model. These overrides change only what the trainee sees (monitor and vital-signs card), not the physiology or the score; use the events above them to change the casualty. Each override is logged in the run for the debrief.
+- **Tablet landscape** (≥1000 px wide): the 3D casualty and monitor sit on the left and the voice device on the right, so both are visible without scrolling.
+- **Keyboard:** 1–9 answer, Space microphone, A/N yes/no, S settings, ? guide, Esc close. The quick guide has a Print button.
