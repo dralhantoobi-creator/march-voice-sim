@@ -187,3 +187,10 @@ Settings → **Stress**: *Off*, *Moderate* or *High*.
 - **Radio interruptions** (High): the platoon leader asks how long until the casualty can move; answer *wait, out* or *five minutes* by voice or tap, without losing your place.
 
 **Night (red light)** darkens the scene and the screen to red, as under a red head-torch. The after-action report records the stress level, night mode, slow decisions and radio answers. Scores are not changed by stress mode.
+
+## What to train next (spaced repetition)
+
+**Browse cases** opens with up to three **Suggested next** cases for the trainee whose name is entered, and **Results** shows the same for the selected trainee:
+- **Review due**: a case scored under 85 comes back the next day; a case scored 85 or more comes back after 3, 7, 14, 30 and then 60 days while the scores stay high. Cards in the list are marked *review due*.
+- **Weak area**: a new case in the category with the lowest mean score.
+- **New**: the next case in a category not tried yet, at the trainee's level. Intermediate suggestions start after three basic cases scored 85 or more, advanced after three intermediate ones. Every case can still be chosen at any time.

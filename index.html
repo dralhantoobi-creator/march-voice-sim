@@ -1008,9 +1008,10 @@ function renderPicker(){const el=$('#picker'),w=who(),q=PK.q.trim().toLowerCase(
  <div class="chips">${[['',K('All levels','كل المستويات')],['B',LVNAME.B],['I',LVNAME.I],['A',LVNAME.A]].map(([v,l])=>`<button class="chip" data-lv="${v}" aria-pressed="${PK.lv===v}">${tr(l)}</button>`).join('')}
  <button class="chip" data-todo="1" aria-pressed="${!!PK.todo}">${tr(K('Not yet done','لم تُنجز بعد'))}</button></div>
  <div style="flex:1 1 100%;font-size:14px;color:var(--mut)">${tr([`${done} of ${Object.keys(SCN).length} cases completed${w?' by '+esc(w):''}.`,`أُنجزت ${done} من ${Object.keys(SCN).length} حالة${w?' بواسطة '+esc(w):''}.`])}</div></div>`;
+ if(!q&&!PK.lv&&!PK.todo)out+=suggestHTML(w);const dueS=suggest(w).dueSet;
  for(const [g,gn] of CGROUPS){const ks=keys.filter(k=>g.includes(codeOf(k)[0])).sort((a,b)=>codeNum(codeOf(a))-codeNum(codeOf(b)));if(!ks.length)continue;
   out+=`<h3>${tr(gn)}</h3><div class="cards">`+ks.map(k=>{const s=SCN[k],c=CASEMETA[k]||[],b=best(k,w),ph=/^cuf|^m1_/.test(s.start)?K('Starts under fire','يبدأ تحت النيران'):K('Starts in field care','يبدأ في الرعاية الميدانية');
-   return `<button class="cc${S&&S.k===k?' on':''}" data-k="${k}"><b>${esc(tr(s.name))}</b><span class="meta">${c.map(x=>`<span class="code">${x}</span>`).join('')}<span>${tr(LVNAME[LIBLV[c[0]]]||K('',''))}</span><span>· ${tr(ph)}</span>${b!=null?`<span class="best" style="background:${scoreCol(b)}">${b}</span>`:''}</span></button>`}).join('')+`</div>`}
+   return `<button class="cc${S&&S.k===k?' on':''}" data-k="${k}"><b>${esc(tr(s.name))}</b><span class="meta">${c.map(x=>`<span class="code">${x}</span>`).join('')}<span>${tr(LVNAME[LIBLV[c[0]]]||K('',''))}</span><span>· ${tr(ph)}</span>${dueS.has(k)?`<span style="color:var(--amb);font-weight:700">${tr(K('review due','مراجعة مستحقة'))}</span>`:''}${b!=null?`<span class="best" style="background:${scoreCol(b)}">${b}</span>`:''}</span></button>`}).join('')+`</div>`}
  if(!keys.length)out+=`<p style="margin-top:20px">${tr(K('No cases match.','لا توجد حالات مطابقة.'))}</p>`;
  el.innerHTML=out}
 function openPicker(){renderPicker();$('#picker').hidden=false;document.body.style.overflow='hidden'}
@@ -1027,7 +1028,7 @@ function renderResults(){const el=$('#results'),people=[...new Set(RES.map(x=>x.
  <label>${tr(K('Trainee','المتدرب'))} <select id="rvWho"><option value="*"${RV.who==='*'?' selected':''}>${tr(K('Everyone','الجميع'))}</option>${people.map(p=>`<option value="${esc(p)}"${RV.who===p?' selected':''}>${esc(nm(p))}</option>`).join('')}</select></label>
  <button class="btn" data-x="csv">${tr(K('Export CSV','تصدير CSV'))}</button><button class="btn" data-x="clr">${tr(RV.clr?K('Tap again to delete all','اضغط مرة أخرى لحذف الكل'):K('Clear all','مسح الكل'))}</button></div>
  <div class="sum"><div>${tr(K('Runs scored','محاولات مقيّمة'))}<b>${n}</b></div><div>${tr(K('Mean score','متوسط الدرجة'))}<b>${n?mean:'–'}</b></div><div>${tr(K('Cases done','الحالات المنجزة'))}<b>${cases}/${Object.keys(SCN).length}</b></div><div>${tr(K('Casualty died','وفاة المصاب'))}<b>${died}</b></div></div>
- ${Object.keys(weak).length?`<h3>${tr(K('By category','حسب الفئة'))}</h3><table><tr><th>${tr(K('Category','الفئة'))}</th><th>${tr(K('Runs','المحاولات'))}</th><th>${tr(K('Mean','المتوسط'))}</th></tr>${CGROUPS.filter(([g])=>weak[g]).map(([g,gn])=>{const a=weak[g],m=Math.round(a.reduce((s,v)=>s+v,0)/a.length);return `<tr><td>${tr(gn)}</td><td>${a.length}</td><td style="color:${scoreCol(m)};font-weight:700">${m}</td></tr>`}).join('')}</table>`:''}
+ ${RV.who!=='*'?`<div id="rvSug">${suggestHTML(RV.who,1)}</div>`:''}${Object.keys(weak).length?`<h3>${tr(K('By category','حسب الفئة'))}</h3><table><tr><th>${tr(K('Category','الفئة'))}</th><th>${tr(K('Runs','المحاولات'))}</th><th>${tr(K('Mean','المتوسط'))}</th></tr>${CGROUPS.filter(([g])=>weak[g]).map(([g,gn])=>{const a=weak[g],m=Math.round(a.reduce((s,v)=>s+v,0)/a.length);return `<tr><td>${tr(gn)}</td><td>${a.length}</td><td style="color:${scoreCol(m)};font-weight:700">${m}</td></tr>`}).join('')}</table>`:''}
  <h3>${tr(K('Recent runs','آخر المحاولات'))}</h3>${n?`<div class="scroll"><table><tr><th>${tr(K('When','الوقت'))}</th>${RV.who==='*'?`<th>${tr(K('Trainee','المتدرب'))}</th>`:''}<th>${tr(K('Case','الحالة'))}</th><th>${tr(K('Score','الدرجة'))}</th></tr>${rows.slice(-60).reverse().map(x=>`<tr><td>${new Date(x.t).toLocaleString(LANG==='ar'?'ar-AE':'en-GB',{dateStyle:'short',timeStyle:'short'})}</td>${RV.who==='*'?`<td>${esc(nm(x.who))}</td>`:''}<td><span class="code" style="font:700 12px var(--cond)">${x.code}</span> ${esc(tr((SCN[x.k]||{name:[x.k,x.k]}).name))}</td><td style="color:${scoreCol(x.score)};font-weight:700">${x.score}${x.dead?' ✝':''}${AAR[x.id]?` <button class="btn" data-aar="${x.id}" style="min-height:32px;font-size:13px">${tr(K('Report','التقرير'))}</button>`:''}</td></tr>`).join('')}</table></div>`:`<p>${tr(K('No scored runs yet. Finish a case with training mode on.','لا توجد محاولات مقيّمة بعد. أنهِ حالة مع تفعيل وضع التدريب.'))}</p>`}`}
 function openResults(){RV.clr=0;renderResults();$('#results').hidden=false;document.body.style.overflow='hidden'}
 
@@ -1453,6 +1454,33 @@ function stressWire(){
  document.addEventListener('click',e=>{const b=e.target.closest('[data-rd]');if(b)radioAnswer(b.dataset.rd)});
  setInterval(stressTick,250)}
 
+
+// ---------- spaced repetition: what to train next ----------
+const DAY=864e5,IVL=[3,7,14,30,60];
+function caseHist(w){const by={};for(const x of RES){if(w&&x.who!==w)continue;if(!SCN[x.k])continue;(by[x.k]=by[x.k]||[]).push(x)}for(const k in by)by[k].sort((a,b)=>a.t-b.t);return by}
+function reviewInfo(xs){const last=xs[xs.length-1];let streak=0;for(let i=xs.length-1;i>=0&&xs[i].score>=85;i--)streak++;const ivl=last.score<85?1:IVL[Math.min(streak-1,IVL.length-1)];return {last,streak,ivl,dueAt:last.t+ivl*DAY,due:Date.now()>=last.t+ivl*DAY,best:Math.max(...xs.map(x=>x.score))}}
+function suggest(w){const by=caseHist(w),now=Date.now(),lv=k=>LIBLV[codeOf(k)]||'I',grp=k=>(CGROUPS.find(([g])=>g!=='U'&&g.includes(codeOf(k)[0]))||[])[0];
+ const lib=Object.keys(SCN).filter(k=>!k.startsWith('u_'));const done=Object.keys(by);
+ const good=l=>new Set(done.filter(k=>lv(k)===l&&reviewInfo(by[k]).best>=85)).size;
+ const unlocked=new Set(['B']);if(good('B')>=3||done.some(k=>lv(k)==='I'))unlocked.add('I');if(good('I')>=3||done.some(k=>lv(k)==='A'))unlocked.add('A');
+ const out=[],add=(k,kind,why)=>{if(k&&!out.some(o=>o.k===k)&&out.length<3)out.push({k,kind,why})};
+ const due=done.map(k=>({k,...reviewInfo(by[k])})).filter(x=>x.due).sort((a,b)=>(a.last.score-b.last.score)||(a.dueAt-b.dueAt));
+ for(const d of due.slice(0,2))add(d.k,'due',d.last.score<85?[`Last score ${d.last.score} — try it again`,`آخر درجة ${d.last.score} — أعد المحاولة`]:[`Scored ${d.last.score}; review now to keep it (every ${d.ivl} days)`,`الدرجة ${d.last.score}؛ راجعها الآن للحفاظ عليها (كل ${d.ivl} أيام)`]);
+ const gs=CGROUPS.filter(([g])=>g!=='U').map(([g,gn])=>{const ks=done.filter(k=>grp(k)===g);const m=ks.length?ks.reduce((a,k)=>a+by[k][by[k].length-1].score,0)/ks.length:null;return {g,gn,m,n:ks.length}});
+ const weak=gs.filter(x=>x.m!=null&&x.m<85).sort((a,b)=>a.m-b.m)[0];
+ const fresh=g=>lib.filter(k=>grp(k)===g&&!by[k]&&unlocked.has(lv(k))).sort((a,b)=>'BIA'.indexOf(lv(a))-'BIA'.indexOf(lv(b))||codeNum(codeOf(a))-codeNum(codeOf(b)))[0];
+ if(weak)add(fresh(weak.g)||due.find(d=>grp(d.k)===weak.g)&&due.find(d=>grp(d.k)===weak.g).k,'weak',[`Your weakest area: ${weak.gn[0]} (mean ${Math.round(weak.m)})`,`أضعف مجال لديك: ${weak.gn[1]} (المتوسط ${Math.round(weak.m)})`]);
+ const top=unlocked.has('A')?'A':unlocked.has('I')?'I':'B';
+ const untried=gs.slice().sort((a,b)=>a.n-b.n);
+ for(const x of untried){if(out.length>=3)break;const k=lib.filter(k=>grp(k)===x.g&&!by[k]&&lv(k)===top).sort((a,b)=>codeNum(codeOf(a))-codeNum(codeOf(b)))[0]||fresh(x.g);
+  if(k)add(k,'new',x.n?[`Next ${LVNAME[lv(k)][0].toLowerCase()} case in ${x.gn[0]}`,`الحالة التالية (${LVNAME[lv(k)][1]}) في ${x.gn[1]}`]:[`Not tried yet: ${x.gn[0]}`,`لم تُجرَّب بعد: ${x.gn[1]}`])}
+ const nextLv=!unlocked.has('I')?['I',3-good('B')]:!unlocked.has('A')?['A',3-good('I')]:null;
+ return {list:out,dueSet:new Set(due.map(d=>d.k)),unlocked:[...unlocked],next:nextLv}}
+function suggestHTML(w,compact){const s=suggest(w);if(!s.list.length)return '';
+ const kindLbl={due:K('Review due','مراجعة مستحقة'),weak:K('Weak area','مجال ضعيف'),new:K('New','جديدة')};
+ return `<h3>${tr(K('Suggested next','المقترح التالي'))}${w?' — '+esc(w):''}</h3><div class="cards">${s.list.map(x=>{const sc=SCN[x.k];return `<button class="cc" data-k="${x.k}" data-sg="1" style="border-color:${x.kind==='due'?'var(--amb)':x.kind==='weak'?'var(--red)':'var(--line)'}"><b>${esc(tr(sc.name))}</b><span class="meta"><span class="code">${codeOf(x.k)}</span><span>${tr(kindLbl[x.kind])}</span></span><span style="font-size:13.5px">${esc(tr(x.why))}</span></button>`}).join('')}</div>
+ ${s.next&&!compact?`<p class="note">${tr(s.next[0]==='I'?[`Intermediate cases unlock after ${Math.max(0,s.next[1])} more basic case${s.next[1]===1?'':'s'} scored 85 or more.`,`تُفتح الحالات المتوسطة بعد ${Math.max(0,s.next[1])} حالة أساسية أخرى بدرجة 85 أو أكثر.`]:[`Advanced cases unlock after ${Math.max(0,s.next[1])} more intermediate case${s.next[1]===1?'':'s'} scored 85 or more.`,`تُفتح الحالات المتقدمة بعد ${Math.max(0,s.next[1])} حالة متوسطة أخرى بدرجة 85 أو أكثر.`])} ${tr(K('All cases stay open to choose.','تبقى كل الحالات متاحة للاختيار.'))}</p>`:''}`}
+
 function pickerWire(){
  $('#pickBtn').addEventListener('click',openPicker);$('#resBtn').addEventListener('click',openResults);
  $('#picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1463,6 +1491,7 @@ function pickerWire(){
  $('#picker').addEventListener('input',e=>{if(e.target.id==='pkQ'){PK.q=e.target.value;const pos=e.target.selectionStart;renderPicker();const i=$('#pkQ');i.focus();try{i.setSelectionRange(pos,pos)}catch(err){}}
   if(e.target.id==='pkWho'){try{localStorage.setItem('march-trainee',e.target.value.trim())}catch(err){}}});
  $('#picker').addEventListener('change',e=>{if(e.target.id==='pkWho')renderPicker()});
+ $('#results').addEventListener('click',e=>{const c=e.target.closest('[data-sg]');if(c){closePk('#results');const s=$('#scn');s.value=c.dataset.k;s.dispatchEvent(new Event('change'));showCase()}});
  $('#results').addEventListener('change',e=>{if(e.target.id==='rvWho'){RV.who=e.target.value;RV.clr=0;renderResults()}});
  $('#results').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.x==='close')return closePk('#results');
@@ -1924,7 +1953,7 @@ function micCheck(){
 $('#mcheck').addEventListener('click',micCheck);
 $('#diag').addEventListener('click',async e=>{if(e.target.id==='dgX')$('#diag').hidden=true;if(e.target.id==='dgCopy'){try{await navigator.clipboard.writeText($('#diag pre').textContent);e.target.textContent=tr(UI.copied)}catch(err){e.target.textContent=tr(UI.copyNo)}}});
 window.marchDebug={S:()=>S,N,adv:s=>{advance(s);renderLive()}};
-window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,STR,showRadio,projLoss:d=>{const c=buildCase(d),f=c.scn.f,inter=(f.internal||0)*.7*(f.binder?.4:1),limbsR=(f.limbs||[]).reduce((a,l)=>a+l.r,0)*(c.scn.start==='cuf_start'?40:90),jR=f.junc?(f.jr||.0035)*120:0;return (f.lost0+limbsR+jR+inter*2100-(f.shock?1:0))/5*100},buildCase,get CUSTOM(){return CUSTOM},installCustom,get STUDY(){return STUDY},studyCSV,QA,QB,susScore,openAAR,get AAR(){return AAR},PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
+window.MARCH={get S(){return S},get LANG(){return LANG},N,K,J,tr,fmt,hm,esc,flag,log,speak,commit,render,renderLive,readback,start,beep,tensionActive,bleeding,shockActive,vitals,phys,nextUnre,pct,suggest:w=>{const s=suggest(w);return {list:s.list,due:[...s.dueSet],unlocked:s.unlocked,next:s.next}},STR,showRadio,projLoss:d=>{const c=buildCase(d),f=c.scn.f,inter=(f.internal||0)*.7*(f.binder?.4:1),limbsR=(f.limbs||[]).reduce((a,l)=>a+l.r,0)*(c.scn.start==='cuf_start'?40:90),jR=f.junc?(f.jr||.0035)*120:0;return (f.lost0+limbsR+jR+inter*2100-(f.shock?1:0))/5*100},buildCase,get CUSTOM(){return CUSTOM},installCustom,get STUDY(){return STUDY},studyCSV,QA,QB,susScore,openAAR,get AAR(){return AAR},PC,runPchk,applyInstr,LINK,oVit,get RES(){return RES},resultsCSV,openPicker,o2Needed,txaInd,canSwallow,limbs,bleedingLimbs,LIMBNM,limbBleedingId:id=>{const l=limbs().find(x=>x.id===id);return !!(l&&limbBleeding(l))},clearPend:()=>{if(S.pend){S.pend=null;render()}}};
 /* install + offline */
 let deferred=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
