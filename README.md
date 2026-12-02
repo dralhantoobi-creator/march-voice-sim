@@ -178,3 +178,12 @@ Before using it in a study: review the 20 knowledge items for content validity a
 **Case editor** lets an instructor build a new case without code, from the same building blocks as the library: title and story (English, optional Arabic), level, start (under fire or in field care), time since injury, blood already lost; up to four bleeding limbs (gunshot, amputation above or below the joint, near amputation, open fracture; slow, moderate or fast), tourniquet failure, a buddy tourniquet already on; a junctional wound (groin, neck, armpit); airway state; chest injury (open wound with or without tension after a set time, exit wound, tension without a wound, flail); internal bleeding, abdominal wound, pelvic fracture, evisceration; head injury (moderate, severe, herniation, penetrating), eye injuries, blunt mechanism with or without spine restriction; burns, smoke, circumferential burn; wet, cold-water or heat environment; closed fracture and pain.
 
 The editor shows what the trainee will face, what the case will score, and warns when the casualty is likely to bleed to death even with perfect care. Saved cases run with the full physiology, voice, 3D casualty, scoring and after-action report, and appear under **Your cases** in Browse cases. **Share** sends a link that adds the case on another phone; **Save file** and **Import case file** move cases as files.
+
+## Stress inoculation
+
+Settings → **Stress**: *Off*, *Moderate* or *High*.
+- **Battle sounds** made on the phone (no downloads): small-arms bursts and explosions under fire, sporadic fire and radio traffic in field care, rotor noise in evacuation. They drop to 30% while the app is listening or speaking so prompts and recognition still work; headphones help. Explosions vibrate the phone where supported.
+- **Decision timer**: a bar under the prompt (care under fire 15 s, otherwise 30 s; High 10 s and 20 s). When it runs out the app says *Decide now!* and counts a slow decision.
+- **Radio interruptions** (High): the platoon leader asks how long until the casualty can move; answer *wait, out* or *five minutes* by voice or tap, without losing your place.
+
+**Night (red light)** darkens the scene and the screen to red, as under a red head-torch. The after-action report records the stress level, night mode, slow decisions and radio answers. Scores are not changed by stress mode.
