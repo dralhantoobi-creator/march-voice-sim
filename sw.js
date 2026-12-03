@@ -1,5 +1,5 @@
 // MARCH Voice Simulator service worker. Bump VERSION whenever you change any file.
-const VERSION = 'march-v30';
+const VERSION = 'march-v31';
 const CORE = ['./', './index.html', './visual.js', './vendor/three.min.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -16,8 +16,14 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // App pages: network first so updates arrive, cache when offline.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
-      .catch(() => caches.match('./index.html')));
+    // Weak signal in the field: wait at most 2.5 s for the network, then open from the cache (the update still lands for next time).
+    const net = fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); } return r; });
+    e.respondWith(caches.match('./index.html').then(hit => {
+      if (!hit) return net.catch(() => Response.error());
+      const slow = new Promise(res => setTimeout(() => res(hit), 2500));
+      return Promise.race([net.catch(() => hit), slow]);
+    }));
+    e.waitUntil(net.catch(() => {}));
     return;
   }
   // Fonts and own files: cache first, refresh in the background.

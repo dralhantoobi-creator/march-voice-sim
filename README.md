@@ -231,3 +231,11 @@ Settings → Training → Tier: **Tier 1 All Service Members**, **Tier 2 Combat 
 - **Tactical evacuation care:** aircraft cabin with red light, rotor and turbine noise, vibration and lamp flicker, blue-green theme.
 - **Casualty:** breathing sounds follow his airway and breathing (snoring when obstructed, gurgling with vomit, rapid shallow breaths with tension or a high breathing rate). He groans when in pain and sometimes speaks: "I'm hit!", "I can't see!", "Mama!" for the child, "Where are you taking me?" in the aircraft. His lines appear as a speech bubble and in the log, and avoid answer keywords.
 - **Settings → Monitor and display → Scene sound:** Off, On (default) or Loud. Stress mode raises the rate of fire and blasts. All sound drops to about a quarter while the app listens or speaks.
+
+## Performance and battery
+- The 3D view draws about 8 frames a second when nothing is happening (before Start or while paused), 30 during a run, and full speed only while you drag, zoom or the camera is moving or shaking.
+- Per-case labels, scenery materials and textures are released when you change case, so long sessions don't build up graphics memory.
+- The vital-signs card, wound list and timer bars are rewritten only when their content changes.
+- Scene sound stops, and its audio engine suspends, whenever the app is in the background.
+- Opening the app waits at most 2.5 s for the network, then starts from the offline copy; the update downloads in the background for next time.
+- Fonts load without blocking the first screen.

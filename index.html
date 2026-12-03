@@ -4,7 +4,7 @@
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MARCH">
 <title>MARCH voice simulator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: terse, clinical, field-manual; every word earns its place under fire, in either language
    IDEA: a ruggedised medic handheld lying on a DD1380 casualty card
@@ -987,17 +987,18 @@ function wounds(){if(TEAM.role==='partner'&&TEAM.st)return TEAM.st.w;
  return w;
 }
 function renderAlert(){const a=S.alert,el=$('#alr');if(a&&a.sev!=='critical'&&Date.now()-a.at>8000)S.alert=null;if(!S.alert){el.hidden=true;return}el.hidden=false;el.className='alr '+S.alert.sev;el.textContent=tr(S.alert.msg)}
+const HC={};function $h(sel){return HC[sel]||(HC[sel]={set innerHTML(h){const e=$(sel);if(e&&e._h!==h){e.innerHTML=h;e._h=h}}})}
 function renderLive(){
  $('#clk').textContent=fmt(S.t);renderAlert();
  const n=N[S.node];$('#dyn').textContent=S.pend?'':[tr(n.dyn?n.dyn():''),tierNote(S.node)].filter(Boolean).join(' ');
- const hid=$('#vis3d').checked&&!$('#showVit').checked,seen=S.seen||{},mon=S.mon||0;$('#vit').innerHTML=vitals().map(([l,v,b,k])=>hid&&!seen[k]&&!(mon>=2||(mon>=1&&(k==='spo2'||k==='hr')))?`<div title="${esc(tr(K('Hidden in realistic assessment: use the pulse-ox, stethoscope, torch or monitor from the bag, or tick “Show all vital signs”.','مخفية في التقييم الواقعي: استخدم مقياس التأكسج أو السماعة أو المصباح أو جهاز المراقبة من الحقيبة، أو فعّل “إظهار كل العلامات الحيوية”.')))}"><b>—</b><span>${esc(tr(l))} · ${tr(K('measure with the bag','قِس بأدوات الحقيبة'))}</span></div>`:`<div class="${b?'bad':''}"><b>${esc(tr(v))}</b><span>${esc(tr(l))}</span></div>`).join('');
- $('#wounds').innerHTML=wounds().map(x=>`<li>${esc(tr(x))}</li>`).join('');
+ const hid=$('#vis3d').checked&&!$('#showVit').checked,seen=S.seen||{},mon=S.mon||0;$h('#vit').innerHTML=vitals().map(([l,v,b,k])=>hid&&!seen[k]&&!(mon>=2||(mon>=1&&(k==='spo2'||k==='hr')))?`<div title="${esc(tr(K('Hidden in realistic assessment: use the pulse-ox, stethoscope, torch or monitor from the bag, or tick “Show all vital signs”.','مخفية في التقييم الواقعي: استخدم مقياس التأكسج أو السماعة أو المصباح أو جهاز المراقبة من الحقيبة، أو فعّل “إظهار كل العلامات الحيوية”.')))}"><b>—</b><span>${esc(tr(l))} · ${tr(K('measure with the bag','قِس بأدوات الحقيبة'))}</span></div>`:`<div class="${b?'bad':''}"><b>${esc(tr(v))}</b><span>${esc(tr(l))}</span></div>`).join('');
+ $h('#wounds').innerHTML=wounds().map(x=>`<li>${esc(tr(x))}</li>`).join('');
  const rows=[];
  for(const q of S.tqs){const a=tqAge(q);rows.push(`<div class="tm"><span>${tr(K('Tourniquet','العاصبة'))} ${q.n}</span><div class="bar tq"><i style="width:${clamp(a/28800*100,0,100)}%"></i></div><em>${q.conv?tr(K('converted','حُوّلت')):hm(a)}${q.re&&!q.conv?' · '+tr(K('reassessed','أُعيد تقييمها')):!q.conv&&a>=6300?' · '+tr(K('due','مستحقة')):''}</em></div>`)}
  if(S.press!=null&&!S.jctl){const r=Math.max(0,180-(S.t-S.press));rows.push(`<div class="tm"><span>${tr(K('Pressure','الضغط'))}</span><div class="bar"><i style="width:${(180-r)/1.8}%"></i></div><em>${r?fmt(r):tr(K('done','اكتمل'))}</em></div>`)}
  if(S.seal){const iv=S.seal.v?300:120,r=Math.max(0,iv-(S.t-S.seal.last));rows.push(`<div class="tm"><span>${tr(K('Seal check','فحص اللاصقة'))}</span><div class="bar"><i style="width:${(iv-r)/iv*100}%"></i></div><em>${fmt(r)}</em></div>`)}
  rows.push(`<div class="tm"><span>${tr(K('TXA window','نافذة TXA'))}</span><div class="bar"><i style="width:${clamp(S.t/10800*100,0,100)}%"></i></div><em>${S.txa!=null?tr(K('given','أُعطي'))+' '+fmt(S.txa):S.t>10800?tr(K('closed','مغلقة')):fmt(10800-S.t)+' '+tr(K('left','متبقٍ'))}</em></div>`);
- $('#tms').innerHTML=rows.join('');
+ $h('#tms').innerHTML=rows.join('');
 }
 function render(){
  const n=N[S.node];setTimeout(teamPads,0);
@@ -1636,7 +1637,7 @@ function casLine(){if(!S||!S.ph||S.ph.dead||inArrest()||SCE.snd==='off'||!$('#vo
 function speakCas(line){try{const ss=window.speechSynthesis;if(!ss)return;const txt=tr(line),v=pickVoice(),u=new SpeechSynthesisUtterance(txt);u.lang=v?v.lang:(LANG==='ar'?'ar-SA':'en-US');if(v)u.voice=v;u.rate=Math.min(1.3,vRate()*1.08);u.pitch=S.f.child?1.7:.6;casEcho=nrm(txt);ss.speak(u)}catch(e){}
  log('SYS',[`Casualty: “${line[0]}”`,`المصاب: «${line[1]}»`]);const b=$('#casSay');if(b){b.textContent='“'+tr(line)+'”';b.hidden=false;clearTimeout(b._t);b._t=setTimeout(()=>{b.hidden=true},4500)}}
 function sceneTick(){if(!S)return;const live=S.run&&!(S.ph&&S.ph.dead)&&!S.done;document.body.dataset.phase=live||S.tierAt!=null?S.phase:'';
- const now=Date.now();if(now-SCE.last<1000)return;SCE.last=now;const env=envOf(S.k);document.body.dataset.env=env;
+ const now=Date.now();if(document.hidden||now-SCE.last<1000)return;SCE.last=now;const env=envOf(S.k);document.body.dataset.env=env;
  {const pc=$('#phChip');if(pc){const nm={CUF:K('CARE UNDER FIRE','الرعاية تحت النيران'),TFC:K('TACTICAL FIELD CARE','الرعاية الميدانية التكتيكية'),TACEVAC:K('TACTICAL EVACUATION CARE','رعاية الإخلاء التكتيكي')}[S.phase];pc.hidden=!nm||!(live||S.tierAt!=null);if(nm)pc.textContent=tr(nm)+' · '+tr(ENVN[env])+' · '+tr(TIERS[tierCode()].s)}}
  const vol=SCE.snd==='off'?0:SCE.snd==='loud'?.75:.4,stressF=STR.lvl==='high'?2.4:STR.lvl==='mod'?1.6:1;
  const audible=!!(vol||STR.lvl!=='off');
@@ -1653,6 +1654,7 @@ function sceneFx(fct,snd){const r=Math.random(),ph=S.phase,env=envOf(S.k),A=snd&
  else if(ph==='TFC'){if(r<.05*fct){fx('burst',{near:false});if(A)sndBurst(false)}if(Math.random()<.006*fct){fx('blast',{far:1});if(A)sndBlast()}if(A&&Math.random()<.025*fct)sndRadio()}
  else if(ph==='TACEVAC'){if(A&&Math.random()<.02*fct)sndRadio()}
  if(A&&(env==='fire'||env==='road')&&ph!=='TACEVAC')sndCrackle(env==='fire'?6:2);if(A&&env==='woodland'&&ph!=='CUF'&&Math.random()<.06)sndBird()}
+document.addEventListener('visibilitychange',()=>{try{if(!STR.ac)return;if(document.hidden){bedStop();STR.ac.suspend()}else if(S&&S.run)STR.ac.resume()}catch(e){}});
 function sceneWire(){const sel=$('#sceneSnd');if(!sel)return;sel.value=SCE.snd;sel.addEventListener('change',()=>{SCE.snd=sel.value;try{localStorage.setItem('march-scenesnd',SCE.snd)}catch(e){}if(SCE.snd!=='off'){const ac=stressAC();if(ac&&ac.state!=='running')ac.resume()}})}
 function stressWire(){
  const sel=$('#stress'),nt=$('#night');if(sel){sel.value=STR.lvl;sel.addEventListener('change',()=>{STR.lvl=sel.value;try{localStorage.setItem('march-stress',STR.lvl)}catch(e){}if(STR.lvl!=='off'){const ac=stressAC();if(ac&&ac.state!=='running')ac.resume()}})}
