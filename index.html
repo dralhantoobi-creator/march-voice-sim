@@ -144,9 +144,9 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 .tool[aria-pressed=true]{border:2px solid #f0b44c;background:#2c2410}
 .ghost{position:fixed;z-index:50;pointer-events:none;width:64px;height:64px;border-radius:14px;background:rgba(240,180,76,.9);display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%)}
 .ghost svg{width:42px;height:42px}
-.stage canvas.mon{position:absolute;inset-inline-end:10px;top:10px;width:320px;height:180px;cursor:default;border-radius:10px;border:2px solid #2c3320;background:#05080a;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+
 .vis-off .stage{display:none}
-@media(max-width:600px){.stage canvas.mon{top:auto;bottom:56px;inset-inline-end:8px;width:200px;height:112px}.views{inset-inline:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.views button{flex:none}.tag{display:none}.stage canvas{height:clamp(300px,52vh,520px)}}
+@media(max-width:600px){.views{inset-inline:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.views button{flex:none}.tag{display:none}.stage canvas{height:clamp(300px,52vh,520px)}}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .mic{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border-radius:12px;border:2px solid #3a4229;background:#151910;color:#eef3da;font:700 20px var(--cond);padding:8px 14px;cursor:pointer;text-align:start}
 .mic i{flex:none;width:22px;height:22px;border-radius:50%;background:#55604a;box-shadow:0 0 0 4px rgba(85,96,74,.25)}
@@ -161,8 +161,8 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .sgrp h3{margin:8px 0 2px}.sgrp .ctl{color:var(--ink)}.sgn{font-size:13px;color:var(--mut);margin:8px 0 0}
 .pin{min-height:44px;font:700 20px var(--cond);letter-spacing:.2em;width:9ch;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 #sbar .btn.go{min-width:110px}#sbar label:first-child{flex:1 1 100%}#sbar label:first-child select{flex:1;min-width:0}
-.stage canvas.mon{cursor:zoom-in;z-index:4}
-.stage canvas#mon.big{width:min(94%,720px);height:auto;aspect-ratio:16/9;top:10px;bottom:auto;inset-inline-end:3%;cursor:zoom-out}
+
+
 .vb{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:6px 8px;align-items:center;margin:8px 0}
 .vb b{font:700 22px var(--cond);font-variant-numeric:tabular-nums;text-align:end;min-width:3.5ch}
 .vb input{width:7ch;min-height:44px;font:700 18px var(--cond);text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink)}
@@ -202,6 +202,24 @@ body.lesson .dev,body.lesson #sbar,body.lesson .bag,body.lesson #bag,body.lesson
 .vit .fd b{display:block;font:700 21px/1.15 var(--cond);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.vit .fd em{display:block;font-style:normal;font-size:11.5px;color:var(--mut)}
 .vit .fd.bad{border-top-color:var(--red)}.vit .fd.bad b{color:var(--red)}.vit .fd.na b{color:var(--mut)}
 @media(max-width:600px){.vit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fmon{position:absolute;top:10px;inset-inline-end:10px;z-index:4;width:250px;background:rgba(5,8,10,.9);border:2px solid #2c3320;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35);color:#e9e4d6;padding:6px 8px 6px;cursor:zoom-in;font-family:var(--cond)}
+.fmon .fmh{display:flex;align-items:center;justify-content:space-between;gap:6px;font:700 11px var(--cond);letter-spacing:.06em;text-transform:uppercase;color:#8d977f}
+.fmon .fmx{min-width:32px;min-height:28px;border:1px solid #3a4230;border-radius:8px;background:#11160f;color:#cfd6c4;font:700 16px var(--cond);cursor:pointer}
+.fmon canvas.mon{display:block;position:static;width:100%;height:auto;aspect-ratio:32/9;margin:4px 0 2px;border-radius:6px;background:#05080a;border:0;box-shadow:none}
+.fmon .fmt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}
+.fmon .ft{min-width:0;border-top:2px solid #2a3124;padding-top:2px;position:relative}
+.fmon .ft span{display:block;font:600 10.5px var(--cond);color:#8d977f;letter-spacing:.03em}
+.fmon .ft b{display:block;font:700 18px/1.1 var(--cond);color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmon .ft.na b{color:#4d5546}.fmon .ft.bad b{color:#ff5d6c}.fmon .ft.bad{border-top-color:#a0101e}
+.fmon .ft::after{content:"";position:absolute;top:4px;inset-inline-end:0;width:6px;height:6px;border-radius:50%}
+.fmon .s-stem::after,.fmon .flg i.s-stem{background:#d9a441}.fmon .s-ass::after,.fmon .flg i.s-ass{background:#e9e4d6}.fmon .s-mon::after,.fmon .flg i.s-mon{background:#39e36a}
+.fmon .flg{grid-column:1/-1;margin:3px 0 0;font:500 9.5px var(--body);color:#7d8771;display:flex;gap:4px;align-items:center;flex-wrap:wrap}.fmon .flg i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-inline-start:4px}
+.fmon.big{width:min(94%,560px);cursor:zoom-out}.fmon.big .ft b{font-size:26px;white-space:normal}.fmon.big .ft span{font-size:13px}.fmon.big .ft em{display:block;font:500 11px var(--body);font-style:normal;color:#8d977f}
+.fmon.min{width:auto;padding:4px 6px}.fmon.min canvas,.fmon.min .fmt{display:none}
+@media(max-width:600px){.fmon{top:auto;bottom:56px;inset-inline-end:6px;width:min(58%,210px);padding:5px 6px}.fmon .ft b{font-size:15px}.fmon .ft span{font-size:9.5px}.fmon .flg{display:none}.fmon.big .flg{display:flex}}
+.fmon .ft b.tx{white-space:normal;font-size:13px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fmon.big .ft b.tx{font-size:22px;-webkit-line-clamp:4}
+@media(min-width:601px){body:not(.lesson) .stage .cap{inset-inline-end:276px}}
+@media(max-width:600px){.fmon{bottom:84px}.fmon .ft b.tx{font-size:11.5px}.fmon canvas.mon{aspect-ratio:32/7}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -231,7 +249,7 @@ body.lesson .dev,body.lesson #sbar,body.lesson .bag,body.lesson #bag,body.lesson
  <div class="scene3d">
  <canvas id="c3d" aria-label="3D casualty. Drag to rotate, pinch to zoom, tap to use the selected item."></canvas>
  <div class="cap"><div class="q" id="capQ"></div><div class="fb" id="capFb" hidden></div></div>
- <canvas id="mon" class="mon" width="640" height="360" title="" hidden aria-label="Patient monitor"></canvas>
+ <div class="fmon" id="fmon" hidden role="group" aria-labelledby="fmonH"><div class="fmh"><span id="fmonH"></span><button class="fmx" id="fmonX" type="button">–</button></div><canvas id="mon" class="mon" width="640" height="180" hidden aria-label="Patient monitor waveforms"></canvas><div class="fmt" id="fmonT"></div></div>
  <div class="tag" id="tag3d"></div><div class="phchip" id="phChip" hidden></div><div class="cassay" id="casSay" hidden></div><div class="flash" id="flash"></div><div class="vign"></div><div class="lescap" id="lesCap" hidden></div>
  <div class="views" id="views"></div>
  </div>
@@ -977,6 +995,9 @@ function findings(){const v=dispPhys(),sn=S.seen||{},mon=S.mon||0,st=S.stemF||(S
  const cs=sn.mental?t(K('Consciousness','الوعي'),ment,'ass',ment[0]!=='Alert'):st.cons?t(K('Consciousness','الوعي'),st.cons,'stem',!/^Awake, talking/.test(st.cons[0])):t(K('Consciousness','الوعي'),null,null,0,K('Talk to the casualty: AVPU','كلّم المصاب: AVPU'));
  const sk=sn.skin||sn.radial?(([x,b])=>t(K('Skin','الجلد'),x,'ass',b))(skinFind(v)):st.skin?t(K('Skin','الجلد'),st.skin,'stem',1):t(K('Skin','الجلد'),null,null,0,K('Look at the skin','انظر إلى الجلد'));
  return {tiles:[hr,sp,bp,rr,cs,sk],SRC}}
+const FSH=[K('HR','النبض'),K('SpO2','التشبع'),K('SBP','الانقباضي'),K('RR','التنفس'),K('Consc.','الوعي'),K('Skin','الجلد')],FCOL=['#39e36a','#3ad3f0','#f3f3f3','#f2e14c','#e9e4d6','#e9e4d6'];
+function fmonHTML(){const {tiles,SRC}=findings(),big=$('#fmon').classList.contains('big');
+ return tiles.map((x,i)=>`<div class="ft ${x.val==null?'na':''} ${x.bad&&x.val!=null?'bad':''} s-${x.src||'none'}" style="--c:${FCOL[i]}" title="${esc(tr(x.val==null?x.hint:SRC[x.src]))}"><span>${esc(tr(FSH[i]))}</span><b class="${typeof x.val==='object'?'tx':''}">${x.val==null?'—':esc(typeof x.val==='object'?tr(x.val):String(x.val))}</b>${big?`<em>${esc(tr(x.val==null?x.hint:SRC[x.src]))}</em>`:''}</div>`).join('')+`<p class="flg"><i class="s-stem"></i>${esc(tr(SRC.stem))} <i class="s-ass"></i>${esc(tr(SRC.ass))} <i class="s-mon"></i>${esc(tr(SRC.mon))}</p>`}
 function findingsHTML(){const {tiles,SRC}=findings();
  return tiles.map(x=>x.val==null?`<div class="fd na"><span>${esc(tr(x.lab))}</span><b>—</b><em>${esc(tr(x.hint))}</em></div>`:`<div class="fd ${x.bad?'bad':''}"${x.hint?` title="${esc(tr(x.hint))}"`:''}><span>${esc(tr(x.lab))}</span><b>${esc(typeof x.val==='object'?tr(x.val):String(x.val))}</b><em>${esc(tr(SRC[x.src]))}</em></div>`).join('')}
 function wounds(){if(TEAM.role==='partner'&&TEAM.st)return TEAM.st.w;
@@ -1035,7 +1056,7 @@ const HC={};function $h(sel){return HC[sel]||(HC[sel]={set innerHTML(h){const e=
 function renderLive(){
  $('#clk').textContent=fmt(S.t);renderAlert();
  const n=N[S.node];$('#dyn').textContent=S.pend?'':[tr(n.dyn?n.dyn():''),tierNote(S.node)].filter(Boolean).join(' ');
- $h('#vit').innerHTML=findingsHTML();
+ $h('#vit').innerHTML=findingsHTML();{const f=$('#fmon');if(f){f.hidden=!!S.lesson||!$('#vis3d').checked;if(!f.hidden)$h('#fmonT').innerHTML=fmonHTML()}}
  $h('#wounds').innerHTML=wounds().map(x=>`<li>${esc(tr(x))}</li>`).join('');
  const rows=[];
  for(const q of S.tqs){const a=tqAge(q);rows.push(`<div class="tm"><span>${tr(K('Tourniquet','العاصبة'))} ${q.n}</span><div class="bar tq"><i style="width:${clamp(a/28800*100,0,100)}%"></i></div><em>${q.conv?tr(K('converted','حُوّلت')):hm(a)}${q.re&&!q.conv?' · '+tr(K('reassessed','أُعيد تقييمها')):!q.conv&&a>=6300?' · '+tr(K('due','مستحقة')):''}</em></div>`)}
@@ -1259,7 +1280,7 @@ function setTexts(){const T=(id,k)=>{const e=$(id);if(e)e.textContent=tr(k)};
  const on=!!pinGet();T('#pinTxt',on?K('A PIN is set. Trainees can choose cases, start and reset, but need the PIN to open Settings.','تم تعيين رمز. يستطيع المتدرب اختيار الحالات والبدء وإعادة التعيين، لكنه يحتاج الرمز لفتح الإعدادات.'):K('Set a PIN so trainees cannot change the settings during a session.','عيّن رمزاً حتى لا يغيّر المتدربون الإعدادات أثناء الجلسة.'));
  T('#pinSave',on?K('Change PIN','غيّر الرمز'):K('Set PIN','عيّن الرمز'));T('#pinDel',K('Remove PIN','احذف الرمز'));T('#pinLock',K('Lock now','اقفل الآن'));$('#pinDel').hidden=$('#pinLock').hidden=!on;
  T('#gateTxt',K('Settings are locked by the instructor. Enter the PIN.','الإعدادات مقفلة من المدرب. أدخل الرمز.'));T('#pinGo',K('Unlock','افتح'));
- T('#vitH',K('Monitor and findings','جهاز المراقبة والموجودات'));T('#tutBtn','🎓 '+tr(K('Tutorial','الدروس')));T('#helpBtn','?');$('#helpBtn').title=tr(K('Quick guide','دليل سريع'));$('#mon').title=tr(K('Tap to enlarge','اضغط للتكبير'));
+ T('#vitH',K('Monitor and findings','جهاز المراقبة والموجودات'));T('#tutBtn','🎓 '+tr(K('Tutorial','الدروس')));T('#helpBtn','?');$('#helpBtn').title=tr(K('Quick guide','دليل سريع'));$('#fmon').title=tr(K('Tap to enlarge','اضغط للتكبير'));T('#fmonH',K('Monitor and findings','المراقبة والموجودات'));{const x=$('#fmonX'),mn=$('#fmon').classList.contains('min');x.textContent=mn?'+':'–';x.setAttribute('aria-label',tr(mn?K('Show','إظهار'):K('Minimise','تصغير')))}
  if(!$('#helpP').hidden)renderHelp()}
 function openSet(){const g=!!pinGet()&&!UIX.unlocked;$('#setGate').hidden=!g;$('#setBody').hidden=g;$('#pinErr').textContent='';$('#pinIn').value='';setTexts();$('#setP').hidden=false;document.body.style.overflow='hidden';(g?$('#pinIn'):$('#setX')).focus()}
 const TIERTAB=[[K('Tourniquet, wound packing, pressure dressing','العاصبة، حشو الجرح، الضماد الضاغط'),1],[K('Chin lift, recovery position, vented chest seal','رفع الذقن، وضعية الإفاقة، لاصقة الصدر'),1],[K('Hypothermia prevention, eye shield, casualty card','الوقاية من البرد، واقي العين، بطاقة الإصابة'),1],[K('Nasal airway, needle decompression','الأنبوب الأنفي، تخفيف الضغط بالإبرة'),2],[K('Tourniquet reassessment and conversion','إعادة تقييم العاصبة وتحويلها'),2],[K('Wound medication pack, oral antibiotics, splints','حزمة أدوية الجروح، المضادات الفموية، الجبائر'),2],[K('Evacuation reassessment','إعادة التقييم أثناء الإخلاء'),2],[K('IV/IO, TXA, blood, calcium, burn fluids','الخط الوريدي/العظمي، الترانيكساميك، الدم، الكالسيوم، سوائل الحروق'),3],[K('Junctional tourniquet device, pelvic binder, traction splint','جهاز العاصبة الوصلية، حزام الحوض، جبيرة الشد'),3],[K('Suction, surgical airway, oxygen','الشفط، المجرى الجراحي، الأكسجين'),3],[K('Pulse oximetry, electronic monitoring, ketamine, IV antibiotics','قياس التأكسج، المراقبة الإلكترونية، الكيتامين، المضادات الوريدية'),3],[K('Triage of several casualties','فرز عدة مصابين'),3],[K('Capnography (EtCO2)','قياس ثاني أكسيد الكربون'),4]];
@@ -1290,9 +1311,9 @@ function uiWire(){
   if(b.id==='pinDel'){try{localStorage.removeItem('march-pin')}catch(err){}UIX.unlocked=0;setTexts();return}
   if(b.id==='pinLock'){UIX.unlocked=0;closePk('#setP');return}});
  $('#pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pinGo').click()});
- $('#mon').addEventListener('click',()=>$('#mon').classList.toggle('big'));
+ $('#fmon').addEventListener('click',e=>{if(e.target.closest('#fmonX')){e.stopPropagation();const f=$('#fmon');f.classList.toggle('min');f.classList.remove('big');try{localStorage.setItem('march-fmin',f.classList.contains('min')?'1':'')}catch(x){}setTexts();return}const f=$('#fmon');if(f.classList.contains('min')){f.classList.remove('min');try{localStorage.setItem('march-fmin','')}catch(x){}setTexts();return}f.classList.toggle('big')});try{if(localStorage.getItem('march-fmin'))$('#fmon').classList.add('min')}catch(x){}
  document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;
-  if(e.key==='Escape'){for(const id of ['#setP','#helpP','#instP','#pchk','#aar','#study'])if($(id)&&!$(id).hidden)closePk(id);if($('#mon').classList.contains('big'))$('#mon').classList.remove('big');return}
+  if(e.key==='Escape'){for(const id of ['#setP','#helpP','#instP','#pchk','#aar','#study'])if($(id)&&!$(id).hidden)closePk(id);if($('#fmon').classList.contains('big'))$('#fmon').classList.remove('big');return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;const open=[...document.querySelectorAll('.pk')].some(x=>!x.hidden);if(open)return;
   if(e.key==='?'){e.preventDefault();$('#helpBtn').click()}else if(e.key==='s'||e.key==='S'){if(!(S&&S.pend)){e.preventDefault();openSet()}}});
  setTexts()}

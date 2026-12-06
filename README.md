@@ -278,4 +278,10 @@ The casualty card shows six readings: heart rate, SpO2, systolic BP, respiratory
 - **Assessed:** these appear live as the assessment reaches each step. Airway reveals consciousness; Respiration reveals the respiratory rate; Circulation reveals the radial pulse, heart rate and skin. The 3D torch, stethoscope and pulse-oximeter also reveal them. Until blood pressure is measured, the BP tile shows the radial pulse (strong, weak or absent) as an estimate.
 - **Monitor:** HR and SpO2 come from the pulse oximeter. Systolic BP and the measured respiratory rate come from the full monitor.
 
-Anything not yet available shows "—" with how to get it. The patient monitor graphic on the 3D view is unchanged.
+Anything not yet available shows "—" with how to get it.
+
+The same six readings, with the same rules, replace the old monitor overlay on the 3D view.
+- **Waveforms:** the strip appears only once a monitor is connected. The pulse oximeter (bag tool or the monitoring step) gives the SpO2 waveform. The full monitor adds the ECG, and EtCO2 at Tier 4.
+- **Source dots:** amber = from the report, white = assessed, green = monitor.
+- **Size:** tap the panel to enlarge it and show each reading's source or hint. The – button minimises it to its title bar, and the app remembers this.
+- **"Show all vital signs"** no longer reveals the monitor before it is connected.
