@@ -291,3 +291,22 @@ For an unconscious casualty, the airway step is now head tilt with chin lift, or
 
 ## Ask the tutor why (score card)
 After a run, "🎓 Ask the tutor why" opens the tutor with a fresh conversation and sends the case, the tier, the score, the cause of death if any, each item where points were lost (with the app's note) and each flagged error. The tutor explains each one against the guidelines and ends with the single thing to fix first. After a perfect run it suggests what to review next and how the case could be made harder. This needs the tutor server to be deployed.
+
+## Case variation (Settings → Training → Case variation, on by default)
+Each run gets a random seed that shifts:
+- limb bleeding rates (85–120%)
+- junctional bleeding rate (85–120%)
+- time to tension pneumothorax (75–130%)
+- internal bleeding (85–115%)
+- starting blood loss (±0.08 L)
+- starting temperature (±0.3 °C)
+
+Trainees can't memorise exact timings, but every case stays winnable with correct care: all 59 cases scored 100 on five separate variation runs. The seed is saved with each result. Switching variation off restores the fixed cases. Assessment mode always uses variation.
+
+## Assessment mode (Settings → Tools → Assessment)
+- **Setup:** pick a station set: Core MARCH (arm, groin, chest, rollover, head injury with shock) or Extended (adds facial gunshot wound, burns, pelvis). Enter the trainee's name. The tier comes from Settings.
+- **During the stations:** no hints, no coaching, no spoken or on-screen corrections, no tier notes, and no case switching. A bar under the 3D view shows the trainee and station number. The score card stays hidden until the end.
+- **Pass rule per station:** the casualty is alive at handover, there is no critical-severity error, and the score is 80 or more.
+- **Competency record:** overall Competent / Not yet competent, mean score, each station's score and result with any critical errors or cause of death, the pass rule, and lines for the instructor's name, signature and date. It can be printed or saved as a PDF.
+- **History:** past records are kept on the device (last 50) and can be reopened from the Assessment sheet.
+- **Locking:** set the Instructor lock PIN so trainees can't open Settings to abandon or restart an assessment.
