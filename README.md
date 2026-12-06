@@ -361,3 +361,6 @@ The dashboard shows:
 - Tools are a grid (five across on a phone), so every item in a tab is visible without swiping; All scrolls up and down.
 - On phones and tablets the kit stays fixed at the bottom of the screen while the casualty is in view; **▾ Hide** shrinks it to the tab row (remembered), and tapping a tab opens it again.
 - With a tool in hand, a bar shows "Tourniquet — tap the casualty where it goes, or drag it there" with **Cancel**.
+- Tiles show what is already on the casualty: ✓, or ×2 for two tourniquets/needles (from the case state, no invented kit counts).
+- A **Recent** row offers the last three items used, when they are on another tab (reset each case).
+- **Press and hold** a tile for a short card on what it is for, with **Use this**. Cards are hidden in blind training and assessment.

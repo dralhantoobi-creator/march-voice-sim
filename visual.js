@@ -712,7 +712,44 @@ const TOOLS=[
 ];
 const TABS=[['all',K('All','الكل'),K('All items','كل الأدوات')],['bleed',K('M','M'),K('Massive bleeding','النزيف الشديد')],['air',K('A · R','A · R'),K('Airway and respiration','مجرى الهواء والتنفس')],['circ',K('C','C'),K('Circulation and drugs','الدورة الدموية والأدوية')],['assess',K('H · Check','H · فحص'),K('Hypothermia, checks and monitoring','انخفاض الحرارة والفحص والمراقبة')],['paws',K('PAWS · E','PAWS · E'),K('Pain, antibiotics, wounds, splints and evacuation','الألم والمضادات والجروح والتجبير والإخلاء')]];
 const STEPTAB=n=>!n?null:/^(cuf_|tfc_|m_)/.test(n)?'bleed':/^(a_|r_)/.test(n)?'air':/^c_/.test(n)?'circ':/^h_/.test(n)?'assess':/^(p_|t_)/.test(n)?'paws':null;
-let bagMin=false;try{bagMin=localStorage.getItem('march-bag-min')==='1'}catch(e){}let stepTab=null;
+
+/* short tool cards (press and hold a tile; hidden in blind training and assessment) */
+const TINFO={
+ tq:K('Life-threatening limb bleeding. High and tight under fire; later 2–3 inches above the wound. Tighten until the bleeding stops and the distal pulse is gone, and note the time.','نزيف مهدد للحياة في طرف. عالياً ومشدوداً تحت النيران؛ لاحقاً على بُعد ٥–٧ سم فوق الجرح. شدّ حتى يتوقف النزيف ويختفي النبض البعيد، وسجّل الوقت.'),
+ gauze:K('Junctional bleeding (groin, armpit, neck) or a wound a tourniquet cannot reach: pack the wound tightly, then hold firm pressure for at least 3 minutes.','نزيف موصلي (الأربية، الإبط، الرقبة) أو جرح لا تصله العاصبة: احشُ الجرح بإحكام ثم اضغط بقوة ٣ دقائق على الأقل.'),
+ dressing:K('Holds pressure over a packed or smaller wound. Also used when converting a tourniquet once the bleeding is controlled.','يحافظ على الضغط فوق جرح محشو أو أصغر. ويُستخدم أيضاً عند تحويل العاصبة بعد السيطرة على النزيف.'),
+ npa:K('Unconscious casualty, or an airway at risk: lubricate and insert with the bevel toward the septum.','مصاب فاقد الوعي، أو مجرى هواء معرّض للخطر: زيّت الأنبوب وأدخله والحافة المائلة نحو الحاجز الأنفي.'),
+ suction:K('Clears blood, vomit or secretions from the mouth and airway.','يزيل الدم أو القيء أو الإفرازات من الفم ومجرى الهواء.'),
+ recovery:K('Unconscious casualty breathing on their own: roll onto the side to keep the airway open and let fluids drain.','مصاب فاقد الوعي يتنفس ذاتياً: اقلبه على جانبه ليبقى مجرى الهواء مفتوحاً وتُصرَّف السوائل.'),
+ cric:K('Surgical airway when the airway is blocked and other measures fail, for example severe face injury.','مجرى هواء جراحي عند انسداد مجرى الهواء وفشل الوسائل الأخرى، مثل إصابات الوجه الشديدة.'),
+ seal:K('Open (sucking) chest wound: cover with a vented chest seal.','جرح صدر مفتوح (ماصّ): غطِّه بلاصقة صدر مزودة بصمام.'),
+ nvseal:K('Non-vented chest seal: covers the wound, but watch for tension and burp the seal if breathing worsens.','لاصقة صدر بلا صمام: تغطي الجرح، لكن راقب الضغط وحرّر طرف اللاصقة إذا ساء التنفس.'),
+ needle:K('Suspected tension pneumothorax (worsening breathing, shock): decompress at the 5th intercostal space, anterior axillary line, or the 2nd space, midclavicular line.','اشتباه استرواح صدري ضاغط (تنفس يسوء، صدمة): أزل الضغط في المسافة الوربية الخامسة على الخط الإبطي الأمامي، أو الثانية على خط منتصف الترقوة.'),
+ ivio:K('Access for blood, fluids or IV drugs: IV, or IO if IV is not quick.','خط لإعطاء الدم أو السوائل أو الأدوية الوريدية: وريدي، أو داخل العظم إذا تعذّر الوريد بسرعة.'),
+ txa:K('Tranexamic acid, 2 g IV/IO, as soon as possible and within 3 hours, for significant bleeding or its risk.','حمض الترانيكساميك ٢ غ وريدياً أو داخل العظم، بأسرع وقت وخلال ٣ ساعات، للنزيف الكبير أو خطره.'),
+ blood:K('Haemorrhagic shock: whole blood first; blood components if whole blood is not available.','صدمة نزفية: الدم الكامل أولاً؛ ومكوّنات الدم إذا لم يتوفر.'),
+ calcium:K('With or after the first unit of blood: 1 g calcium (30 ml of 10% gluconate or 10 ml of 10% chloride) IV/IO.','مع أول وحدة دم أو بعدها: ١ غ كالسيوم (٣٠ مل غلوكونات ١٠٪ أو ١٠ مل كلوريد ١٠٪) وريدياً أو داخل العظم.'),
+ hand:K('Your hands: blood sweeps, direct pressure, pulses, feeling the chest and limbs.','يداك: مسح لكشف النزيف، ضغط مباشر، جسّ النبض، فحص الصدر والأطراف.'),
+ pulseox:K('Pulse oximeter on a finger: oxygen saturation and pulse rate.','مقياس التأكسج على الإصبع: تشبّع الأكسجين ومعدل النبض.'),
+ steth:K('Stethoscope: compare breath sounds on both sides of the chest.','سماعة طبية: قارن أصوات التنفس في جانبي الصدر.'),
+ torch:K('Torch: pupils, size and reaction.','مصباح: الحدقتان، الحجم والاستجابة.'),
+ binder:K('Suspected pelvic fracture after a blast or high-energy injury: binder centred over the greater trochanters.','اشتباه كسر الحوض بعد انفجار أو إصابة عالية الطاقة: ضع الحزام في منتصف المدورين الكبيرين.'),
+ cwmp:K('Mild to moderate pain in a casualty who can still fight: combat wound medication pack by mouth.','ألم خفيف إلى متوسط لدى مصاب ما زال قادراً على القتال: حزمة أدوية الجروح القتالية عن طريق الفم.'),
+ ketamine:K('Moderate to severe pain, or a casualty in or at risk of shock: ketamine.','ألم متوسط إلى شديد، أو مصاب في صدمة أو معرّض لها: الكيتامين.'),
+ cefadroxil:K('Antibiotic for any open combat wound when the casualty can swallow.','مضاد حيوي لأي جرح قتالي مفتوح إذا كان المصاب قادراً على البلع.'),
+ ceftriaxone:K('Antibiotic for an open wound when the casualty cannot take tablets: IV/IO or IM.','مضاد حيوي لجرح مفتوح إذا تعذّر تناول الأقراص: وريدياً أو داخل العظم أو عضلياً.'),
+ eviscover:K('Abdominal evisceration: cover with a moist sterile dressing. Do not push bowel back in.','خروج الأحشاء: غطِّها بضماد معقم رطب. لا تُعِد الأمعاء إلى الداخل.'),
+ fluids:K('Crystalloid fluids, for example for large burns (rule of ten). In bleeding shock, blood comes first.','سوائل بلورانية، مثلاً للحروق الواسعة (قاعدة العشرة). في الصدمة النزفية يأتي الدم أولاً.'),
+ splint:K('Suspected fracture: splint it, and check pulses and sensation before and after.','اشتباه كسر: ثبّته، وافحص النبض والإحساس قبل التثبيت وبعده.'),
+ eyeshield:K('Penetrating eye injury: rigid shield over the eye. No pressure and no patch.','إصابة عين نافذة: واقٍ صلب فوق العين. لا ضغط ولا رقعة.'),
+ oxygen:K('Supplemental oxygen during evacuation: low saturation, shock, chest or head injury.','أكسجين إضافي أثناء الإخلاء: انخفاض التشبع، الصدمة، إصابات الصدر أو الرأس.'),
+ ecg:K('Monitor leads: continuous heart rate, rhythm and vital signs during evacuation.','أسلاك المراقبة: نبض ونظم وعلامات حيوية مستمرة أثناء الإخلاء.'),
+ blanket:K('Prevent hypothermia: keep the casualty off the ground, dry and wrapped, head covered.','الوقاية من انخفاض الحرارة: أبعد المصاب عن الأرض، وأبقه جافاً وملفوفاً ورأسه مغطى.'),
+ card:K('Casualty card: record injuries, treatments and times for handover.','بطاقة المصاب: سجّل الإصابات والعلاجات والأوقات للتسليم.')};
+function applied(){const st=S();if(!st)return {};const q=st.tqs||[],on=x=>x!=null&&x!==false;
+ return {tq:q.filter(x=>!x.conv).length,dressing:on(st.dressed)||q.some(x=>x.conv),gauze:on(st.jctl),npa:on(st.npa),recovery:on(st.apos),seal:!!(st.seal&&!st.seal.off),needle:st.ndc||0,ivio:on(st.access),txa:on(st.txa),blood:on(st.blood),calcium:on(st.ca),binder:on(st.binder),eyeshield:on(st.eyeS),eviscover:on(st.evisC),splint:on(st.splint),oxygen:on(st.o2),pulseox:(st.mon||0)>=1,ecg:(st.mon||0)>=2,blanket:on(st.hypo)}}
+let recent=[],recentCase=null;const noteUse=id=>{if(['hand','card'].includes(id))return;recent=[id].concat(recent.filter(x=>x!==id)).slice(0,3)};
+let apSig='',bagMin=false;try{bagMin=localStorage.getItem('march-bag-min')==='1'}catch(e){}let stepTab=null;
 let tab='all',selected=null;
 const TLV={npa:2,needle:2,cwmp:2,cefadroxil:2,splint:2,suction:3,cric:3,ivio:3,txa:3,blood:3,calcium:3,pulseox:3,binder:3,ketamine:3,ceftriaxone:3,fluids:3,oxygen:3,ecg:3};
 const inKit=id=>(TLV[id]||1)<=(M.tierLv?M.tierLv():3);
@@ -723,8 +760,11 @@ function renderBag(){
  $('#bag').classList.toggle('min',bagMin);$('#bagMin').textContent=bagMin?tr(K('▴ Show kit','▴ إظهار الحقيبة')):tr(K('▾ Hide','▾ إخفاء'));$('#bagMin').setAttribute('aria-expanded',String(!bagMin));
  const st=TOOLS.find(t=>t.id===selected),bs=$('#bagSel');bs.hidden=!st;
  bs.innerHTML=st?`${st.i}<span><b>${M.esc(tr(st.n))}</b> — ${tr(K('tap the casualty where it goes, or drag it there.','اضغط على المصاب حيث توضع، أو اسحبها إليه.'))}</span><button type="button" data-bagx="1">${tr(K('Cancel','إلغاء'))}</button>`:'';
- $('#tools').classList.toggle('all',tab==='all');
- $('#tools').innerHTML=TOOLS.filter(t=>(tab==='all'||t.tab===tab)&&inKit(t.id)).map(t=>`<button class="tool" data-tool="${t.id}" aria-pressed="${t.id===selected}">${t.i}<span>${M.esc(tr(t.n))}</span></button>`).join('');
+ $('#tools').classList.toggle('all',tab==='all');const st0=S();if(st0&&st0.id!==recentCase){recentCase=st0.id;recent=[]}
+ const ap=applied(),vis=TOOLS.filter(t=>(tab==='all'||t.tab===tab)&&inKit(t.id)),rec=recent.filter(id=>inKit(id)&&!vis.some(t=>t.id===id)).map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);
+ const badge=id=>{const v=ap[id];return !v?'':`<i class="tbadge" aria-label="${M.esc(tr(K('on the casualty','على المصاب')))}">${typeof v==='number'&&v>1?'×'+v:'✓'}</i>`};
+ $('#bagRec').hidden=!rec.length||bagMin;$('#bagRec').innerHTML=rec.length?`<span>${tr(K('Recent','الأخيرة'))}</span>`+rec.map(t=>`<button type="button" class="rtool" data-tool="${t.id}" aria-pressed="${t.id===selected}">${t.i}<b>${M.esc(tr(t.n))}</b></button>`).join(''):'';
+ $('#tools').innerHTML=vis.map(t=>`<button class="tool" data-tool="${t.id}" aria-pressed="${t.id===selected}">${t.i}<span>${M.esc(tr(t.n))}</span>${badge(t.id)}</button>`).join('');apSig=JSON.stringify(ap);
  cv.classList.toggle('aim',!!selected);
 }
 $('#tier').addEventListener('change',()=>renderBag());let bagLv=0;setInterval(()=>{const l=M.tierLv?M.tierLv():3;if(l!==bagLv){bagLv=l;renderBag()}},1000);
@@ -740,14 +780,20 @@ function useAt(id,cx,cy){
  const h=pick(cx,cy);
  if(!h){if(['txa','blood','calcium','blanket','cwmp','ketamine','cefadroxil','ceftriaxone','fluids'].includes(id)){const r=ACT[id]({});done(r);return}feedback(K('Missed — tap on the casualty.','لم تُصب — اضغط على المصاب.'),'info');return}
  const r=id==='nvseal'?ACT.seal(h,true):ACT[id](h);done(r);
- function done(r){if(r&&!['hand','pulseox','steth','torch'].includes(id)){selected=null;renderBag()}}
+ function done(r){if(r)noteUse(id);if(r&&!['hand','pulseox','steth','torch'].includes(id)){selected=null;renderBag()}}
 }
 // tap a tool = select; press and drag = drag onto the body
 let drag=null;
-$('#tools').addEventListener('pointerdown',e=>{const b=e.target.closest('.tool');if(!b)return;drag={id:b.dataset.tool,x:e.clientX,y:e.clientY,el:b,g:null,pid:e.pointerId};b.setPointerCapture(e.pointerId)});
-$('#tools').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>12){drag.g=document.createElement('div');drag.g.className='ghost';drag.g.innerHTML=TOOLS.find(t=>t.id===drag.id).i;document.body.appendChild(drag.g)}if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}});
-const dragEnd=e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;
- if(d.g){d.g.remove();const r=cv.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)useAt(d.id,e.clientX,e.clientY)}
+$('#tools').addEventListener('pointerdown',e=>{const b=e.target.closest('.tool');if(!b)return;drag={id:b.dataset.tool,x:e.clientX,y:e.clientY,el:b,g:null,pid:e.pointerId};b.setPointerCapture(e.pointerId);
+ const d=drag;clearTimeout(lpT);if(!document.body.classList.contains('blind')&&TINFO[d.id])lpT=setTimeout(()=>{if(drag===d&&!d.g){d.lp=1;showCard(d.id)}},520)});
+let lpT=0;
+function showCard(id){const t=TOOLS.find(x=>x.id===id),c=$('#toolCard');c.innerHTML=`<div class="tch">${t.i}<b>${M.esc(tr(t.n))}</b><button type="button" data-tcx="1" aria-label="${M.esc(tr(K('Close','إغلاق')))}">✕</button></div><p>${M.esc(tr(TINFO[id]))}</p><button type="button" class="tcuse" data-tcuse="${id}">${tr(K('Use this','استخدم هذه'))}</button>`;c.hidden=false;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
+$('#toolCard').addEventListener('click',e=>{const u=e.target.closest('[data-tcuse]');if(u){$('#toolCard').hidden=true;if(selected!==u.dataset.tcuse)select(u.dataset.tcuse);return}if(e.target.closest('[data-tcx]'))$('#toolCard').hidden=true});
+$('#bagRec').addEventListener('click',e=>{const b=e.target.closest('.rtool');if(b)b.dataset.tool==='card'?ACT.card():select(b.dataset.tool)});
+setInterval(()=>{if(drag)return;const a=JSON.stringify(applied());if(a!==apSig)renderBag()},700);
+$('#tools').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>12){clearTimeout(lpT);drag.g=document.createElement('div');drag.g.className='ghost';drag.g.innerHTML=TOOLS.find(t=>t.id===drag.id).i;document.body.appendChild(drag.g)}if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}});
+const dragEnd=e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;clearTimeout(lpT);if(d.lp)return;
+ if(d.g){$('#toolCard').hidden=true;d.g.remove();const r=cv.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)useAt(d.id,e.clientX,e.clientY)}
  else if(e.type==='pointerup'){d.id==='card'?ACT.card():select(d.id)}};
 $('#tools').addEventListener('pointerup',dragEnd);$('#tools').addEventListener('pointercancel',dragEnd);
 $('#tools').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('.tool');if(b)select(b.dataset.tool)}});  // keyboard
