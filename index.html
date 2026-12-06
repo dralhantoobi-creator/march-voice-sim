@@ -202,7 +202,7 @@ body.lesson .dev,body.lesson #sbar,body.lesson .bag,body.lesson #bag,body.lesson
 .vit .fd b{display:block;font:700 21px/1.15 var(--cond);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.vit .fd em{display:block;font-style:normal;font-size:11.5px;color:var(--mut)}
 .vit .fd.bad{border-top-color:var(--red)}.vit .fd.bad b{color:var(--red)}.vit .fd.na b{color:var(--mut)}
 @media(max-width:600px){.vit{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.fmon{position:absolute;top:10px;inset-inline-end:10px;z-index:4;width:250px;background:rgba(5,8,10,.9);border:2px solid #2c3320;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35);color:#e9e4d6;padding:6px 8px 6px;cursor:zoom-in;font-family:var(--cond)}
+
 .fmon .fmh{display:flex;align-items:center;justify-content:space-between;gap:6px;font:700 11px var(--cond);letter-spacing:.06em;text-transform:uppercase;color:#8d977f}
 .fmon .fmx{min-width:32px;min-height:28px;border:1px solid #3a4230;border-radius:8px;background:#11160f;color:#cfd6c4;font:700 16px var(--cond);cursor:pointer}
 .fmon canvas.mon{display:block;position:static;width:100%;height:auto;aspect-ratio:32/9;margin:4px 0 2px;border-radius:6px;background:#05080a;border:0;box-shadow:none}
@@ -214,12 +214,19 @@ body.lesson .dev,body.lesson #sbar,body.lesson .bag,body.lesson #bag,body.lesson
 .fmon .ft::after{content:"";position:absolute;top:4px;inset-inline-end:0;width:6px;height:6px;border-radius:50%}
 .fmon .s-stem::after,.fmon .flg i.s-stem{background:#d9a441}.fmon .s-ass::after,.fmon .flg i.s-ass{background:#e9e4d6}.fmon .s-mon::after,.fmon .flg i.s-mon{background:#39e36a}
 .fmon .flg{grid-column:1/-1;margin:3px 0 0;font:500 9.5px var(--body);color:#7d8771;display:flex;gap:4px;align-items:center;flex-wrap:wrap}.fmon .flg i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-inline-start:4px}
-.fmon.big{width:min(94%,560px);cursor:zoom-out}.fmon.big .ft b{font-size:26px;white-space:normal}.fmon.big .ft span{font-size:13px}.fmon.big .ft em{display:block;font:500 11px var(--body);font-style:normal;color:#8d977f}
+.fmon.big .ft b{font-size:26px;white-space:normal}.fmon.big .ft span{font-size:13px}.fmon.big .ft em{display:block;font:500 11px var(--body);font-style:normal;color:#8d977f}
 .fmon.min{width:auto;padding:4px 6px}.fmon.min canvas,.fmon.min .fmt{display:none}
-@media(max-width:600px){.fmon{top:auto;bottom:56px;inset-inline-end:6px;width:min(58%,210px);padding:5px 6px}.fmon .ft b{font-size:15px}.fmon .ft span{font-size:9.5px}.fmon .flg{display:none}.fmon.big .flg{display:flex}}
+
 .fmon .ft b.tx{white-space:normal;font-size:13px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fmon.big .ft b.tx{font-size:22px;-webkit-line-clamp:4}
-@media(min-width:601px){body:not(.lesson) .stage .cap{inset-inline-end:276px}}
-@media(max-width:600px){.fmon{bottom:84px}.fmon .ft b.tx{font-size:11.5px}.fmon canvas.mon{aspect-ratio:32/7}}
+
+
+.fmon{background:#0b0f0c;border-top:1px solid #222a1e;color:#e9e4d6;padding:6px 10px 8px;cursor:zoom-in;font-family:var(--cond)}
+.fmon .fmb{display:flex;gap:10px;align-items:stretch}
+.fmon canvas.mon{flex:0 0 min(30%,240px);width:min(30%,240px);height:auto;aspect-ratio:32/9;align-self:center;margin:0}
+.fmon .fmt{flex:1;grid-template-columns:repeat(6,minmax(0,1fr))}
+.fmon .flg{display:none}.fmon.big .flg{display:flex}
+@media(max-width:600px){.fmon .fmb{flex-direction:column;gap:4px}.fmon canvas.mon{flex:none;width:100%;aspect-ratio:32/5}.fmon .fmt{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px 5px}.fmon .ft span{font-size:9.5px}.fmon .ft b{font-size:15px}.fmon .ft b.tx{font-size:10.5px}}
+.fmon.big .fmt{grid-template-columns:repeat(3,minmax(0,1fr))}.fmon.big{cursor:zoom-out}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -249,10 +256,10 @@ body.lesson .dev,body.lesson #sbar,body.lesson .bag,body.lesson #bag,body.lesson
  <div class="scene3d">
  <canvas id="c3d" aria-label="3D casualty. Drag to rotate, pinch to zoom, tap to use the selected item."></canvas>
  <div class="cap"><div class="q" id="capQ"></div><div class="fb" id="capFb" hidden></div></div>
- <div class="fmon" id="fmon" hidden role="group" aria-labelledby="fmonH"><div class="fmh"><span id="fmonH"></span><button class="fmx" id="fmonX" type="button">–</button></div><canvas id="mon" class="mon" width="640" height="180" hidden aria-label="Patient monitor waveforms"></canvas><div class="fmt" id="fmonT"></div></div>
  <div class="tag" id="tag3d"></div><div class="phchip" id="phChip" hidden></div><div class="cassay" id="casSay" hidden></div><div class="flash" id="flash"></div><div class="vign"></div><div class="lescap" id="lesCap" hidden></div>
  <div class="views" id="views"></div>
  </div>
+ <div class="fmon" id="fmon" hidden role="group" aria-labelledby="fmonH"><div class="fmh"><span id="fmonH"></span><button class="fmx" id="fmonX" type="button">–</button></div><div class="fmb"><canvas id="mon" class="mon" width="640" height="180" hidden aria-label="Patient monitor waveforms"></canvas><div class="fmt" id="fmonT"></div></div></div>
  <div class="bag"><div class="bagtabs" id="bagtabs"></div><div class="tools" id="tools"></div></div>
 </div>
 <div class="lespanel" id="lesPanel" hidden aria-live="polite"></div>

@@ -280,8 +280,8 @@ The casualty card shows six readings: heart rate, SpO2, systolic BP, respiratory
 
 Anything not yet available shows "—" with how to get it.
 
-The same six readings, with the same rules, replace the old monitor overlay on the 3D view.
+The same six readings, with the same rules, replace the old monitor overlay. They now sit in a bar between the 3D view and the aid bag, so nothing covers the casualty.
 - **Waveforms:** the strip appears only once a monitor is connected. The pulse oximeter (bag tool or the monitoring step) gives the SpO2 waveform. The full monitor adds the ECG, and EtCO2 at Tier 4.
 - **Source dots:** amber = from the report, white = assessed, green = monitor.
-- **Size:** tap the panel to enlarge it and show each reading's source or hint. The – button minimises it to its title bar, and the app remembers this.
+- **Size:** tap the panel to enlarge it and show each reading's source or hint. The – button minimises the bar to its title, and the app remembers this.
 - **"Show all vital signs"** no longer reveals the monitor before it is connected.
