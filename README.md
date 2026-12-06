@@ -310,3 +310,23 @@ Trainees can't memorise exact timings, but every case stays winnable with correc
 - **Competency record:** overall Competent / Not yet competent, mean score, each station's score and result with any critical errors or cause of death, the pass rule, and lines for the instructor's name, signature and date. It can be printed or saved as a PDF.
 - **History:** past records are kept on the device (last 50) and can be reopened from the Assessment sheet.
 - **Locking:** set the Instructor lock PIN so trainees can't open Settings to abandon or restart an assessment.
+
+## Class results and instructor dashboard
+**Trainees** (Settings → Tools → Join a class) enter their name, the class name your instructor gives (e.g. `CLS-Dec-26`) and the class code (`TUTOR_CODE`). From then on, every scored run and every assessment is sent to the class server. Results are queued on the phone when there's no signal and sent later. What's sent: name as typed, case, tier, score, death and cause, phase scores, error codes, time to tourniquet and to TXA, language and input mode, variation seed.
+
+**Instructors** (Settings → Tools → Class dashboard; lock Settings with the PIN on trainee phones) choose:
+- **Class server:** enter the class name and the instructor key.
+- **This device:** shows the results saved on that phone, with no server needed.
+
+The dashboard shows:
+- headline figures: trainees, scored runs, mean score, casualty deaths, assessments passed, median time to tourniquet
+- trainees, lowest mean first, with number of runs, trend (last 3 vs first 3 runs) and latest assessment; tap a name to see every run with its errors
+- the class's weakest MARCH phases
+- the most common errors
+- results by case, hardest first
+- CSV export
+
+**Server** (`tutor-server/netlify/functions/results.mts`, stored in Netlify Blobs):
+- Writes need `TUTOR_CODE`. Reads need `INSTRUCTOR_KEY` (add it on Netlify as a secret, available to Functions).
+- Each device is limited to 30 requests a minute, and only the app's address may call it.
+- Unknown fields are dropped and lengths are capped.
