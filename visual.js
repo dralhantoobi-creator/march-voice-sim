@@ -147,6 +147,63 @@ function label(text,color){const c=document.createElement('canvas');c.width=256;
 
 /* ---------------- the casualty ---------------- */
 const fig=new T.Group(),ivn=new T.Group(),fx=new T.Group(),cabin=new T.Group(),body=new T.Group();body.add(fig,ivn,fx);scene.add(body,cabin);
+/* ---------------- casualty body: Quaternius "Ultimate Modular Men" (CC0), baked by tools/bake_human.py ----------------
+   The capsule figure stays as invisible pick proxies; the model is bent onto the same joints once per case build. */
+let HUM=null,humMesh=null,humSeg=null;const MH_S=1.06,MH_HS=.92;
+const HMAT={gear:new T.MeshStandardMaterial({color:0x5a503d,roughness:.85}),hair:new T.MeshStandardMaterial({color:0x2a1d14,roughness:.8}),eye:new T.MeshStandardMaterial({color:0x17110d,roughness:.35}),
+ shirt:new T.MeshStandardMaterial({color:0x3f6fa8,roughness:.9}),jeans:new T.MeshStandardMaterial({color:0x2b2f3a,roughness:.9}),shoe:new T.MeshStandardMaterial({color:0xd8d2c4,roughness:.8})};
+const hmat=n=>({Swat:MAT.camo,Swat_Black:HMAT.gear,Skin:MAT.skin,Eyebrows:HMAT.hair,Hair:HMAT.hair,Eye:HMAT.eye,Glove:MAT.glove,Purple:HMAT.shirt,LightBlue:HMAT.jeans,White:HMAT.shoe})[n]||HMAT.gear;
+const HSEG={armL:[2,3],armR:[4,5],legL:[6,7],legR:[8,9]};
+const hv=(h,n)=>new T.Vector3(...h.joints[n]);
+function torsoMat(h){const zh=(h.joints['UpperLeg.L'][2]+h.joints['UpperLeg.R'][2])/2,zs=(h.joints['UpperArm.L'][2]+h.joints['UpperArm.R'][2])/2,kz=.57/(zs-zh);
+ return new T.Matrix4().set(MH_S,0,0,0, 0,MH_S,0,.004-MH_S*h.ymin, 0,0,kz,-.04-kz*zh, 0,0,0,1)}
+function fitJT(){const h=HUM.mil,tm=torsoMat(h);
+ for(const s of['L','R']){const x=s==='L'?1:-1,J=n=>hv(h,n+'.'+s);
+  const sh=J('UpperArm').applyMatrix4(tm),hip=J('UpperLeg').applyMatrix4(tm);
+  const go=(a,d,len)=>a.clone().add(d.normalize().multiplyScalar(len*MH_S));
+  const el=go(sh,P(x*.22,-.33,-1),J('UpperArm').distanceTo(J('LowerArm'))),wr=go(el,P(x*.1,-.16,-1),J('LowerArm').distanceTo(J('Hand')));
+  const kn=go(hip,P(x*.02,-.08,-1),J('UpperLeg').distanceTo(J('LowerLeg'))),an=go(kn,P(x*.01,-.04,-1),J('LowerLeg').distanceTo(J('Foot')));
+  JT['sh'+s].copy(sh);JT['el'+s].copy(el);JT['wr'+s].copy(wr);JT['hip'+s].copy(hip);JT['knee'+s].copy(kn);JT['ank'+s].copy(an);
+  // limb radii from the model (80th percentile distance from the bone axis, mid-segment)
+  const rad=(seg,a,b,lo,hi)=>{const A=J(a),B=J(b),d=B.clone().sub(A),L=d.length();d.normalize();const r=[],v=new T.Vector3();for(let i=0;i<h.v;i++){if((h.seg[i]&15)!==seg)continue;v.set(h.pos[i*3],h.pos[i*3+1],h.pos[i*3+2]).multiplyScalar(.001).sub(A);const t=v.dot(d)/L;if(t<lo||t>hi)continue;r.push(v.addScaledVector(d,-v.dot(d)).length())}r.sort((p,q)=>p-q);return r.length?r[Math.floor(r.length*.8)]*MH_S:0};
+  const lg=LIMB['leg'+s],ar=LIMB['arm'+s];lg[3]=rad(s==='L'?6:8,'UpperLeg','LowerLeg',.3,.7)||lg[3];lg[4]=rad(s==='L'?7:9,'LowerLeg','Foot',.25,.7)||lg[4];
+  ar[4]=rad(s==='L'?3:5,'LowerArm','Hand',.2,.8)||ar[4];ar[3]=Math.max(ar[4]*1.12,rad(s==='L'?2:4,'UpperArm','LowerArm',.1,.9))}}
+fetch('assets/human.bin').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>{
+ const dv=new DataView(b),hl=dv.getUint32(4,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl)));let o=8+hl;
+ const cut=(C,n,sz)=>{const a=new C(b.slice(o,o+n*sz));o+=n*sz;return a};
+ for(const k of['mil','civ']){const h=H[k];h.pos=cut(Int16Array,h.v*3,2);h.nrm=cut(Int8Array,h.v*3,1);h.seg=cut(Uint8Array,h.v,1);h.w=cut(Uint8Array,h.v,1);h.idx=cut(Uint16Array,h.i,2);
+  let ym=1e9;const hb=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(let i=0;i<h.v;i++){const sg=h.seg[i]&15;if(sg===0)ym=Math.min(ym,h.pos[i*3+1]/1e3);if(sg===1)for(let a=0;a<3;a++){const q=h.pos[i*3+a]/1e3;hb[a*2]=Math.min(hb[a*2],q);hb[a*2+1]=Math.max(hb[a*2+1],q)}}h.ymin=ym;h.hb=hb}
+ HUM=H;fitJT();built=''}).catch(e=>console.warn('human model not loaded',e));
+/* pose the model: per-segment rigid transforms with axial stretch, blended by the two strongest segment weights */
+function humanMesh(h,opt){
+ const M=[torsoMat(h)];
+ {const hb=h.hb,c=P((hb[0]+hb[1])/2,(hb[2]+hb[3])/2,(hb[4]+hb[5])/2),m=new T.Matrix4().makeScale(MH_HS,MH_HS,MH_HS);
+  m.setPosition(-MH_HS*c.x,.006-MH_HS*hb[2],.79-MH_HS*c.z);if(opt.tilt){const hc=P(0,.006+MH_HS*(c.y-hb[2]),.79);m.premultiply(new T.Matrix4().makeTranslation(-hc.x,-hc.y,-hc.z)).premultiply(new T.Matrix4().makeRotationZ(opt.tilt)).premultiply(new T.Matrix4().makeTranslation(hc.x,hc.y,hc.z))}M[1]=m}
+ const segM=(ra,rb,ta,tb)=>{const rd=rb.clone().sub(ra),rl=rd.length();rd.normalize();const td=tb.clone().sub(ta),tl=td.length();td.normalize();const k=tl/(rl*MH_S);
+  const A=new T.Matrix4().set(1+(k-1)*rd.x*rd.x,(k-1)*rd.x*rd.y,(k-1)*rd.x*rd.z,0,(k-1)*rd.y*rd.x,1+(k-1)*rd.y*rd.y,(k-1)*rd.y*rd.z,0,(k-1)*rd.z*rd.x,(k-1)*rd.z*rd.y,1+(k-1)*rd.z*rd.z,0,0,0,0,1);
+  return new T.Matrix4().makeTranslation(ta.x,ta.y,ta.z).multiply(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(rd,td))).multiply(A).multiply(new T.Matrix4().makeScale(MH_S,MH_S,MH_S)).multiply(new T.Matrix4().makeTranslation(-ra.x,-ra.y,-ra.z))};
+ for(const s of['L','R']){const J=n=>hv(h,n+'.'+s),i=s==='L'?0:2,c2=(opt.c2||{})['arm'+s],c3=(opt.c2||{})['leg'+s];
+  M[2+i]=segM(J('UpperArm'),J('LowerArm'),JT['sh'+s],JT['el'+s]);M[3+i]=segM(J('LowerArm'),J('Hand'),JT['el'+s],c2||JT['wr'+s]);
+  M[6+i]=segM(J('UpperLeg'),J('LowerLeg'),JT['hip'+s],JT['knee'+s]);M[7+i]=segM(J('LowerLeg'),J('Foot'),JT['knee'+s],c3||JT['ank'+s])}
+ const E=M.map(m=>m.elements),n=h.v,pos=new Float32Array(n*3),nrm=new Float32Array(n*3),uv=new Float32Array(n*2),brz=new Float32Array(n*3);
+ const cuts=[];for(const l in opt.amp||{}){const a=opt.amp[l],d=LIMB[l],up=a.seg==='upper',A=JT[d[up?0:1]],B=JT[d[up?1:2]];cuts.push({segs:up?HSEG[l]:[HSEG[l][1]],C:A.clone().lerp(B,a.u),dir:B.clone().sub(A).normalize(),R:segR(l,a.seg)*1.02})}
+ const v=new T.Vector3(),q=new T.Vector3();
+ for(let i=0;i<n;i++){const x=h.pos[i*3]/1e3,y=h.pos[i*3+1]/1e3,z=h.pos[i*3+2]/1e3,nx=h.nrm[i*3]/127,ny=h.nrm[i*3+1]/127,nz=h.nrm[i*3+2]/127;
+  const s0=h.seg[i]&15,s1=h.seg[i]>>4,w0=h.w[i]/255,w1=1-w0,a=E[s0],b=E[s1];
+  let px=w0*(a[0]*x+a[4]*y+a[8]*z+a[12])+w1*(b[0]*x+b[4]*y+b[8]*z+b[12]),py=w0*(a[1]*x+a[5]*y+a[9]*z+a[13])+w1*(b[1]*x+b[5]*y+b[9]*z+b[13]),pz=w0*(a[2]*x+a[6]*y+a[10]*z+a[14])+w1*(b[2]*x+b[6]*y+b[10]*z+b[14]);
+  q.set(w0*(a[0]*nx+a[4]*ny+a[8]*nz)+w1*(b[0]*nx+b[4]*ny+b[8]*nz),w0*(a[1]*nx+a[5]*ny+a[9]*nz)+w1*(b[1]*nx+b[5]*ny+b[9]*nz),w0*(a[2]*nx+a[6]*ny+a[10]*nz)+w1*(b[2]*nx+b[6]*ny+b[10]*nz)).normalize();
+  for(const c of cuts){if(!c.segs.includes(s0))continue;v.set(px,py,pz).sub(c.C);const t=v.dot(c.dir);if(t<=0)continue;v.addScaledVector(c.dir,-t);if(v.length()>c.R)v.setLength(c.R);px=c.C.x+v.x;py=c.C.y+v.y;pz=c.C.z+v.z;q.copy(c.dir)}
+  pos[i*3]=px;pos[i*3+1]=py;pos[i*3+2]=pz;nrm[i*3]=q.x;nrm[i*3+1]=q.y;nrm[i*3+2]=q.z;
+  const ax=Math.abs(q.x),ay=Math.abs(q.y),az=Math.abs(q.z);uv[i*2]=(ay>=ax&&ay>=az?px:ax>=az?pz:px)/.32;uv[i*2+1]=(ay>=ax&&ay>=az?pz:py)/.32;
+  if(s0===0||s1===0){const tw=s0===0?w0:w1;brz[i*3+1]=Math.max(0,py-.004)*tw*(pz>.05&&pz<.62?1:.4)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nrm,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(h.idx,1));
+ g.morphAttributes.position=[new T.BufferAttribute(brz,3)];g.morphTargetsRelative=true;
+ const mats=h.groups.map((gr,k)=>{g.addGroup(gr[1],gr[2],k);return hmat(gr[0])});g.computeBoundingSphere();g.computeBoundingBox();
+ const m=new T.Mesh(g,mats);m.castShadow=m.receiveShadow=true;m.userData={human:1};m.updateMorphTargets();m.morphTargetInfluences[0]=0;
+ // eye centres (for lids / injury overlays)
+ const eg=h.groups.find(gr=>gr[0]==='Eye');m.userData.eyes=[];if(eg){const acc={1:[0,0,0,0],'-1':[0,0,0,0]};for(let k=eg[1];k<eg[1]+eg[2];k++){const vi=h.idx[k],sd=pos[vi*3]>=0?1:-1,a=acc[sd];a[0]+=pos[vi*3];a[1]+=pos[vi*3+1];a[2]+=pos[vi*3+2];a[3]++}for(const sd of[-1,1]){const a=acc[sd];if(a[3])m.userData.eyes.push(P(a[0]/a[3],a[1]/a[3],a[2]/a[3]))}}
+ humSeg=h.seg;return m}
+
 {const fl=new T.Mesh(new T.BoxGeometry(1.6,.02,2.6),MAT.floor);fl.position.y=-.01;fl.receiveShadow=true;cabin.add(fl);
  for(const s of[-1,1]){const w=new T.Mesh(new T.PlaneGeometry(2.6,1.2),MAT.cabin);w.position.set(s*.8,.6,0);w.rotation.y=-s*Math.PI/2;cabin.add(w);const seat=new T.Mesh(new T.BoxGeometry(.3,.08,2.2),MAT.cabin);seat.position.set(s*.62,.35,0);cabin.add(seat)}
 const lamp=new T.PointLight(0xff4a3a,.6,3);lamp.position.set(0,1.1,.3);cabin.add(lamp);cabin.visible=false;noPick(cabin)}
@@ -172,10 +229,10 @@ function extrasSig(){const st=S();return (st.others||[]).map(o=>{const v=M.oVit(
 let surf0=(x,z)=>P(x,.27,z),built='',torso,carrier,headM,eyes=[],pools=[],spurts=[],skinMats=[],woundPts={};
 function clear(g){while(g.children.length){const c=g.children.pop();c.traverse(x=>{if(x.geometry)x.geometry.dispose();const m=x.material;if(m&&m.userData&&m.userData.own){if(m.map)m.map.dispose();m.dispose()}})}}
 function build(){body.scale.setScalar(1);body.position.set(0,0,0);body.updateMatrixWorld(true);
- const st=S(),sc=SC[st.k]||{};clear(fig);clear(fx);eyes=[];pools=[];spurts=[];woundPts={};
+ const st=S(),sc=SC[st.k]||{};clear(fig);clear(fx);eyes=[];pools=[];spurts=[];woundPts={};humMesh=null;const HM=HUM?(sc.child?HUM.civ:HUM.mil):null,nearC={};
  MAT.skin.color.set(0xb07a58);
  // torso, carrier, pelvis, neck, head
- torso=capsule(P(0,.13,.12),P(0,.13,.48),.17,MAT.camo,{part:'torso'});torso.scale.set(1.25,1,.85);fig.add(torso);
+ torso=capsule(P(0,.13,.12),P(0,.13,.48),.17,MAT.camo,{part:'torso'});torso.scale.set(HM?1.02:1.25,1,.85);fig.add(torso);
  {const sh=new T.Shape(),w=.15,h=.15,r=.045;sh.moveTo(-w+r,-h);sh.lineTo(w-r,-h);sh.quadraticCurveTo(w,-h,w,-h+r);sh.lineTo(w,h-r*1.6);sh.quadraticCurveTo(w,h,w-r*1.6,h);sh.lineTo(-w+r*1.6,h);sh.quadraticCurveTo(-w,h,-w,h-r*1.6);sh.lineTo(-w,-h+r);sh.quadraticCurveTo(-w,-h,-w+r,-h);
   const pg=new T.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:2,curveSegments:6});pg.rotateX(-Math.PI/2);carrier=new T.Mesh(pg,MAT.molle);carrier.position.set(0,.245,.33);carrier.castShadow=true;noPick(carrier);fig.add(carrier);
   const cb=new T.Mesh(new T.CylinderGeometry(.205,.205,.17,24,1,true,Math.PI*.15,Math.PI*.7),MAT.molle);cb.rotation.set(Math.PI/2,0,Math.PI/2);cb.scale.set(1,1,.72);cb.position.set(0,.12,.3);carrier.attach(cb);
@@ -185,10 +242,10 @@ function build(){body.scale.setScalar(1);body.position.set(0,0,0);body.updateMat
   if(sc.child)carrier.visible=false;}
  const pelvis=capsule(P(-.07,.12,-.02),P(.07,.12,-.02),.105,MAT.camo,{part:'pelvis'});fig.add(pelvis);
  if(!sc.child){const belt=new T.Mesh(new T.TorusGeometry(.175,.016,8,32),MAT.strap);belt.position.set(0,.125,.06);belt.scale.set(1.08,.72,1);noPick(belt);fig.add(belt);const bk=new T.Mesh(new T.BoxGeometry(.05,.012,.035),MAT.pad);bk.position.set(0,.243,.06);noPick(bk);fig.add(bk)}
- {const cs=new T.Mesh(new T.PlaneGeometry(.95,1.95),MAT.cshadow);cs.rotation.x=-Math.PI/2;cs.position.set(0,.003,-.05);noPick(cs);fig.add(cs)}
+ {const cs=new T.Mesh(new T.PlaneGeometry(.95,1.95),MAT.cshadow);cs.rotation.x=-Math.PI/2;cs.position.set(0,.003,-.05);if(HM)cs.scale.set(1.05,1.12,1),cs.position.z=-.1;cs.userData.keep=1;noPick(cs);fig.add(cs)}
  fig.add(capsule(P(0,.12,.6),P(0,.12,.69),.05,MAT.skin,{part:'neck'}));
  headM=sphere(P(0,.12,.79),.105,MAT.skin,{part:'head'});fig.add(headM);
- if(!sc.child){const hel=new T.Mesh(new T.SphereGeometry(.12,24,14,0,Math.PI*2,0,Math.PI*.5),MAT.helmet);hel.position.set(0,.115,.795);hel.quaternion.setFromUnitVectors(UP,P(0,-.62,.78).normalize());hel.castShadow=true;noPick(hel);fig.add(hel);const nv=new T.Mesh(new T.BoxGeometry(.05,.03,.012),MAT.strap);nv.position.set(0,.2,.89);nv.rotation.x=.9;noPick(nv);fig.add(nv);}
+ if(!sc.child){const hel=new T.Mesh(new T.SphereGeometry(.12,24,14,0,Math.PI*2,0,Math.PI*.5),MAT.helmet);hel.position.set(0,.115,.795);hel.quaternion.setFromUnitVectors(UP,P(0,-.62,.78).normalize());hel.castShadow=true;hel.userData.keep=1;if(HM)hel.scale.set(1.2,1.2,1.24),hel.position.set(0,.122,.8),hel.quaternion.setFromUnitVectors(UP,P(0,-.1,.995).normalize());noPick(hel);fig.add(hel);const nv=new T.Mesh(new T.BoxGeometry(.05,.03,.012),MAT.strap);nv.position.set(0,.2,.89);nv.rotation.x=.9;nv.userData.keep=1;if(HM)nv.position.set(0,.205,.935),nv.rotation.x=1.15;noPick(nv);fig.add(nv);}
  for(const s2 of[-1,1]){const ear=new T.Mesh(new T.SphereGeometry(.024,12,8),MAT.skin);ear.position.set(s2*.103,.125,.79);ear.scale.set(.45,1,.8);ear.userData={part:'head'};fig.add(ear)}
  {const mo=new T.Mesh(new T.CapsuleGeometry(.0035,.022,3,6),new T.MeshStandardMaterial({color:0x8a5a4a,roughness:.6}));mo.rotation.z=Math.PI/2;mo.position.set(0,.212,.737);mo.material.userData.own=1;noPick(mo);fig.add(mo)}
  const unresp=S().f.airway==='unresponsive';/* arrest closes the eyes via the dead look */
@@ -199,23 +256,28 @@ function build(){body.scale.setScalar(1);body.position.set(0,0,0);body.updateMat
  const LL=LBS(sc);woundPts.limbs={};
  for(const l of Object.keys(LIMB)){
   const d=LIMB[l],a=JT[d[0]],b=JT[d[1]],c=JT[d[2]],arm=l.startsWith('arm'),e=LL.find(x=>x.limb===l);
-  const stump=(from,to,r)=>{const dir=to.clone().sub(from).normalize();const st2=new T.Mesh(new T.CircleGeometry(r*1.02,18),MAT.stump);st2.position.copy(to).add(dir.clone().multiplyScalar(r*.55));st2.lookAt(st2.position.clone().add(dir));noPick(st2);fig.add(st2);woundPts.limbs[l]=to.clone().add(dir.multiplyScalar(r*.6))};
+  const stump=(from,to,r)=>{const dir=to.clone().sub(from).normalize();const st2=new T.Mesh(new T.CircleGeometry(r*1.02,18),MAT.stump);st2.position.copy(to).add(dir.clone().multiplyScalar(r*.55));st2.lookAt(st2.position.clone().add(dir));st2.userData.keep=1;noPick(st2);fig.add(st2);woundPts.limbs[l]=to.clone().add(dir.multiplyScalar(r*.6))};
   if(e&&e.amp&&e.amp.seg==='upper'){const cut=a.clone().lerp(b,e.amp.u);fig.add(capsule(a,cut,d[3],MAT.camo,{part:'limb',limb:l,seg:'upper',a,b}));stump(a,cut,d[3]);continue}
   fig.add(capsule(a,b,d[3],MAT.camo,{part:'limb',limb:l,seg:'upper',a,b}));
   if(e&&e.amp&&e.amp.seg==='lower'){const cut=b.clone().lerp(c,e.amp.u);fig.add(capsule(b,cut,d[4],MAT.camo,{part:'limb',limb:l,seg:'lower',a:b,b:c}));stump(b,cut,d[4]);continue}
-  const c2=e&&e.near?b.clone().add(c.clone().sub(b).applyAxisAngle(new T.Vector3(0,0,1),l.endsWith('L')?-.55:.55)):c;
+  const c2=e&&e.near?b.clone().add(c.clone().sub(b).applyAxisAngle(new T.Vector3(0,0,1),l.endsWith('L')?-.55:.55)):c;if(e&&e.near)nearC[l]=c2;
   fig.add(capsule(b,c2,d[4],MAT.camo,{part:'limb',limb:l,seg:'lower',a:b,b:c2}));
   if(arm){const hd=sphere(c2.clone().add(c2.clone().sub(b).normalize().multiplyScalar(.05)),.042,sc.child?MAT.skin:MAT.glove,{part:'hand',limb:l});hd.scale.set(1,.7,1.3);fig.add(hd);const cuff=new T.Mesh(new T.TorusGeometry(d[4]*1.02,.008,6,18),MAT.camo);cuff.position.copy(c2);cuff.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),c2.clone().sub(b).normalize());noPick(cuff);fig.add(cuff)}
   else{const bt=new T.Group();const up=new T.Mesh(new T.CapsuleGeometry(.04,.075,6,14),MAT.boot);up.scale.set(1.08,1,.85);up.position.set(0,.01,0);const so=new T.Mesh(new T.BoxGeometry(.09,.16,.016),MAT.sole);so.position.set(0,.01,-.036);const lc=new T.Mesh(new T.BoxGeometry(.03,.07,.004),MAT.strap);lc.position.set(0,-.01,.034);bt.add(up,so,lc);bt.position.copy(c2).add(P(0,.035,-.04));if(e&&e.near)bt.rotation.set(0,0,l.endsWith('L')?-1.2:1.2);bt.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData={part:'limb',limb:l,seg:'lower',a:b,b:c2}}});fig.add(bt)}
   if(!arm&&!sc.child&&!(e&&e.amp&&e.amp.seg==='upper')){const kp=new T.Mesh(new T.SphereGeometry(d[3]*.95,16,10,0,Math.PI*2,0,Math.PI*.5),MAT.pad);kp.position.copy(b);kp.scale.set(1,.55,1.15);noPick(kp);fig.add(kp);const pk=new T.Mesh(new T.BoxGeometry(.055,.008,.075),MAT.pocket);pk.position.copy(a.clone().lerp(b,.5)).add(P(l.endsWith('L')?.032:-.032,d[3]*.9,0));pk.rotation.z=l.endsWith('L')?-.35:.35;noPick(pk);fig.add(pk)}
  }
+ // swap the capsule look for the body model (capsules stay as invisible tap targets)
+ if(HM){for(const o of fig.children)if(!o.userData.keep)o.visible=false;const amp={};for(const e of LL)if(e.amp)amp[e.limb]=e.amp;
+  humMesh=humanMesh(HM,{amp,c2:nearC,tilt:unresp?.25:0});fig.add(humMesh);
+  eyes=humMesh.userData.eyes.map(c=>{const e=sphere(c.clone().add(P(0,-.002,0)),.016,MAT.skin);e.scale.set(1.15,.32,.75);e.castShadow=false;e.userData={keep:1};const lash=new T.Mesh(new T.CapsuleGeometry(.0018,.024,3,6),HMAT.hair);lash.rotation.z=Math.PI/2;lash.position.set(0,.0145,-.004);lash.scale.set(1,1,1);e.add(lash);noPick(e);e.visible=unresp;fig.add(e);return e})}
  // measure surface points
- fig.updateMatrixWorld(true);const down=new T.Raycaster();const surf=(x,z,objs,dy)=>{down.set(P(x,2,z),P(0,-1,0));const h=down.intersectObjects(objs,false)[0];return h?h.point.clone().add(P(0,dy||.002,0)):P(x,.25,z)};
+ fig.updateMatrixWorld(true);const down=new T.Raycaster();const surf=(x,z,objs,dy)=>{down.set(P(x,2,z),P(0,-1,0));const want=objs[0]===headM?1:0;const h=humMesh?down.intersectObject(humMesh,false).find(q=>humSeg[q.face.a]%16===want):down.intersectObjects(objs,false)[0];return h?h.point.clone().add(P(0,dy||.002,0)):P(x,.25,z)};
  SURF={};for(const s of['R','L']){SURF['lm'+s]={mcl2:surf(sideX(s)*.085,.47,[torso]),aal5:surf(sideX(s)*.19,.30,[torso])};SURF['cw'+s]=surf(sideX(s)*.12,.40,[torso])}
  surf0=(x,z)=>surf(x,z,[torso],.004);
  SURF.jR=surf(-.1,-.07,[pelvis]);SURF.jL=surf(.1,-.07,[pelvis]);SURF.head=surf(-.06,.85,[headM]);
  // wounds
- const wmark=(p,r)=>{const st3=new T.Mesh(new T.CircleGeometry(r*2.8,24),MAT.stain);st3.position.copy(p).add(P(0,.0015,0));st3.rotation.set(-Math.PI/2,0,rnd()*6);noPick(st3);fig.add(st3);const w=new T.Mesh(new T.SphereGeometry(r*.75,14,10),MAT.wound);w.position.copy(p);w.scale.y=.35;noPick(w);fig.add(w);return w};
+ const snap=p=>{if(!humMesh)return p;down.set(P(p.x,p.y+.08,p.z),P(0,-1,0));const h=down.intersectObject(humMesh,false)[0];return h&&h.point.y>p.y-.07?h.point.clone():p};
+ const wmark=(p,r)=>{p=snap(p);const st3=new T.Mesh(new T.CircleGeometry(r*2.8,24),MAT.stain);st3.position.copy(p).add(P(0,.0015,0));st3.rotation.set(-Math.PI/2,0,rnd()*6);noPick(st3);fig.add(st3);const w=new T.Mesh(new T.SphereGeometry(r*.75,14,10),MAT.wound);w.position.copy(p);w.scale.y=.35;noPick(w);fig.add(w);return w};
  for(const e of LL){if(e.amp||!e.wound)continue;const p=limbPt(e.limb,e.wound.seg,e.wound.u).add(P(0,segR(e.limb,e.wound.seg)*.95,0));wmark(p,e.near?.034:.022);woundPts.limbs[e.limb]=p}
  if(sc.junc){const p=SURF['j'+sc.junc].clone();wmark(p,.028);woundPts.junc=p}
  if(sc.chest){const p=chestWound(sc.chest);wmark(p,.016);woundPts.chest=p}
@@ -223,9 +285,10 @@ function build(){body.scale.setScalar(1);body.position.set(0,0,0);body.updateMat
  if(sc.evis){const c=surf(.02,.16,[torso],.0);for(let i=0;i<3;i++){const t=new T.Mesh(new T.TorusGeometry(.028,.012,8,16,Math.PI*1.4),MAT.bowel);t.position.copy(c).add(P(-.02+i*.022,.012,(i-1)*.02));t.rotation.set(-Math.PI/2+.4*i,i,0);noPick(t);fig.add(t)}wmark(c.clone().add(P(0,-.004,0)),.03);woundPts.evis=c}
  if(sc.eye===2){for(const e of eyes){e.material=MAT.wound;e.scale.set(1.4,.6,1.4)}}
  else if(sc.eye){const e=eyes[0];e.material=MAT.wound;e.scale.set(1.4,.6,1.4);const lac=limbPt('armL','lower',.5).add(P(0,.045,0));wmark(lac,.014)}
+ if(humMesh)eyes.forEach(e=>{e.visible=unresp||e.material===MAT.wound;if(e.material===MAT.wound)e.children.forEach(c=>c.visible=false)});
  if(sc.burn){for(const l of['armR','armL'])for(const seg of['upper','lower']){const [a,b]=segEnds(l,seg);const c=capsule(a.clone().lerp(b,.08),a.clone().lerp(b,.92),segR(l,seg)*1.06,MAT.burnt);noPick(c);fig.add(c)}const ch=new T.Mesh(new T.CylinderGeometry(.16,.16,.01,24),MAT.burnt);ch.position.copy(surf(0,.36,[torso]));ch.scale.set(1.1,1,1);noPick(ch);fig.add(ch);for(let i=0;i<10;i++){const s2=new T.Mesh(new T.SphereGeometry(.012,8,6),MAT.white);s2.position.copy(surf((rnd()-.5)*.25,.28+rnd()*.15,[torso]));s2.scale.y=.4;noPick(s2);fig.add(s2)}}
  if(sc.head){const p=SURF.head;wmark(p,.03).scale.set(1.6,.4,1.1)}
- const flat=(p,r,m,sx=1,sz=1)=>{const b=new T.Mesh(new T.SphereGeometry(r,14,10),m);b.position.copy(p);b.scale.set(sx,.25,sz);noPick(b);fig.add(b);return b};
+ const flat=(p,r,m,sx=1,sz=1)=>{p=snap(p);const b=new T.Mesh(new T.SphereGeometry(r,14,10),m);b.position.copy(p);b.scale.set(sx,.25,sz);noPick(b);fig.add(b);return b};
  if(sc.face===1){wmark(P(0,.198,.762),.03).scale.set(1.5,.45,1);flat(P(0,.2,.735),.03,MAT.wound,1.2,1.4)}
  if(sc.face===2){for(const s of[-1,1])wmark(P(s*.046,.204,.79),.011);wmark(P(.006,.222,.8),.009)}
  if(sc.soot){flat(P(0,.214,.792),.03,MAT.soot,1.3,.8);flat(P(0,.205,.765),.022,MAT.soot)}
@@ -381,12 +444,12 @@ function animate(now){
  const dead=st.ph&&st.ph.dead;
  const v=M.vitals(),rr=+v[2][1]||16,hr=+v[0][1]||80;acc+=dt;
  // breathing
- const br=dead?1:1+.035*Math.sin(acc*Math.PI*2*rr/60)*(rr>30?1.4:1);torso.scale.y=br;carrier.scale.y=br;
- carrier.visible=!(SC[st.k]||{}).child&&!(st.node&&/^r_|^c_|^h_|^p_|^t_|^end|^dead/.test(st.node))&&!st.seal;
+ const br=dead?1:1+.035*Math.sin(acc*Math.PI*2*rr/60)*(rr>30?1.4:1);torso.scale.y=br;carrier.scale.y=br;if(humMesh)humMesh.morphTargetInfluences[0]=br-1;
+ carrier.visible=!humMesh&&!(SC[st.k]||{}).child&&!(st.node&&/^r_|^c_|^h_|^p_|^t_|^end|^dead/.test(st.node))&&!st.seal;
  if(extrasSig()!==xsig)buildExtras();
  
  // pallor
- const pale=M.bleeding()||M.shockActive()||M.tensionActive();MAT.skin.color.lerp(new T.Color(dead?0x8d9aa3:pale?0xb3a28e:0xb07a58),dt*.6);if(dead)eyes.forEach(e=>e.scale.y=.2);
+ const pale=M.bleeding()||M.shockActive()||M.tensionActive();MAT.skin.color.lerp(new T.Color(dead?0x8d9aa3:pale?0xb3a28e:0xb07a58),dt*.6);if(dead)eyes.forEach(e=>{e.scale.y=.2;e.visible=true});
  // bleeding
  const bl=Object.keys(woundPts.limbs).filter(l=>M.limbBleedingId(l)),bLimb=bl.length>0,bJunc=!!(st.f.junc&&!st.jctl&&st.press==null);
  for(const p of pools){const k=p.userData.key,on=k==='junc'?bJunc:bl.includes(k.slice(2));if(on)poolT[k]=(poolT[k]||0)+dt;p.scale.setScalar(Math.min(.34,.02+(poolT[k]||0)*.0075))}
@@ -431,7 +494,7 @@ function drawMon(dt){if(!mg)return;const st=S();const lv=st&&st.ph?((st.mon||0)|
 /* ---------------- camera: drag to rotate, pinch / wheel to zoom ---------------- */
 const view={th:1.95,ph:1.2,r:2.2,c:P(0,.3,0),tth:1.95,tph:1.2,tr:2.2,tc:P(0,.3,0)};
 function placeCam(){const sp=Math.sin(view.ph),r=view.r*Math.max(1,1.15/(cam.aspect||1));cam.position.set(view.c.x+r*sp*Math.sin(view.th),view.c.y+r*Math.cos(view.ph),view.c.z+r*sp*Math.cos(view.th));cam.lookAt(view.c)}
-const VIEWS={all:[K('Whole body','الجسم كاملاً'),1.95,1.2,2.2,P(0,.3,0)],scene:[K('Everyone','الجميع'),3.14,.62,4.8,P(0,0,.45)],head:[K('Head','الرأس'),2.6,.5,.7,P(0,.16,.74)],chest:[K('Chest','الصدر'),2.9,.42,.85,P(0,.2,.42)],groin:[K('Groin','الأربية'),2.9,.5,.85,P(0,.15,-.05)],legs:[K('Legs','الساقان'),2.4,.7,1.2,P(0,.1,-.48)],right:[K('Right side','الجانب الأيمن'),-1.45,1.05,1.5,P(0,.12,0)],left:[K('Left side','الجانب الأيسر'),1.45,1.05,1.5,P(0,.12,0)]};
+const VIEWS={all:[K('Whole body','الجسم كاملاً'),1.95,1.2,2.6,P(0,.26,-.2)],scene:[K('Everyone','الجميع'),3.14,.62,4.8,P(0,0,.45)],head:[K('Head','الرأس'),2.6,.5,.7,P(0,.16,.74)],chest:[K('Chest','الصدر'),2.9,.42,.85,P(0,.2,.42)],groin:[K('Groin','الأربية'),2.9,.5,.85,P(0,.15,-.05)],legs:[K('Legs','الساقان'),2.4,.72,1.35,P(0,.1,-.58)],right:[K('Right side','الجانب الأيمن'),-1.45,1.05,1.65,P(0,.12,-.1)],left:[K('Left side','الجانب الأيسر'),1.45,1.05,1.65,P(0,.12,-.1)]};
 function setView(k){const v=VIEWS[k],s=body.scale.x;view.tth=v[1];view.tph=v[2];view.tr=v[3]*(s<1?.55+.45*s:1);view.tc.copy(v[4]).multiplyScalar(s).add(body.position)}
 function renderViews(){$('#views').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='scene'||((S()&&S().others)||[]).length).map(([k,v])=>`<button data-v="${k}">${tr(v[0])}</button>`).join('')}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
@@ -449,7 +512,17 @@ new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)retur
 /* ---------------- picking ---------------- */
 const ray=new T.Raycaster(),ndc=new T.Vector2(),rings=[];
 function pick(cx,cy){const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(ndc,cam);
- const hit=ray.intersectObjects(fig.children,false).find(h=>h.object.userData.part);if(!hit)return null;
+ const hs=ray.intersectObjects(fig.children,false);let hit=hs.find(h=>h.object.userData.part);
+ // with the body model, the visible surface decides the part; the matching capsule supplies the joint data
+ const mh=humMesh&&hs.find(h=>h.object===humMesh);
+ if(mh){const q=body.worldToLocal(mh.point.clone()),sg=humSeg[mh.face.a]%16;let w;
+  if(sg===1)w={part:q.z<.68?'neck':'head'};else if(sg===0)w={part:q.z>.58&&Math.abs(q.x)<.075?'neck':q.z<.02?'pelvis':'torso'};
+  else{const arm=sg<6,L=arm?sg<4:sg<8;w={part:'limb',limb:(arm?'arm':'leg')+(L?'L':'R'),seg:sg%2===0?'upper':'lower'}}
+  const px=fig.children.filter(o=>o.isMesh&&o.userData.part);
+  let pr=px.find(o=>{const u=o.userData;return u.part===w.part&&(!w.limb||u.limb===w.limb)&&(!w.seg||u.seg===w.seg)})||(w.limb&&px.find(o=>o.userData.part==='limb'&&o.userData.limb===w.limb));
+  if(pr&&w.seg==='lower'&&w.limb.startsWith('arm')){const u=pr.userData,ab=u.b.clone().sub(u.a);if(q.clone().sub(u.a).dot(ab)/ab.lengthSq()>1.02){const hd=px.find(o=>o.userData.part==='hand'&&o.userData.limb===w.limb);if(hd)pr=hd}}
+  if(pr)hit={object:pr,point:mh.point}}
+ if(!hit)return null;
  const ud=hit.object.userData,p=body.worldToLocal(hit.point.clone()),o={part:ud.part,p:p.clone()};
  if(ud.part==='limb'){const a=ud.a,b=ud.b,ab=b.clone().sub(a);o.limb=ud.limb;o.seg=ud.seg;o.u=Math.max(0,Math.min(1,p.clone().sub(a).dot(ab)/ab.lengthSq()))}
  if(ud.part==='hand'){o.limb=ud.limb;o.seg='lower';o.u=1}
@@ -672,6 +745,6 @@ $('#tools').addEventListener('click',e=>{if(e.detail===0){const b=e.target.close
 /* ---------------- language + start ---------------- */
 function relabel(){renderViews();renderBag();capLast='';const st=S();if(st)$('#tag3d').textContent=tr(st.sc.name)+((SC[st.k]||{}).night?' · '+tr(K('night vision view','عرض الرؤية الليلية')):'')}
 document.addEventListener('click',e=>{if(e.target.closest('#lgEn,#lgAr'))setTimeout(relabel,30)});
-window.MARCH3D={envG,coverG,scene,info:()=>({mem:R.info.memory,calls:R.info.render.calls,tris:R.info.render.triangles,objs:(()=>{let n=0;scene.traverse(()=>n++);return n})()}),use:(id,cx,cy)=>useAt(id,cx,cy),act:(id,h)=>{curTool=id;return id==='nvseal'?ACT.seal(h,true):ACT[id](h)},pick,setView,LM,limbPt,chestWound,SC,view,cam};
+window.MARCH3D={envG,coverG,scene,humSeg:()=>humSeg,info:()=>({mem:R.info.memory,calls:R.info.render.calls,tris:R.info.render.triangles,objs:(()=>{let n=0;scene.traverse(()=>n++);return n})()}),use:(id,cx,cy)=>useAt(id,cx,cy),act:(id,h)=>{curTool=id;return id==='nvseal'?ACT.seal(h,true):ACT[id](h)},pick,setView,LM,limbPt,chestWound,SC,view,cam};
 relabel();placeCam();requestAnimationFrame(animate);
 })();

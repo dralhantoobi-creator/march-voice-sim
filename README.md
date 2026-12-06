@@ -346,3 +346,11 @@ The dashboard shows:
 - **Wounds and blood:** each wound is a dark core with a wet, irregular stain soaked into the clothing. Blood pools have irregular glossy edges and still grow with blood loss.
 - **Props:** shaped sandbags with colour variation, faceted rocks and fuller trees.
 - **Performance:** about 34,000 triangles; 1–2 ms of JavaScript per frame; no texture build-up across cases.
+
+## Casualty body model (December 2026)
+- The casualty is now a rigged human model (Quaternius *Ultimate Modular Men*, CC0) instead of the capsule figure: a SWAT body with a plate carrier, gloves and boots, re-coloured in desert camo, with a face (head from the *Casual* character) under the helmet. The child case uses the civilian *Casual* character.
+- `assets/human.bin` (≈400 KB, ≈160 KB gzipped, cached offline) holds both characters, pre-baked lying on their back by `tools/bake_human.py`. On each case the app bends the model onto the same joint positions the tools use, so tourniquets, dressings, seals and lines land where they did before.
+- Amputations cut the model at the wound level with a stump; the near-amputation lower leg/forearm is angled; unconscious casualties have closed eyes and a tilted head; eye injuries show on the eyes; breathing moves the chest.
+- Taps hit the visible body; the part (head, neck, chest/abdomen, pelvis, upper/lower limb, hand) comes from where you touched the model.
+- If `human.bin` fails to load, the app falls back to the capsule figure.
+- Credits: see `assets/CREDITS.md`.
