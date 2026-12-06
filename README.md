@@ -239,3 +239,35 @@ Settings → Training → Tier: **Tier 1 All Service Members**, **Tier 2 Combat 
 - Scene sound stops, and its audio engine suspends, whenever the app is in the background.
 - Opening the app waits at most 2.5 s for the network, then starts from the offline copy; the update downloads in the background for next time.
 - Fonts load without blocking the first screen.
+
+## Tutorial (🎓 in the session bar)
+**Lesson:** a narrated lesson on the essentials of TCCC, about 12 minutes in seven chapters:
+1. What TCCC is, and why
+2. The three phases
+3. M — massive bleeding
+4. A and R — airway and breathing
+5. C and H — circulation, cold and head injury
+6. PAWS, records and handover
+7. Tiers and common mistakes
+
+Each step changes the 3D casualty and scene to match: the phase environment, tourniquet, chest seal, packing, IV/IO and warming, with the camera framing the region discussed.
+- Narration is spoken in the app language with captions (CC), and has Play/Pause, Previous and Next controls.
+- Each chapter ends with two questions with feedback and a button to practise a matching case.
+- Finished chapters are ticked.
+- A lesson uses its own demo casualty: an interrupted run and saved results are left untouched.
+- The content follows the CoTCCC TCCC Guidelines (25 Jan 2024, including the 2024 airway changes) and Eastridge et al. 2012.
+
+**Ask the tutor:** a chat with Claude, grounded in a summary of the same guidelines.
+- Needs a connection.
+- Replies in the app language and mentions which tier performs a skill.
+- Ends each answer with the guideline section it used.
+- Refuses real-casualty management and off-topic questions.
+
+The server lives in `tutor-server/`, a Netlify function at `https://march-tutor.netlify.app/api/tutor`:
+- The Anthropic API key stays on the server as the `ANTHROPIC_API_KEY` environment variable (Functions scope).
+- An optional class code is set in `TUTOR_CODE`; learners enter it once.
+- Each device is limited to 8 questions a minute.
+- Only the app's address may call it.
+- Each answer is capped at 700 tokens; the system prompt is cached to reduce cost.
+- `TUTOR_MODEL` overrides the model (default `claude-sonnet-5-5`).
+- In the browser, `localStorage['march-tutor-url']` overrides the endpoint.

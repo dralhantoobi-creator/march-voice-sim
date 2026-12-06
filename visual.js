@@ -335,7 +335,7 @@ function animate(now){
  requestAnimationFrame(animate);
  if(document.hidden||!cv.offsetParent||!$('#vis3d').checked){last=now;return}
  const st=S();if(!st)return;
- const easing=Math.abs(view.tr-view.r)+Math.abs(view.tth-view.th)+Math.abs(view.tph-view.ph)+view.c.distanceTo(view.tc)>.002,fps=(easing||now<hotUntil||shake>0||drag)?60:st.run?30:8;
+ const easing=Math.abs(view.tr-view.r)+Math.abs(view.tth-view.th)+Math.abs(view.tph-view.ph)+view.c.distanceTo(view.tc)>.002,fps=(easing||now<hotUntil||shake>0||drag)?60:(st.run||st.lesson)?30:8;
  if(now-last<1000/fps-3)return;
  const dt=Math.min(.1,(now-last)/1000);last=now;
  if(built!==st.k+':'+st.id+(st.crushDone?':c':'')){build();poolT={}}
