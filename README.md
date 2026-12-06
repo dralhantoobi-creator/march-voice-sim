@@ -354,3 +354,10 @@ The dashboard shows:
 - Taps hit the visible body; the part (head, neck, chest/abdomen, pelvis, upper/lower limb, hand) comes from where you touched the model.
 - If `human.bin` fails to load, the app falls back to the capsule figure.
 - Credits: see `assets/CREDITS.md`.
+
+## Kit panel (December 2026)
+- Tabs are the MARCH steps: **M · A·R · C · H·Check · PAWS·E** (plus All), one line on a phone; full names show on long-press/hover and to screen readers.
+- The kit opens on the tab for the current step as the case moves on. It never switches while a tool is in hand, and it stays where the trainee put it in blind training and assessment (no hints).
+- Tools are a grid (five across on a phone), so every item in a tab is visible without swiping; All scrolls up and down.
+- On phones and tablets the kit stays fixed at the bottom of the screen while the casualty is in view; **▾ Hide** shrinks it to the tab row (remembered), and tapping a tab opens it again.
+- With a tool in hand, a bar shows "Tourniquet — tap the casualty where it goes, or drag it there" with **Cancel**.

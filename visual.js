@@ -710,20 +710,30 @@ const TOOLS=[
  {id:'blanket',tab:'assess',n:K('Hypothermia kit','عدة الوقاية من البرد'),i:ic('<path d="M6 14h36v20H6z"/><path d="M6 22h36M14 14v20"/>')},
  {id:'card',tab:'assess',n:K('Casualty card','بطاقة الإصابة'),i:ic('<rect x="8" y="8" width="32" height="32" rx="3"/><path d="M14 18h20M14 26h20M14 34h12"/>')}
 ];
-const TABS=[['all',K('All','الكل')],['bleed',K('Bleeding','النزيف')],['air',K('Airway & breathing','الهواء والتنفس')],['circ',K('Circulation & meds','الدورة والأدوية')],['paws',K('PAWS & evacuation','PAWS والإخلاء')],['assess',K('Assess & care','التقييم والرعاية')]];
+const TABS=[['all',K('All','الكل'),K('All items','كل الأدوات')],['bleed',K('M','M'),K('Massive bleeding','النزيف الشديد')],['air',K('A · R','A · R'),K('Airway and respiration','مجرى الهواء والتنفس')],['circ',K('C','C'),K('Circulation and drugs','الدورة الدموية والأدوية')],['assess',K('H · Check','H · فحص'),K('Hypothermia, checks and monitoring','انخفاض الحرارة والفحص والمراقبة')],['paws',K('PAWS · E','PAWS · E'),K('Pain, antibiotics, wounds, splints and evacuation','الألم والمضادات والجروح والتجبير والإخلاء')]];
+const STEPTAB=n=>!n?null:/^(cuf_|tfc_|m_)/.test(n)?'bleed':/^(a_|r_)/.test(n)?'air':/^c_/.test(n)?'circ':/^h_/.test(n)?'assess':/^(p_|t_)/.test(n)?'paws':null;
+let bagMin=false;try{bagMin=localStorage.getItem('march-bag-min')==='1'}catch(e){}let stepTab=null;
 let tab='all',selected=null;
 const TLV={npa:2,needle:2,cwmp:2,cefadroxil:2,splint:2,suction:3,cric:3,ivio:3,txa:3,blood:3,calcium:3,pulseox:3,binder:3,ketamine:3,ceftriaxone:3,fluids:3,oxygen:3,ecg:3};
 const inKit=id=>(TLV[id]||1)<=(M.tierLv?M.tierLv():3);
 function renderBag(){
- $('#bagtabs').innerHTML=TABS.map(([k,n])=>`<button class="bagtab" data-tab="${k}" aria-pressed="${k===tab}">${tr(n)}</button>`).join('');
+ $('#bagtabs').innerHTML=TABS.map(([k,n,f])=>`<button class="bagtab" role="tab" data-tab="${k}" aria-pressed="${k===tab}" aria-selected="${k===tab}" title="${M.esc(tr(f))}" aria-label="${M.esc(tr(f))}">${tr(n)}</button>`).join('');
  if(selected&&!inKit(selected))selected=null;const kit=M.TIERS&&M.tierCode?M.TIERS[M.tierCode()].kit:null;
- $('#bagtabs').insertAdjacentHTML('beforeend',kit?`<span class="kitlbl">${M.esc(tr(kit))}</span>`:'');
+ $('#kitlbl').textContent=kit?tr(kit):'';
+ $('#bag').classList.toggle('min',bagMin);$('#bagMin').textContent=bagMin?tr(K('▴ Show kit','▴ إظهار الحقيبة')):tr(K('▾ Hide','▾ إخفاء'));$('#bagMin').setAttribute('aria-expanded',String(!bagMin));
+ const st=TOOLS.find(t=>t.id===selected),bs=$('#bagSel');bs.hidden=!st;
+ bs.innerHTML=st?`${st.i}<span><b>${M.esc(tr(st.n))}</b> — ${tr(K('tap the casualty where it goes, or drag it there.','اضغط على المصاب حيث توضع، أو اسحبها إليه.'))}</span><button type="button" data-bagx="1">${tr(K('Cancel','إلغاء'))}</button>`:'';
+ $('#tools').classList.toggle('all',tab==='all');
  $('#tools').innerHTML=TOOLS.filter(t=>(tab==='all'||t.tab===tab)&&inKit(t.id)).map(t=>`<button class="tool" data-tool="${t.id}" aria-pressed="${t.id===selected}">${t.i}<span>${M.esc(tr(t.n))}</span></button>`).join('');
  cv.classList.toggle('aim',!!selected);
 }
 $('#tier').addEventListener('change',()=>renderBag());let bagLv=0;setInterval(()=>{const l=M.tierLv?M.tierLv():3;if(l!==bagLv){bagLv=l;renderBag()}},1000);
-$('#bagtabs').addEventListener('click',e=>{const b=e.target.closest('.bagtab');if(b){tab=b.dataset.tab;renderBag()}});
-function select(id){selected=selected===id?null:id;renderBag();if(selected){const t=TOOLS.find(x=>x.id===selected);feedback([`${t.n[0]} selected — tap where it goes, or drag it onto the casualty.`,`اخترت ${t.n[1]} — اضغط حيث توضع، أو اسحبها إلى المصاب.`],'info')}}
+$('#bagtabs').addEventListener('click',e=>{const b=e.target.closest('.bagtab');if(b){tab=b.dataset.tab;if(bagMin){bagMin=false;try{localStorage.setItem('march-bag-min','0')}catch(_){}}renderBag()}});
+$('#bagMin').addEventListener('click',()=>{bagMin=!bagMin;try{localStorage.setItem('march-bag-min',bagMin?'1':'0')}catch(_){}renderBag()});
+$('#bagSel').addEventListener('click',e=>{if(e.target.closest('[data-bagx]')&&selected)select(selected)});
+// the kit opens on the tab for the current MARCH step (not in blind training or assessment, which give no hints)
+setInterval(()=>{const s0=S();const t=STEPTAB(s0&&s0.node);if(t===stepTab||selected||drag)return;stepTab=t;if(!t||document.body.classList.contains('blind')||tab===t)return;tab=t;renderBag()},400);
+function select(id){selected=selected===id?null:id;renderBag();}
 function useAt(id,cx,cy){
  const t=TOOLS.find(x=>x.id===id);if(!t)return;curTool=id;
  if(id==='card'){ACT.card();return}

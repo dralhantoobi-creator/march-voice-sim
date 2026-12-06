@@ -1,5 +1,5 @@
 // MARCH Voice Simulator service worker. Bump VERSION whenever you change any file.
-const VERSION = 'march-v41';
+const VERSION = 'march-v42';
 const CORE = ['./', './index.html', './visual.js', './assets/human.bin', './vendor/three.min.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

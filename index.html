@@ -138,8 +138,15 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 .bag{background:#151910;padding:10px 12px 12px}
 .bagtabs{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}
 .bagtab[aria-pressed=true]{background:#c8102e;border-color:#c8102e}
-.tools{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
-.tool{flex:none;width:96px;min-height:100px;border-radius:12px;border:1px solid #3a4229;background:linear-gradient(#232a18,#181d10);color:#eef3da;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;cursor:grab;scroll-snap-align:start;touch-action:none;font:600 12px/1.2 var(--body);text-align:center;user-select:none}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;max-height:164px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}.tools.all .tool{touch-action:pan-y}
+.bagh{display:flex;align-items:center;gap:8px;margin-bottom:6px;min-height:24px}.bagh .kitlbl{margin:0;padding:0;flex:1;overflow:hidden;text-overflow:ellipsis}
+.bagmin{flex:none;font:600 12px var(--body);min-height:28px;padding:0 10px;border-radius:8px;border:1px solid #3a4229;background:transparent;color:#c9ccb7;cursor:pointer}
+.bag.min .tools,.bag.min .bagsel{display:none}.bag.min .bagtabs{margin-bottom:0}
+.bagsel{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:6px 8px 6px 10px;border-radius:10px;background:#2c2410;border:1px solid #f0b44c;color:#fbeccc;font:500 13px/1.3 var(--body)}.bagsel[hidden]{display:none}.bagsel svg{width:26px;height:26px;flex:none}.bagsel span{flex:1}.bagsel button{flex:none;font:600 12px var(--body);min-height:32px;padding:0 12px;border-radius:8px;border:1px solid #f0b44c;background:transparent;color:#fbeccc;cursor:pointer}
+.bagtab{white-space:nowrap;flex:none}
+@media(max-width:900px){.stage{overflow:clip}.bag{position:sticky;bottom:0;z-index:6;box-shadow:0 -10px 22px rgba(0,0,0,.4);border-top:1px solid #2c3420}}
+@media(max-width:600px){.tools{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));max-height:156px}.tool{min-height:70px!important;padding:5px 2px!important;font-size:10.5px!important;gap:3px!important;border-radius:10px!important}.tool svg{width:28px!important;height:28px!important}.bag{padding:8px 10px 10px}.bagtab{padding:0 9px;min-height:34px}}
+.tool{width:auto;min-height:84px;border-radius:12px;border:1px solid #3a4229;background:linear-gradient(#232a18,#181d10);color:#eef3da;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;cursor:grab;scroll-snap-align:start;touch-action:none;font:600 12px/1.2 var(--body);text-align:center;user-select:none}
 .tool svg{width:40px;height:40px}
 .tool[aria-pressed=true]{border:2px solid #f0b44c;background:#2c2410}
 .ghost{position:fixed;z-index:50;pointer-events:none;width:64px;height:64px;border-radius:14px;background:rgba(240,180,76,.9);display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%)}
@@ -169,7 +176,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .vb input.dirty{border-color:var(--amb)}.vb .btn{min-width:44px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{min-height:40px;padding:0 12px;border:0;background:var(--pan);color:var(--ink);font:600 15px var(--body)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .hk{display:inline-block;min-width:1.6em;text-align:center;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 5px;font:600 14px var(--cond)}
-@media(min-width:1000px) and (orientation:landscape){#v-sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}#v-sim .stage{position:sticky;top:8px;margin:0}#v-sim #c3d{height:calc(100vh - 190px);min-height:380px}#v-sim .con{grid-template-columns:minmax(0,1fr)}.vis-off #v-sim{display:block}}
+@media(min-width:1000px) and (orientation:landscape){#v-sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}#v-sim .stage{position:sticky;top:8px;margin:0}#v-sim #c3d{height:calc(100vh - 370px);min-height:330px}#v-sim .tools{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));max-height:170px}#v-sim .tool{min-height:70px;font-size:11px;padding:4px 3px}#v-sim .tool svg{width:28px;height:28px}#v-sim .con{grid-template-columns:minmax(0,1fr)}.vis-off #v-sim{display:block}}
 @media print{body.phelp>*:not(#helpP){display:none!important}body.phelp #helpP{position:static;overflow:visible}body.phelp #helpP .btn{display:none}}
 .phchip{position:absolute;bottom:42px;inset-inline-start:10px;z-index:3;font:700 13px var(--cond);letter-spacing:.06em;padding:5px 12px;border-radius:999px;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);pointer-events:none;white-space:nowrap}
 body[data-phase=CUF] .phchip{background:rgba(160,16,30,.85)}body[data-phase=TFC] .phchip{background:rgba(150,100,10,.85)}body[data-phase=TACEVAC] .phchip{background:rgba(20,90,110,.85)}
@@ -274,7 +281,7 @@ body.assess #sbar label:first-child,body.assess #pickBtn,body.assess #tutBtn,bod
  <div class="views" id="views"></div>
  </div>
  <div class="fmon" id="fmon" hidden role="group" aria-labelledby="fmonH"><div class="fmh"><span id="fmonH"></span><button class="fmx" id="fmonX" type="button">–</button></div><div class="fmb"><canvas id="mon" class="mon" width="640" height="180" hidden aria-label="Patient monitor waveforms"></canvas><div class="fmt" id="fmonT"></div></div></div>
- <div class="bag"><div class="bagtabs" id="bagtabs"></div><div class="tools" id="tools"></div></div>
+ <div class="bag" id="bag"><div class="bagh"><span class="kitlbl" id="kitlbl"></span><button class="bagmin" id="bagMin" type="button" aria-controls="tools"></button></div><div class="bagtabs" id="bagtabs" role="tablist"></div><div class="bagsel" id="bagSel" hidden aria-live="polite"></div><div class="tools" id="tools"></div></div>
 </div>
 <div class="asbar" id="asBar" hidden aria-live="polite"></div>
 <div class="lespanel" id="lesPanel" hidden aria-live="polite"></div>
