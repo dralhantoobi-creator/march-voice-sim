@@ -196,6 +196,12 @@ body.lesson .dev,body.lesson #sbar,body.lesson .bag,body.lesson #bag,body.lesson
 .chat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding:4px 0}.msg{max-width:88%;padding:8px 12px;border-radius:14px;line-height:1.45;white-space:pre-wrap}.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg)}.msg.a{align-self:flex-start;background:var(--pan);border:1px solid var(--line)}
 .ask{display:flex;gap:8px;margin-top:8px}.ask textarea{flex:1;min-height:48px;max-height:120px;font:16px var(--body);padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips .btn{min-height:36px;font-size:14px}
+.vith{margin:10px 0 6px;font:700 15px var(--cond);letter-spacing:.03em;text-transform:uppercase;color:var(--mut)}
+.vit{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vit .fd{border-top:3px solid var(--line);padding-top:4px;min-width:0}.vit .fd span{display:block;font-size:13px;color:var(--mut)}
+.vit .fd b{display:block;font:700 21px/1.15 var(--cond);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.vit .fd em{display:block;font-style:normal;font-size:11.5px;color:var(--mut)}
+.vit .fd.bad{border-top-color:var(--red)}.vit .fd.bad b{color:var(--red)}.vit .fd.na b{color:var(--mut)}
+@media(max-width:600px){.vit{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -255,7 +261,7 @@ body.lesson .dev,body.lesson #sbar,body.lesson .bag,body.lesson #bag,body.lesson
  <p class="note" id="vnote"></p>
 </div>
 <div>
- <div class="card"><h3 data-t="hCas"></h3><p class="brief" id="brief"></p><div class="vit" id="vit"></div><ul class="wl" id="wounds"></ul></div>
+ <div class="card"><h3 data-t="hCas"></h3><p class="brief" id="brief"></p><h4 class="vith" id="vitH"></h4><div class="vit" id="vit"></div><ul class="wl" id="wounds"></ul></div>
  <div class="card"><h3 data-t="hClk"></h3><div id="tms"></div></div>
  <div class="card" id="diag" hidden></div>
  <div class="card" id="score" hidden></div>
@@ -896,13 +902,13 @@ function expertLabel(n){const f=S.f;if(!N[n])return null;
  return pick||null}
 function scopeNeed(id){const m=OLV[id];if(!m||!S||(S.ph&&S.ph.dead))return null;const lab=expertLabel(id);if(!lab)return null;const lv=m[lab]||m._||1;if(lv<=tierLv())return null;
  const o=N[id].o.find(x=>x.k[0]===lab);return o?{lv,o}:null}
-function medicDo(id,o){S.node=id;S.pend=null;const n=N[id];if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});
+function medicDo(id,o){S.node=id;S.pend=null;const n=N[id];markAssess(n.sec);if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});
  const nm=SKN[id]||K('Care','رعاية');(S.medLog=S.medLog||[]).push({node:id,k:o.k[0],t:S.t});(S.medChain=S.medChain||[]).push(nm);
  log('SYS',[`Medic: ${nm[0]} — “${o.k[0]}”.`,`المسعف: ${nm[1]} — «${o.k[1]}».`]);
  if(o.chk){const e=o.chk();if(e)flag(e)}if(o.act)o.act();goTo(typeof o.go==='function'?o.go():o.go)}
 function goTo(id){if(id==='a_start'&&S.f&&S.f.junc&&!S.jctl&&S.press==null&&!S.juncRouted&&!(S.ph&&S.ph.dead)){S.juncRouted=1;id='m_junc'}if(id==='r_start'&&S.f&&S.f.arrest&&!S.arrest&&!(S.ph&&S.ph.dead)){S.arrest=S.t;flag('ARREST')}if(id==='tfc_start'&&S.f&&S.f.tqFail&&!S.failQ&&!S.ff){S.node=id;if(tqFailCheck(1))return}
  {const nd=scopeNeed(id);if(nd){if(S.medicAt!=null)return medicDo(id,nd.o);S.dlg={id,lv:nd.lv};id='x_call'}}
- S.node=id;S.pend=null;const n=N[id];if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});const mc=S.medChain&&S.medChain.length?[`The medic has done: ${[...new Set(S.medChain.map(x=>x[0]))].join(', ')}.`,`أنجز المسعف: ${[...new Set(S.medChain.map(x=>x[1]))].join('، ')}.`]:null;S.medChain=[];log('VA',J(n.p,n.dyn?n.dyn():''));{const cl=S.run&&!S.ff&&id!=='x_call'?casLine():null;if(cl)speakCas(cl)}speak(mc?J(mc,PS(n)):PS(n));render();if(TEAM.role==='host')teamPub(0);if(LINK.role==='trainee')setTimeout(()=>sendStatus(0),50);if(id==='end'&&!S.done){S.done=true;if($('#train').value==='off')debrief();else scoreRun()}}
+ S.node=id;S.pend=null;const n=N[id];markAssess(n.sec);if(S.seq[S.seq.length-1].sec!==n.sec)S.seq.push({sec:n.sec,t:S.t});const mc=S.medChain&&S.medChain.length?[`The medic has done: ${[...new Set(S.medChain.map(x=>x[0]))].join(', ')}.`,`أنجز المسعف: ${[...new Set(S.medChain.map(x=>x[1]))].join('، ')}.`]:null;S.medChain=[];log('VA',J(n.p,n.dyn?n.dyn():''));{const cl=S.run&&!S.ff&&id!=='x_call'?casLine():null;if(cl)speakCas(cl)}speak(mc?J(mc,PS(n)):PS(n));render();if(TEAM.role==='host')teamPub(0);if(LINK.role==='trainee')setTimeout(()=>sendStatus(0),50);if(id==='end'&&!S.done){S.done=true;if($('#train').value==='off')debrief();else scoreRun()}}
 function start(silent){if(S.run)return;S.run=true;wake();try{if(SCE.snd!=='off'||STR.lvl!=='off'){const ac=stressAC();if(ac&&ac.state!=='running')ac.resume()}}catch(e){}if(inMode()==='hands'&&!micBlock()&&!conv){conv=true;startRec()}if(S.tierAt==null){S.tierAt=tier();S.noiseAt=$('#inmode')&&$('#inmode').value!=='tap'?'mic':noise();const nd=scopeNeed(S.node);if(nd){S.dlg={id:S.node,lv:nd.lv};S.node='x_call';render()}}runLbl();const n=N[S.node];if(!silent)speak(PS(n),1)}
 const runLbl=()=>$('#run').textContent=tr(S.run?UI.pause:S.tierAt!=null?UI.resume:UI.start);
 function press(i){
@@ -951,6 +957,28 @@ function vitals(){const v=dispPhys(),p=v.pct,dead=S.ph&&S.ph.dead;
  const ment=dead||inArrest()?K('No response','لا استجابة'):(v.sbp<55||p>42)?K('Unresponsive','لا يستجيب'):S.f.airway==='unresponsive'?K('Pain only','للألم فقط'):(S.ph&&(S.ph.temp>=40||S.ph.temp<33.5))?K('Confused','مشوش'):(p>30||v.sbp<80)?K('Confused','مشوش'):S.f.tbi?K('GCS 13','غلاسكو 13'):p>15?K('Anxious','قلق'):K('Alert','واعٍ');
  return [[K('HR','النبض'),v.hr,v.hr>120||v.hr<50,'hr'],[K('SpO2','تشبع O2'),v.spo2+'%',v.spo2<90,'spo2'],[K('RR','التنفس'),v.rr,v.rr>30||v.rr<10,'rr'],[K('Radial','الكعبري'),rad,rad[0]!=='Strong','radial'],[K('Mental','الوعي'),ment,ment[0]!=='Alert','mental'],[K('BP','الضغط'),v.sbp+'/'+v.dbp,v.sbp<90,'bp'],[K('Temp','الحرارة'),v.temp.toFixed(1)+'°',v.temp<36,'temp']];
 }
+// ---------- Monitor and findings: only what the trainee could know ----------
+const STEMR=[[/responds only to pain/i,'cons',K('Responds to pain only','يستجيب للألم فقط')],[/unconscious|unresponsive/i,'cons',K('Unresponsive','لا يستجيب')],[/confused/i,'cons',K('Confused','مشوش')],[/drowsy/i,'cons',K('Drowsy','نعسان')],[/slow to answer/i,'cons',K('Slow to answer','بطيء الاستجابة')],[/GCS 13/i,'cons',K('GCS 13','غلاسكو 13')],[/crying/i,'cons',K('Awake, crying','واعية وتبكي')],[/frightened/i,'cons',K('Awake, frightened','واعٍ وخائف')],[/fading/i,'cons',K('Talking, fading','يتكلم لكنه يضعف')],[/\bawake\b|talking|walked|asking for|wants to stay/i,'cons',K('Awake, talking','واعٍ ويتكلم')],
+ [/snoring/i,'rr',K('Snoring','شخير')],[/gurgling/i,'rr',K('Gurgling','قرقرة')],[/gasps/i,'rr',K('Gasping','شهقات')],[/fast, laboured|breathing fast/i,'rr',K('Fast, laboured','سريع ومجهد')],[/short of breath|worsening breathing/i,'rr',K('Short of breath','ضيق تنفس')],[/breathing noisily/i,'rr',K('Noisy','صاخب')],
+ [/pale and sweaty/i,'skin',K('Pale, sweaty','شاحب ومتعرق')],[/hot dry skin/i,'skin',K('Hot, dry','حار وجاف')],[/\bpale\b/i,'skin',K('Pale','شاحب')],[/shivering|soaked/i,'skin',K('Wet, shivering','مبلل ويرتجف')],
+ [/fast pulse|heart rate climbing/i,'hr',K('Fast','سريع')]];
+function stemFind(sc){const o={},t=(sc&&sc.brief&&sc.brief[0])||'';for(const [re,k,v] of STEMR)if(!o[k]&&re.test(t))o[k]=v;return o}
+const ASSESS={A:['mental'],R:['mental','rr'],C:['mental','rr','radial','hr','skin'],H:['mental','rr','radial','hr','skin'],P:['mental','rr','radial','hr','skin'],E:['mental','rr','radial','hr','skin']};
+function markAssess(sec){const a=ASSESS[sec];if(!a||!S)return;S.seen=S.seen||{};for(const k of a)S.seen[k]=1}
+function skinFind(v){const dead=S.ph&&S.ph.dead;if(dead||inArrest())return [K('Grey, cold','رمادي وبارد'),1];if(S.ph&&S.ph.temp>=39.5)return [K('Hot, dry','حار وجاف'),1];if(v.spo2<85)return [K('Blue lips, dusky','شفتان زرقاوان، داكن'),1];
+ if(v.pct>15||v.sbp<90)return [K('Pale, cool, sweaty','شاحب، بارد، متعرق'),1];if(S.ph&&S.ph.temp<35)return [K('Cold, pale','بارد وشاحب'),1];if((S.f.wet||S.f.cold)&&S.hypo==null)return [K('Wet, shivering','مبلل ويرتجف'),1];return [K('Warm, normal colour','دافئ، لون طبيعي'),0]}
+function findings(){const v=dispPhys(),sn=S.seen||{},mon=S.mon||0,st=S.stemF||(S.stemF=stemFind(S.sc)),vt=vitals(),ment=vt[4][1],rad=vt[3][1];
+ const SRC={stem:K('from the report','من البلاغ'),ass:K('assessed','بالتقييم'),mon:K('monitor','جهاز المراقبة')};
+ const t=(lab,val,src,bad,hint)=>({lab,val,src,bad,hint});
+ const hr=mon>=1||sn.spo2?t(K('Heart rate','النبض'),v.hr,'mon',v.hr>120||v.hr<50):sn.hr||sn.radial?t(K('Heart rate','النبض'),v.hr,'ass',v.hr>120||v.hr<50):st.hr?t(K('Heart rate','النبض'),st.hr,'stem',1):t(K('Heart rate','النبض'),null,null,0,K('Check the radial pulse','افحص النبض الكعبري'));
+ const sp=mon>=1||sn.spo2?t(K('SpO2','تشبع الأكسجين'),v.spo2+'%','mon',v.spo2<90):t(K('SpO2','تشبع الأكسجين'),null,null,0,K('Attach the pulse oximeter','ركّب مقياس التأكسج'));
+ const bp=mon>=2?t(K('Systolic BP','الضغط الانقباضي'),v.sbp,'mon',v.sbp<90):sn.radial?t(K('Systolic BP','الضغط الانقباضي'),[K('Radial ','الكعبري ')[0]+rad[0].toLowerCase(),K('','')[1]+'الكعبري '+rad[1]],'ass',rad[0]!=='Strong',K('Estimated from the radial pulse; needs a BP cuff or monitor','تقدير من النبض الكعبري؛ يحتاج جهاز ضغط أو مراقبة')):t(K('Systolic BP','الضغط الانقباضي'),null,null,0,K('Needs a BP cuff or monitor','يحتاج جهاز ضغط أو مراقبة'));
+ const rr=mon>=2||sn.rr?t(K('Resp rate','معدل التنفس'),v.rr,mon>=2?'mon':'ass',v.rr>30||v.rr<10):st.rr?t(K('Resp rate','معدل التنفس'),st.rr,'stem',1):t(K('Resp rate','معدل التنفس'),null,null,0,K('Look, listen and feel','انظر واستمع واشعر'));
+ const cs=sn.mental?t(K('Consciousness','الوعي'),ment,'ass',ment[0]!=='Alert'):st.cons?t(K('Consciousness','الوعي'),st.cons,'stem',!/^Awake, talking/.test(st.cons[0])):t(K('Consciousness','الوعي'),null,null,0,K('Talk to the casualty: AVPU','كلّم المصاب: AVPU'));
+ const sk=sn.skin||sn.radial?(([x,b])=>t(K('Skin','الجلد'),x,'ass',b))(skinFind(v)):st.skin?t(K('Skin','الجلد'),st.skin,'stem',1):t(K('Skin','الجلد'),null,null,0,K('Look at the skin','انظر إلى الجلد'));
+ return {tiles:[hr,sp,bp,rr,cs,sk],SRC}}
+function findingsHTML(){const {tiles,SRC}=findings();
+ return tiles.map(x=>x.val==null?`<div class="fd na"><span>${esc(tr(x.lab))}</span><b>—</b><em>${esc(tr(x.hint))}</em></div>`:`<div class="fd ${x.bad?'bad':''}"${x.hint?` title="${esc(tr(x.hint))}"`:''}><span>${esc(tr(x.lab))}</span><b>${esc(typeof x.val==='object'?tr(x.val):String(x.val))}</b><em>${esc(tr(SRC[x.src]))}</em></div>`).join('')}
 function wounds(){if(TEAM.role==='partner'&&TEAM.st)return TEAM.st.w;
  const w=[],L=S.sc.L||{},site=(k,d)=>L[k]||d,fmtW=(st,inj)=>[st[0]+': '+inj[0],st[1]+': '+inj[1]];
  for(const l of limbs()){const st=LIMBNM[l.id],inj=l.amp?K('amputation','بتر'):l.openFx?K('open fracture, bone visible','كسر مفتوح، العظم ظاهر'):l.near?K('near amputation, foot turned out','شبه بتر، القدم ملتوية'):K('gunshot wound','طلق ناري'),on=S.tqs.filter(q=>q.limb===l.id),conv=on.length&&on.every(q=>q.conv),fail=on.some(q=>q.fail)&&limbBleeding(l);
@@ -1007,7 +1035,7 @@ const HC={};function $h(sel){return HC[sel]||(HC[sel]={set innerHTML(h){const e=
 function renderLive(){
  $('#clk').textContent=fmt(S.t);renderAlert();
  const n=N[S.node];$('#dyn').textContent=S.pend?'':[tr(n.dyn?n.dyn():''),tierNote(S.node)].filter(Boolean).join(' ');
- const hid=$('#vis3d').checked&&!$('#showVit').checked,seen=S.seen||{},mon=S.mon||0;$h('#vit').innerHTML=vitals().map(([l,v,b,k])=>hid&&!seen[k]&&!(mon>=2||(mon>=1&&(k==='spo2'||k==='hr')))?`<div title="${esc(tr(K('Hidden in realistic assessment: use the pulse-ox, stethoscope, torch or monitor from the bag, or tick “Show all vital signs”.','مخفية في التقييم الواقعي: استخدم مقياس التأكسج أو السماعة أو المصباح أو جهاز المراقبة من الحقيبة، أو فعّل “إظهار كل العلامات الحيوية”.')))}"><b>—</b><span>${esc(tr(l))} · ${tr(K('measure with the bag','قِس بأدوات الحقيبة'))}</span></div>`:`<div class="${b?'bad':''}"><b>${esc(tr(v))}</b><span>${esc(tr(l))}</span></div>`).join('');
+ $h('#vit').innerHTML=findingsHTML();
  $h('#wounds').innerHTML=wounds().map(x=>`<li>${esc(tr(x))}</li>`).join('');
  const rows=[];
  for(const q of S.tqs){const a=tqAge(q);rows.push(`<div class="tm"><span>${tr(K('Tourniquet','العاصبة'))} ${q.n}</span><div class="bar tq"><i style="width:${clamp(a/28800*100,0,100)}%"></i></div><em>${q.conv?tr(K('converted','حُوّلت')):hm(a)}${q.re&&!q.conv?' · '+tr(K('reassessed','أُعيد تقييمها')):!q.conv&&a>=6300?' · '+tr(K('due','مستحقة')):''}</em></div>`)}
@@ -1231,7 +1259,7 @@ function setTexts(){const T=(id,k)=>{const e=$(id);if(e)e.textContent=tr(k)};
  const on=!!pinGet();T('#pinTxt',on?K('A PIN is set. Trainees can choose cases, start and reset, but need the PIN to open Settings.','تم تعيين رمز. يستطيع المتدرب اختيار الحالات والبدء وإعادة التعيين، لكنه يحتاج الرمز لفتح الإعدادات.'):K('Set a PIN so trainees cannot change the settings during a session.','عيّن رمزاً حتى لا يغيّر المتدربون الإعدادات أثناء الجلسة.'));
  T('#pinSave',on?K('Change PIN','غيّر الرمز'):K('Set PIN','عيّن الرمز'));T('#pinDel',K('Remove PIN','احذف الرمز'));T('#pinLock',K('Lock now','اقفل الآن'));$('#pinDel').hidden=$('#pinLock').hidden=!on;
  T('#gateTxt',K('Settings are locked by the instructor. Enter the PIN.','الإعدادات مقفلة من المدرب. أدخل الرمز.'));T('#pinGo',K('Unlock','افتح'));
- T('#tutBtn','🎓 '+tr(K('Tutorial','الدروس')));T('#helpBtn','?');$('#helpBtn').title=tr(K('Quick guide','دليل سريع'));$('#mon').title=tr(K('Tap to enlarge','اضغط للتكبير'));
+ T('#vitH',K('Monitor and findings','جهاز المراقبة والموجودات'));T('#tutBtn','🎓 '+tr(K('Tutorial','الدروس')));T('#helpBtn','?');$('#helpBtn').title=tr(K('Quick guide','دليل سريع'));$('#mon').title=tr(K('Tap to enlarge','اضغط للتكبير'));
  if(!$('#helpP').hidden)renderHelp()}
 function openSet(){const g=!!pinGet()&&!UIX.unlocked;$('#setGate').hidden=!g;$('#setBody').hidden=g;$('#pinErr').textContent='';$('#pinIn').value='';setTexts();$('#setP').hidden=false;document.body.style.overflow='hidden';(g?$('#pinIn'):$('#setX')).focus()}
 const TIERTAB=[[K('Tourniquet, wound packing, pressure dressing','العاصبة، حشو الجرح، الضماد الضاغط'),1],[K('Chin lift, recovery position, vented chest seal','رفع الذقن، وضعية الإفاقة، لاصقة الصدر'),1],[K('Hypothermia prevention, eye shield, casualty card','الوقاية من البرد، واقي العين، بطاقة الإصابة'),1],[K('Nasal airway, needle decompression','الأنبوب الأنفي، تخفيف الضغط بالإبرة'),2],[K('Tourniquet reassessment and conversion','إعادة تقييم العاصبة وتحويلها'),2],[K('Wound medication pack, oral antibiotics, splints','حزمة أدوية الجروح، المضادات الفموية، الجبائر'),2],[K('Evacuation reassessment','إعادة التقييم أثناء الإخلاء'),2],[K('IV/IO, TXA, blood, calcium, burn fluids','الخط الوريدي/العظمي، الترانيكساميك، الدم، الكالسيوم، سوائل الحروق'),3],[K('Junctional tourniquet device, pelvic binder, traction splint','جهاز العاصبة الوصلية، حزام الحوض، جبيرة الشد'),3],[K('Suction, surgical airway, oxygen','الشفط، المجرى الجراحي، الأكسجين'),3],[K('Pulse oximetry, electronic monitoring, ketamine, IV antibiotics','قياس التأكسج، المراقبة الإلكترونية، الكيتامين، المضادات الوريدية'),3],[K('Triage of several casualties','فرز عدة مصابين'),3],[K('Capnography (EtCO2)','قياس ثاني أكسيد الكربون'),4]];

@@ -271,3 +271,11 @@ The server lives in `tutor-server/`, a Netlify function at `https://march-tutor.
 - Each answer is capped at 700 tokens; the system prompt is cached to reduce cost.
 - `TUTOR_MODEL` overrides the model (default `claude-sonnet-5-5`).
 - In the browser, `localStorage['march-tutor-url']` overrides the endpoint.
+
+## Monitor and findings (casualty card)
+The casualty card shows six readings: heart rate, SpO2, systolic BP, respiratory rate, consciousness and skin. Each shows only what the trainee could know at that moment, labelled with where it came from:
+- **From the report:** whatever the case stem states, e.g. "talking", "snoring", "pale and sweaty", "fast pulse". A custom case gets these automatically from its stem text.
+- **Assessed:** these appear live as the assessment reaches each step. Airway reveals consciousness; Respiration reveals the respiratory rate; Circulation reveals the radial pulse, heart rate and skin. The 3D torch, stethoscope and pulse-oximeter also reveal them. Until blood pressure is measured, the BP tile shows the radial pulse (strong, weak or absent) as an estimate.
+- **Monitor:** HR and SpO2 come from the pulse oximeter. Systolic BP and the measured respiratory rate come from the full monitor.
+
+Anything not yet available shows "—" with how to get it. The patient monitor graphic on the 3D view is unchanged.
