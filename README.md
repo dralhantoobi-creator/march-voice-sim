@@ -285,3 +285,9 @@ The same six readings, with the same rules, replace the old monitor overlay. The
 - **Source dots:** amber = from the report, white = assessed, green = monitor.
 - **Size:** tap the panel to enlarge it and show each reading's source or hint. The – button minimises the bar to its title, and the app remembers this.
 - **"Show all vital signs"** no longer reveals the monitor before it is connected.
+
+## Airway per TCCC 2024 (Change 24-1)
+For an unconscious casualty, the airway step is now head tilt with chin lift, or jaw thrust, then the recovery position with the head tilted back and the chin away from the chest. A nasal airway is no longer expected. If the trainee places one anyway (3D bag), the app accepts it and notes that it is now kept for breathing support. Scoring, the wound list, the expected-actions list, coaching hints and the 3D tools all follow this.
+
+## Ask the tutor why (score card)
+After a run, "🎓 Ask the tutor why" opens the tutor with a fresh conversation and sends the case, the tier, the score, the cause of death if any, each item where points were lost (with the app's note) and each flagged error. The tutor explains each one against the guidelines and ends with the single thing to fix first. After a perfect run it suggests what to review next and how the case could be made harder. This needs the tutor server to be deployed.

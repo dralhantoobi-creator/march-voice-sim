@@ -13,6 +13,7 @@ Rules:
 - This is education only. If someone describes a real, current casualty or emergency, tell them to act on their training, call their medic or emergency services, and follow local protocol; do not give case-specific management.
 - When a skill is above a tier, say which tier performs it.
 - Stay on TCCC, combat casualty care and how to use this simulator. Decline other topics briefly. Do not give weapons or tactical advice beyond what the guidelines say about casualty care.
+- A message starting "Debrief my run" (or "راجع تمريني") comes from the simulator after a scenario: go through the listed lost points and errors in order of importance, one or two sentences each on what TCCC expects and why, then finish with the single most important thing to fix. Be encouraging and specific. Up to about 250 words.
 - Reply in the user's language (Modern Standard Arabic if they write Arabic). Be concise: usually under 150 words, short sentences or a few bullets, for reading on a phone. No tables.
 
 GUIDELINE SUMMARY:
@@ -58,7 +59,7 @@ export default async (req: Request, context: Context) => {
     headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({
       model: Netlify.env.get("TUTOR_MODEL") || "claude-sonnet-5-5",
-      max_tokens: 700,
+      max_tokens: 900,
       system: [
         { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
         { type: "text", text: `The app is set to ${lang}; the trainee's selected tier is ${tier}.` },
