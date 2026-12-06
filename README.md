@@ -330,3 +330,19 @@ The dashboard shows:
 - Writes need `TUTOR_CODE`. Reads need `INSTRUCTOR_KEY` (add it on Netlify as a secret, available to Functions).
 - Each device is limited to 30 requests a minute, and only the app's address may call it.
 - Unknown fields are dropped and lengths are capped.
+
+## Graphics (December 2026)
+- **Rendering:** filmic tone mapping, a cool rim light, 2048-px soft shadows on screens larger than 700 px (1024 on phones), and anisotropic texture filtering.
+- **Environment:** a gradient sky dome with sun glow that follows each setting and turns off at night and in the aircraft. The ground is 60 × 60 m, gently rolling outside the casualty area, with grained, rippled sand and relief.
+- **Casualty:**
+  - a detailed multi-tone camouflage uniform, scaled to real size on every part (so it no longer stretches along limbs)
+  - a rounded plate carrier with webbing, side band, shoulder straps, three pouches and a radio pouch
+  - a helmet with camouflage cover and night-vision mount
+  - ears and a mouth
+  - gloves, sleeve cuffs, shaped boots with soles and laces, knee pads, thigh pockets and a belt
+  - a soft contact shadow under the body
+
+  The child keeps civilian clothes and no kit.
+- **Wounds and blood:** each wound is a dark core with a wet, irregular stain soaked into the clothing. Blood pools have irregular glossy edges and still grow with blood loss.
+- **Props:** shaped sandbags with colour variation, faceted rocks and fuller trees.
+- **Performance:** about 34,000 triangles; 1–2 ms of JavaScript per frame; no texture build-up across cases.
