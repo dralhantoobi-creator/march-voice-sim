@@ -378,3 +378,9 @@ The dashboard shows:
 - Starting a case scrolls the casualty to the top of the screen.
 - Shorter header (description shows two lines; tap to expand), controls on two rows, and the voice/tap explanation folded under "How voice and tap modes work".
 - Landscape phones get a compact one-row kit so the casualty stays in view.
+
+## Clinical content governance (December 2026)
+- **One source for guideline version and drug regimens:** `GL` in `index.html` (version stamp, review date, antibiotic text). The lesson uses it, and the Tutorial shows "Content: TCCC Guidelines … · reviewed <date>".
+- **TCCC Change 25-1 (Dec 2025) applied everywhere:** cefadroxil 1 g PO daily (or cephalexin 500 mg QID); ceftriaxone 2 g IV/IO/IM daily if unable to swallow. The lesson and the AI tutor's knowledge no longer teach moxifloxacin/ertapenem; penetrating eye injury follows the same regimen.
+- **`tools/content_check.py`** fails if a superseded regimen appears in the app or the tutor knowledge, or if the app and tutor review stamps disagree. It runs on every push (GitHub Actions, `.github/workflows/checks.yml`). When CoTCCC publishes a change: update `GL`, the cases and `tutor-server/lib/knowledge.mts`, add the replaced terms to `SUPERSEDED`, and bump `reviewed`.
+- The tutor knowledge change takes effect after the Netlify site redeploys.

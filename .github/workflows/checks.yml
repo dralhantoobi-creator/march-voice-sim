@@ -1,0 +1,13 @@
+name: checks
+on: [push, pull_request]
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clinical content check (superseded TCCC regimens, guideline stamp)
+        run: python3 tools/content_check.py
+      - name: JavaScript syntax
+        run: |
+          node -e "new (require('vm').Script)(require('fs').readFileSync('visual.js','utf8'))"
+          node -e "const s=require('fs').readFileSync('index.html','utf8');for(const x of s.match(/<script>([\s\S]*?)<\/script>/g))new (require('vm').Script)(x.replace(/<\/?script>/g,''));"
