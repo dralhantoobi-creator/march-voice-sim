@@ -667,7 +667,7 @@ const ACT={
  blood(){const st=S(),n=st.node;if(st.f.noBlood&&(n==='c_blood'||n==='t_blood'))return doOpt('Plasma');if(n==='c_blood'||n==='t_blood')return doOpt('Unit started');if(n==='c_txa')return wrong('OUT_OF_ORDER',K('TXA first, then blood.','حمض الترانيكساميك أولاً، ثم الدم.'));if(!st.f.shock&&/^c_/.test(n))return wrong('WRONG_TOOL',K('No signs of shock — blood is not needed.','لا علامات صدمة — لا حاجة إلى الدم.'));return notNow(K('Blood belongs to C.','الدم من خطوة C.'))},
  calcium(){const n=S().node;if(n==='c_ca')return doOpt('Given');return notNow(K('Calcium comes after the first unit of blood.','الكالسيوم بعد وحدة الدم الأولى.'))},
  blanket(){const n=S().node;if(S().f.heat&&n==='h_start')return wrong('WRONG_TOOL',K('He is overheating — strip his gear and cool him instead. Say: cooling.','حرارته مرتفعة — انزع معداته وبرّده بدلاً من ذلك. قل: تبريد.'));if(S().phase==='TACEVAC'&&S().hypo!=null)return ok(K('Still wrapped. Keep him warm in flight.','لا يزال مغطى. أبقِه دافئاً أثناء النقل.'));if(n==='h_start')return doOpt('Wrapped');if(S().hypo!=null)return ok(K('Already wrapped.','مغطى بالفعل.'));return notNow(K('Hypothermia prevention is H.','الوقاية من انخفاض الحرارة في خطوة H.'))},
- card(){M.readback();return true},
+ card(){if(S().free&&S().node==='free'){const r=M.freeRun('card');if(r)feedback(r,'info');return true}M.readback();return true},
  binder(h){const n=S().node;if(h.part&&h.part!=='pelvis'&&!(h.part==='torso'&&h.region==='abdomen'))return wrong('WRONG_SITE',K('The binder goes around the hips, over the greater trochanters.','يوضع الحزام حول الوركين فوق المدور الكبير.'));if(n==='c_pelvis')return doOpt('Binder');if(S().binder!=null)return ok(K('The binder is already on.','الحزام مركّب بالفعل.'));return notNow(K('The pelvic binder is part of C.','حزام الحوض جزء من خطوة C.'))},
  splint(h){const n=S().node;if(h.part&&h.part!=='limb')return wrong('WRONG_SITE',K('Splints go on a limb.','الجبيرة توضع على طرف.'));if(n==='p_splint')return doOpt('Splinted');return notNow()},
  eyeshield(h){const st=S(),n=st.node;if(!st.f.eye)return wrong('WRONG_TOOL',K('There is no eye injury.','لا توجد إصابة في العين.'));if(h.part&&h.part!=='head')return wrong('WRONG_SITE',K('The shield goes over the injured eye.','الواقي يوضع فوق العين المصابة.'));if(n==='h_eye')return doOpt('Shielded');return notNow(K('The eye is checked after the head injury question.','تُفحص العين بعد سؤال إصابة الرأس.'))},
@@ -780,16 +780,32 @@ $('#bagtabs').addEventListener('click',e=>{const b=e.target.closest('.bagtab');i
 $('#bagMin').addEventListener('click',()=>{bagMin=!bagMin;try{localStorage.setItem('march-bag-min',bagMin?'1':'0')}catch(_){}renderBag()});
 $('#bagSel').addEventListener('click',e=>{if(e.target.closest('[data-bagx]')&&selected)select(selected)});
 // the kit opens on the tab for the current MARCH step (not in blind training or assessment, which give no hints)
-setInterval(()=>{const s0=S();const t=STEPTAB(s0&&s0.node);if(t===stepTab||selected||drag)return;stepTab=t;if(!t||document.body.classList.contains('blind')||tab===t)return;tab=t;renderBag()},400);
+let freeTabCase=null;setInterval(()=>{const s0=S();if(s0&&s0.free&&s0.node==='free'&&freeTabCase!==s0.id&&!selected&&!drag){freeTabCase=s0.id;tab='all';renderBag()}const t=STEPTAB(s0&&s0.node);if(t===stepTab||selected||drag)return;stepTab=t;if(!t||document.body.classList.contains('blind')||document.body.classList.contains('free')||tab===t)return;tab=t;renderBag()},400);
 function select(id){selected=selected===id?null:id;renderBag();}
 function useAt(id,cx,cy){
  const t=TOOLS.find(x=>x.id===id);if(!t)return;curTool=id;
+ if(S()&&S().free&&S().node==='free'){freeUse(id,cx,cy);return}
  if(id==='card'){ACT.card();return}
  const h=pick(cx,cy);
  if(!h){if(['txa','blood','calcium','blanket','cwmp','ketamine','cefadroxil','ceftriaxone','fluids'].includes(id)){const r=ACT[id]({});done(r);return}feedback(K('Missed — tap on the casualty.','لم تُصب — اضغط على المصاب.'),'info');return}
  const r=id==='nvseal'?ACT.seal(h,true):ACT[id](h);done(r);
  function done(r){if(r)noteUse(id);if(r&&!['hand','pulseox','steth','torch'].includes(id)){selected=null;renderBag()}}
 }
+// unguided mode: the kit and the casualty drive actions directly; nothing is suggested
+const FMAP={gauze:'pack',dressing:'pdress',npa:'npa',suction:'suction',recovery:'recovery',cric:'cric',ivio:'access',txa:'txa',blood:'blood',calcium:'calcium',pulseox:'pulseox',binder:'binder',cwmp:'cwmp',ketamine:'ketamine',cefadroxil:'abx_po',ceftriaxone:'abx_iv',eviscover:'evis',splint:'splint',eyeshield:'eyeshield',oxygen:'o2',ecg:'ecg',blanket:'blanket',card:'card',steth:'chk_br',torch:'chk_pupils'};
+const FNOHIT=['txa','blood','calcium','blanket','cwmp','ketamine','cefadroxil','ceftriaxone','fluids','oxygen','ecg','card','ivio','pulseox','recovery'];
+function freeTqPos(h){const st=S(),e=LBS(SC[st.k]||{}).find(x=>x.limb===h.limb)||{},pos=limbPos(h.seg,h.u),w=e.amp?limbPos(e.amp.seg,e.amp.u):e.wound?limbPos(e.wound.seg,e.wound.u):null;
+ if(st.phase==='CUF')return h.seg==='upper'&&h.u<=.45?'high':'bad';return w==null||pos<w-.03?'above':'bad'}
+function freeUse(id,cx,cy){const st=S(),fin=()=>{if(!['hand','pulseox','steth','torch'].includes(id)){selected=null;renderBag()}};
+ if(id==='fluids'){feedback(K('Not used for this casualty.','لا تُستخدم لهذا المصاب.'),'info');return}
+ let h=null;if(!FNOHIT.includes(id)){h=pick(cx,cy);if(!h){feedback(K('Missed — tap on the casualty.','لم تُصب — اضغط على المصاب.'),'info');return}}
+ const go=(a,arg,pos)=>{const r=M.freeRun(a,arg,pos);if(r)feedback(r,'info');noteUse(id);fin();return r};
+ if(id==='tq'){if(!h||h.part!=='limb'){feedback(K('Tourniquets go on an arm or a leg.','العاصبات توضع على الذراع أو الساق.'),'info');return}
+  const pos=freeTqPos(h),n0=st.tqs.length;go('tq',h.limb,pos);if(st.tqs.length>n0)st.vis.tq[n0]={limb:h.limb,seg:h.seg,u:Math.min(h.u,.92),over:pos==='high'?1:0};return}
+ if(id==='seal'||id==='nvseal'){if(!h||h.part!=='torso'){feedback(K('Chest seals go on the chest.','لاصقات الصدر توضع على الصدر.'),'info');return}return go('seal',h.side)}
+ if(id==='needle'){if(!h||h.part!=='torso'){feedback(K('Needle decompression goes in the chest.','تخفيف الضغط بالإبرة يكون في الصدر.'),'info');return}return go('needle',h.side)}
+ if(id==='hand'){const p=h.part;return go(p==='head'||p==='neck'?'chk_air':p==='torso'?'chk_br':p==='pelvis'?'chk_pelvis':(p==='hand'||(p==='limb'&&/^arm/.test(h.limb)&&h.seg==='lower'))?'chk_pulse':'sweep')}
+ const a=FMAP[id];if(a)return go(a)}
 // tap a tool = select; press and drag = drag onto the body
 let drag=null;
 $('#tools').addEventListener('pointerdown',e=>{const b=e.target.closest('.tool');if(!b)return;drag={id:b.dataset.tool,x:e.clientX,y:e.clientY,el:b,g:null,pid:e.pointerId};b.setPointerCapture(e.pointerId);

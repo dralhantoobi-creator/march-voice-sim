@@ -384,3 +384,16 @@ The dashboard shows:
 - **TCCC Change 25-1 (Dec 2025) applied everywhere:** cefadroxil 1 g PO daily (or cephalexin 500 mg QID); ceftriaxone 2 g IV/IO/IM daily if unable to swallow. The lesson and the AI tutor's knowledge no longer teach moxifloxacin/ertapenem; penetrating eye injury follows the same regimen.
 - **`tools/content_check.py`** fails if a superseded regimen appears in the app or the tutor knowledge, or if the app and tutor review stamps disagree. It runs on every push (GitHub Actions, `.github/workflows/checks.yml`). When CoTCCC publishes a change: update `GL`, the cases and `tutor-server/lib/knowledge.mts`, add the replaced terms to `SUPERSEDED`, and bump `reviewed`.
 - The tutor knowledge change takes effect after the Netlify site redeploys.
+
+## Unguided mode and unguided assessment (December 2026)
+**Settings → Guidance:** *Guided* (prompts every step, as before) · *Prompt only when stuck* (silent; one nudge after ~25 s with no action, −3 points each) · *Unguided* (no prompts).
+- In unguided mode there is no MARCH phase strip, no step questions, no answer buttons on the console or the 3D view, and the kit opens on **All** and never follows the phase. The trainee decides what to do and in what order:
+  - **kit on the casualty** (tourniquet on a limb, seal or needle on the chest, hand/stethoscope/torch to assess, drugs without a target),
+  - **Actions…** — every action A–Z with search and body-area filters (tourniquet asks which limb, needle and seal which side),
+  - **voice** — say the action ("tourniquet right leg", "blood sweep", "chest seal left").
+- **Findings only on request:** "Check the airway", "Expose and check breathing", "Check radial pulse and skin", blood sweep, pupils, back, pelvis, head-to-toe, monitor. The monitor tiles fill in as things are assessed.
+- The casualty keeps deteriorating in real time; untreated bleeding, tension or airway problems kill.
+- **The trainee changes phase:** "Move the casualty into cover" (care under fire → field care), "Load for evacuation" (→ evacuation care), "Hand over (MIST) and finish" ends the case (40 min sim-time limit).
+- **Scoring after the run** from the action log: critical actions done or missed, bleeding before everything else, under-fire discipline, time to tourniquet/packing, tension decompressed within 2 min of onset, airway, seal, shock care (blood or medic called, by tier), TXA, binder, hypothermia, head/eye/spine, PAWS, card and evacuation request, reassessment in evacuation, oxygen, handover; harmful actions deduct (unneeded tourniquet or needle, oral drugs when he cannot swallow, wrong tourniquet site). The score page shows **What you did** (timed) beside **Expected, in order**.
+- **Assessment mode uses unguided** (Tier 1: prompt only when stuck). Results record guided / unguided / nudged, shown in the dashboard.
+- Supported: 31 cases (all core assessment cases). Cases built on scripted events (mass casualty, two casualties, burns, crush, heat/cold, cardiac arrest, tourniquet failure, prior tourniquet, detainee, child) run guided.
