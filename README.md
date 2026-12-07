@@ -364,3 +364,17 @@ The dashboard shows:
 - Tiles show what is already on the casualty: ✓, or ×2 for two tourniquets/needles (from the case state, no invented kit counts).
 - A **Recent** row offers the last three items used, when they are on another tab (reset each case).
 - **Press and hold** a tile for a short card on what it is for, with **Use this**. Cards are hidden in blind training and assessment.
+
+## Easier screens (December 2026)
+**Class dashboard**
+- Tabs: Overview · Trainees · Skills · Cases, with period / case / tier filters on one row.
+- Overview opens with **Needs attention**: trainees with a failed last assessment, a casualty death in a recent run, the same error in 2 of their last 3 runs, a mean under 70 or falling scores, plus the class's weakest MARCH step. Tap a name for their detail.
+- Headline numbers (with a pass-rate ring), class score over time, and a trainee × MARCH heat grid (green ≥85%, amber 60–84%, red <60%).
+- Trainee cards: traffic-light colour, mean and trend, a small score line, M-A-R-C-H-P-E chips, passed/failed badge and the main issue; sortable.
+- The class name and key are remembered, the class loads by itself when the dashboard opens, and it refreshes every minute while open.
+
+**Simulator screen (phones and tablets)**
+- The answer choices also appear as buttons on the 3D view's prompt bar, so casualty, prompt, answers and kit fit on one screen.
+- Starting a case scrolls the casualty to the top of the screen.
+- Shorter header (description shows two lines; tap to expand), controls on two rows, and the voice/tap explanation folded under "How voice and tap modes work".
+- Landscape phones get a compact one-row kit so the casualty stays in view.

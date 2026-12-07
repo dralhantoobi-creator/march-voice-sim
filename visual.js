@@ -537,7 +537,15 @@ function pick(cx,cy){const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.wi
 let fbT=0;
 function feedback(msg,kind,say){const el=$('#capFb');el.hidden=false;el.className='fb'+(kind?' '+kind:'');el.textContent=tr(msg);clearTimeout(fbT);fbT=setTimeout(()=>el.hidden=true,kind==='bad'?6000:4000);if(say)M.speak(msg,0)}
 let capLast='';
-function caption(){const st=S(),n=M.N[st.node];const t=st.pend?tr(st.pend.t)+' '+tr(K('Affirm or negative?','مؤكد أم سلبي؟')):tr(n.sp||n.p);if(t!==capLast){capLast=t;$('#capQ').textContent=t}}
+// quick answers on the 3D view (phones/tablets): mirror the console pads so the casualty, prompt, answers and kit share one screen
+let qpSig='';function syncQP(){const src=[...document.querySelectorAll('#pads .pad')],box=$('#capPads');if(!box)return;
+ const lab=b=>[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim(),sig=src.map(b=>lab(b)+(b.className)).join('|');if(sig===qpSig)return;qpSig=sig;
+ box.innerHTML=src.length&&src.length<=6?src.map((b,i)=>`<button type="button" class="qpad${b.classList.contains('crit')?' crit':''}" data-qi="${i}"><kbd>${i+1}</kbd>${M.esc(lab(b))}</button>`).join(''):''}
+// phones: when a case starts, bring the casualty to the top of the screen (header out of the way)
+let runScrolled=null;$('#run').addEventListener('click',()=>{const was=!!(S()&&S().run);setTimeout(()=>{const st=S();if(was||!st||!st.run||runScrolled===st.id||innerWidth>900)return;runScrolled=st.id;const r=$('.stage').getBoundingClientRect();if(Math.abs(r.top-8)>40)window.scrollBy({top:r.top-8,behavior:'smooth'})},450)},true);
+$('#capPads').addEventListener('click',e=>{const q=e.target.closest('.qpad');if(!q)return;const b=document.querySelectorAll('#pads .pad')[+q.dataset.qi];if(b)b.click()});
+
+function caption(){syncQP();const st=S(),n=M.N[st.node];const t=st.pend?tr(st.pend.t)+' '+tr(K('Affirm or negative?','مؤكد أم سلبي؟')):tr(n.sp||n.p);if(t!==capLast){capLast=t;$('#capQ').textContent=t}}
 
 /* ---------------- engine bridge ---------------- */
 const cur=()=>M.N[S().node];
