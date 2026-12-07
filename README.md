@@ -397,3 +397,14 @@ The dashboard shows:
 - **Scoring after the run** from the action log: critical actions done or missed, bleeding before everything else, under-fire discipline, time to tourniquet/packing, tension decompressed within 2 min of onset, airway, seal, shock care (blood or medic called, by tier), TXA, binder, hypothermia, head/eye/spine, PAWS, card and evacuation request, reassessment in evacuation, oxygen, handover; harmful actions deduct (unneeded tourniquet or needle, oral drugs when he cannot swallow, wrong tourniquet site). The score page shows **What you did** (timed) beside **Expected, in order**.
 - **Assessment mode uses unguided** (Tier 1: prompt only when stuck). Results record guided / unguided / nudged, shown in the dashboard.
 - Supported: 31 cases (all core assessment cases). Cases built on scripted events (mass casualty, two casualties, burns, crush, heat/cold, cardiac arrest, tourniquet failure, prior tourniquet, detainee, child) run guided.
+
+## Full test pass and fixes (7 Dec 2026)
+Tested: 59 cases guided in English and Arabic (118 runs), 3D tools, layout (EN/AR), picking, team play, instructor console and vital-sign board, lesson, AI tutor, class dashboard, assessment, after-action report, findings, resume, stress, sound, study harness, case editor, variation, phone check, text scan; unguided mode with an expert policy on all 31 supported cases and random-action fuzzing on all 59 (`tools/test_unguided.py policy|fuzz`, run with the app served on :8766).
+Fixed:
+- Unguided: a target action (tourniquet, seal, needle) without a valid limb or side threw an error; it now asks "Which limb?" / "Which side?".
+- Unguided × instructor console: injects (rebleed, tension, airway, shock, cold, ambush) no longer jump to the guided "something changed" step or announce the event; the change just happens and the trainee has to find it.
+- Unguided never applies to the lesson or team play; "Reassess" after an unguided handover no longer drops into the guided tree.
+- Blood sweep no longer reports a limb twice after a tourniquet fails.
+- The action sheet follows a language switch while open.
+- Voice in unguided mode: short aliases in English and Arabic ("TQ right leg", "pack", "nine line", "مسح النزيف", "عاصبة الساق اليمنى"), the limb or side is read from the whole sentence ("put a tourniquet on the right leg"), and number words no longer trigger the first actions.
+- Competency record: clean error list and UAE date format.
