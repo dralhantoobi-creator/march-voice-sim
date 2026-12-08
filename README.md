@@ -311,25 +311,47 @@ Trainees can't memorise exact timings, but every case stays winnable with correc
 - **History:** past records are kept on the device (last 50) and can be reopened from the Assessment sheet.
 - **Locking:** set the Instructor lock PIN so trainees can't open Settings to abandon or restart an assessment.
 
-## Class results and instructor dashboard
-**Trainees** (Settings → Tools → Join a class) enter their name, the class name your instructor gives (e.g. `CLS-Dec-26`) and the class code (`TUTOR_CODE`). From then on, every scored run and every assessment is sent to the class server. Results are queued on the phone when there's no signal and sent later. What's sent: name as typed, case, tier, score, death and cause, phase scores, error codes, time to tourniquet and to TXA, language and input mode, variation seed.
+## Class results, instructor accounts and data protection
+**Roles**
+- **Administrator:** signs in to the Class dashboard with the admin key (the `INSTRUCTOR_KEY` secret on Netlify). Adds instructors, revokes their keys, sees every class, reads the audit log and manages older classes.
+- **Instructor:** signs in with a personal key from the administrator (shown once, stored on the server only as a hash). Sees and manages only their own classes.
+- **Trainee:** joins one class with its 8-character code. Needs no account.
 
-**Instructors** (Settings → Tools → Class dashboard; lock Settings with the PIN on trainee phones) choose:
-- **Class server:** enter the class name and the instructor key.
-- **This device:** shows the results saved on that phone, with no server needed.
+**Instructors** (Settings → Tools → Class dashboard):
+1. Sign in with your key.
+2. Create a class: give it a name, choose whether trainees are listed by **name** or by **trainee number** (no names are stored), and choose when results are deleted (3, 6 or 12 months).
+3. Give trainees the class code, for example `DH59-5WC8`.
+4. Open a class to see the dashboard: headline figures, who needs attention, a skills grid, results by trainee and by case, and CSV export.
 
-The dashboard shows:
-- headline figures: trainees, scored runs, mean score, casualty deaths, assessments passed, median time to tourniquet
-- trainees, lowest mean first, with number of runs, trend (last 3 vs first 3 runs) and latest assessment; tap a name to see every run with its errors
-- the class's weakest MARCH phases
-- the most common errors
-- results by case, hardest first
-- CSV export
+Instructors can also:
+- replace a class code (the old one stops working);
+- change the deletion date;
+- delete one trainee's results, or the whole class.
 
-**Server** (`tutor-server/netlify/functions/results.mts`, stored in Netlify Blobs):
-- Writes need `TUTOR_CODE`. Reads need `INSTRUCTOR_KEY` (add it on Netlify as a secret, available to Functions).
-- Each device is limited to 30 requests a minute, and only the app's address may call it.
-- Unknown fields are dropped and lengths are capped.
+Each deletion needs a second tap to confirm. **This device** still shows the results saved on that phone, with no server.
+
+**Trainees** (Settings → Tools → Join a class):
+1. Enter the class code.
+2. Read what is sent, who sees it and when it is deleted.
+3. Enter your name or trainee number, tick to agree, and join.
+
+Nothing is sent before you agree. Results are queued on the phone when there is no signal. **Delete my results** removes everything this phone sent to the class. **Leave class** stops sending.
+
+**Data protection** (details in [PRIVACY.md](PRIVACY.md)):
+- **Minimum data:** only the name or number, case, tier, score, phase scores, error codes, key timings, language, input mode and variation seed. No audio, location or contacts. Unknown fields are dropped and lengths are capped.
+- **Consent:** the consent version and time are recorded for each phone.
+- **Access:** an instructor sees only their own classes. Keys are compared as hashes in constant time, and a revoked key stops working at once.
+- **Retention:** a class and its results are deleted on its deletion date, both by a daily clean-up and whenever the class is next opened. Results from the old shared class code are kept for 12 months, and audit entries for 24 months.
+- **Audit log:** class views, deletions, code changes, deletion-date changes, and instructor additions and revocations are recorded. Each entry says who did what, and when.
+- **Transport:** HTTPS only. Only the app's address may call the server, and each address is limited to 30 requests a minute. The server sends no cache headers.
+
+**Server** (`tutor-server/`, stored in Netlify Blobs):
+- `functions/results.mts`: trainees send results and delete their own; instructors read a class.
+- `functions/manage.mts`: accounts, classes and the audit log.
+- `functions/purge.mts`: the daily clean-up.
+- `lib/acct.mts`: shared helpers.
+
+Setup: keep `INSTRUCTOR_KEY` as a Netlify secret available to Functions, then sign in with it to add instructors. `TUTOR_CODE` is still accepted, so phones that joined before accounts existed can send results they have queued; those results appear under **Older classes**. Tests: `tools/test_accounts.mjs`.
 
 ## Graphics (December 2026)
 - **Rendering:** filmic tone mapping, a cool rim light, 2048-px soft shadows on screens larger than 700 px (1024 on phones), and anisotropic texture filtering.
