@@ -11,3 +11,5 @@ jobs:
         run: |
           node -e "new (require('vm').Script)(require('fs').readFileSync('visual.js','utf8'))"
           node -e "const s=require('fs').readFileSync('index.html','utf8');for(const x of s.match(/<script>([\s\S]*?)<\/script>/g))new (require('vm').Script)(x.replace(/<\/?script>/g,''));"
+      - name: Tutor evaluation files load
+        run: node -e "import('./tools/tutor_eval/cases.mjs').then(m=>{if(m.CASES.length<60)throw new Error('cases');}).then(()=>import('./tools/tutor_eval/checks.mjs'))"

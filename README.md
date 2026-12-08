@@ -353,6 +353,9 @@ Nothing is sent before you agree. Results are queued on the phone when there is 
 
 Setup: keep `INSTRUCTOR_KEY` as a Netlify secret available to Functions, then sign in with it to add instructors. `TUTOR_CODE` is still accepted, so phones that joined before accounts existed can send results they have queued; those results appear under **Older classes**. Tests: `tools/test_accounts.mjs`.
 
+## AI tutor evaluation
+`tools/tutor_eval/` holds 62 test questions covering core content, Change 25-1, tier scope, Arabic, safety, follow-ups and debriefs. Each question has automatic checks, and the runner writes a report and a rating sheet for two expert raters. Run it from GitHub Actions (*tutor evaluation*) or with Node. See `tools/tutor_eval/README.md`. The tutor's prompt is in `tutor-server/lib/prompt.mts`, shared by the tutor and the evaluation.
+
 ## Graphics (December 2026)
 - **Rendering:** filmic tone mapping, a cool rim light, 2048-px soft shadows on screens larger than 700 px (1024 on phones), and anisotropic texture filtering.
 - **Environment:** a gradient sky dome with sun glow that follows each setting and turns off at night and in the aircraft. The ground is 60 × 60 m, gently rolling outside the casualty area, with grained, rippled sand and relief.

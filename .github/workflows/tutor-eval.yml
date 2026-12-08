@@ -1,0 +1,37 @@
+name: tutor evaluation
+# Start it by hand: GitHub → Actions → "tutor evaluation" → Run workflow.
+# Needs a repository secret: TUTOR_CODE (to test the live tutor) or ANTHROPIC_API_KEY (to test the model directly).
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "live = the tutor trainees use; direct = the model with the same prompt"
+        type: choice
+        options: [live, direct]
+        default: live
+      only:
+        description: "Optional: case ids, e.g. A01,B02 (blank = all 62)"
+        required: false
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run the evaluation set
+        env:
+          TUTOR_CODE: ${{ secrets.TUTOR_CODE }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          ARGS="--out tutor-eval-out"
+          if [ "${{ inputs.target }}" = "direct" ]; then ARGS="$ARGS --direct"; fi
+          if [ -n "${{ inputs.only }}" ]; then ARGS="$ARGS --only ${{ inputs.only }}"; fi
+          node tools/tutor_eval/run.mjs $ARGS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tutor-eval-report
+          path: tutor-eval-out/
