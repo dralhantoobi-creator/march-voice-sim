@@ -1,5 +1,5 @@
 import type { Config, Context } from "@netlify/functions";
-import { ALLOWED, DAY, RETAIN_DAYS, allClasses, audit, auth, canSee, classById, code, cors, delAll, getAll, joinCode, keysWith, normJoin, pubClass, purgeClass, sha, store, token } from "../../lib/acct.mts";
+import { ALLOWED, DAY, RETAIN_DAYS, allClasses, audit, auth, backups, body as readBody, canSee, classById, code, cors, delAll, expired, getAll, joinCode, keysWith, normJoin, pubClass, purgeClass, sha, snapshot, store, token, weakAdminKey } from "../../lib/acct.mts";
 
 // Instructor accounts and classes. Every call needs X-Instructor-Key (personal token or the admin key).
 // POST {op, ...}
@@ -33,12 +33,12 @@ export default async (req: Request, context: Context) => {
   if (a === "unset") return J({ error: "not configured" }, 503);
   if (!a) return J({ error: "key" }, 401);
   let b: any;
-  try { b = await req.json(); } catch { return J({ error: "bad json" }, 400); }
+  try { b = await readBody(req, 16 * 1024); } catch (e: any) { return J({ error: e.message }, e.status || 400); }
   const s = store(), op = String(b?.op || "");
   const admin = a.role === "admin";
   const mine = async () => { const c = await classById(b?.id); if (!c) return null; return canSee(a, c) ? c : "no"; };
 
-  if (op === "me") return J({ role: a.role, name: admin ? "Administrator" : a.name, id: admin ? null : a.id });
+  if (op === "me") return J({ role: a.role, name: admin ? "Administrator" : a.name, id: admin ? null : a.id, weakKey: admin ? weakAdminKey() : undefined });
 
   if (op === "classes") {
     const list = (await allClasses()).filter((c) => canSee(a, c)).sort((x, y) => y.created - x.created);
@@ -134,6 +134,46 @@ export default async (req: Request, context: Context) => {
     const m = typeof b?.month === "string" && /^\d{4}-\d{2}$/.test(b.month) ? b.month : new Date().toISOString().slice(0, 7);
     const rows = (await getAll((await keysWith(`audit/${m}/`)).slice(-500))).sort((x, y) => y.t - x.t);
     return J({ month: m, rows });
+  }
+  if (op === "backupNow") {
+    const r = await snapshot();
+    await audit(a, "made a backup", { n: r.results });
+    return J(r);
+  }
+  if (op === "backups") {
+    const { blobs } = await backups().list({ prefix: "snap/" });
+    const out = [], live = new Set((await keysWith("cls/")).map((k) => k.slice(4)));
+    for (const x of (blobs || []).sort((p: any, q: any) => (p.key < q.key ? 1 : -1))) {
+      const v = await backups().get(x.key, { type: "json" });
+      if (!v) continue;
+      const gone = Object.entries(v.data || {}).filter(([k, c]: any) => k.startsWith("cls/") && !live.has(c.id) && !expired(c)).map(([, c]: any) => ({ id: c.id, name: c.name, ownerName: c.ownerName, n: Object.keys(v.data).filter((k) => k.startsWith(`r/${c.id}/`)).length }));
+      out.push({ key: x.key, at: v.at, classes: v.classes, results: v.results, restorable: gone });
+    }
+    return J({ backups: out });
+  }
+  if (op === "download") {
+    const k = typeof b?.key === "string" && /^snap\/\d{4}-\d{2}-\d{2}$/.test(b.key) ? b.key : null;
+    const v = k ? await backups().get(k, { type: "json" }) : null;
+    if (!v) return J({ error: "backup" }, 404);
+    await audit(a, "downloaded a backup", { key: k });
+    return J(v);
+  }
+  if (op === "restoreClass") {
+    const k = typeof b?.key === "string" && /^snap\/\d{4}-\d{2}-\d{2}$/.test(b.key) ? b.key : null;
+    const v = k ? await backups().get(k, { type: "json" }) : null;
+    const c = v && v.data && v.data[`cls/${b?.id}`];
+    if (!c) return J({ error: "backup" }, 404);
+    if (await store().get(`cls/${c.id}`, { type: "json" })) return J({ error: "class exists" }, 409);
+    if (expired(c)) return J({ error: "expired" }, 410);
+    let j = c.join;
+    if (await store().get(`join/${normJoin(j)}`, { type: "json" })) j = joinCode();
+    const cls = { ...c, join: j };
+    await store().setJSON(`cls/${c.id}`, cls);
+    await store().setJSON(`join/${normJoin(j)}`, { classId: c.id });
+    let n = 0;
+    for (const [key, val] of Object.entries(v.data)) if (key.startsWith(`r/${c.id}/`) || key.startsWith(`dev/${c.id}/`)) { await store().setJSON(key, val); if (key.startsWith("r/")) n++; }
+    await audit(a, "restored class from backup", { classId: c.id, name: c.name, n, key: k });
+    return J({ class: pubClass(cls, n) });
   }
   if (op === "legacy") {
     const { directories } = await s.list({ directories: true });

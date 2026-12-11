@@ -18,7 +18,7 @@ No audio, location, contacts or device identifiers are collected.
 
 **Who can see it.** The class's instructor, and the course administrator. Each instructor sees only their own classes.
 
-**How long it is kept.** Results are kept until the deletion date the instructor set for the class (3, 6 or 12 months), and are then deleted automatically. Results sent with the old shared class code are deleted after 12 months, and audit entries after 24 months.
+**How long it is kept.** Results are kept until the deletion date the instructor set for the class (3, 6 or 12 months), and are then deleted automatically. Results sent with the old shared class code are deleted after 12 months, and audit entries after 24 months. The server keeps a daily backup for 7 days, so deleted results can remain in a backup for up to 7 days before they are gone everywhere.
 
 **Trainees' choices:**
 - Joining is voluntary and does not change training on the phone.
@@ -56,7 +56,7 @@ No audio, location, contacts or device identifiers are collected.
 
 **من يطّلع عليها.** مدرب الصف ومسؤول الدورة، ويرى كل مدرب صفوفه فقط.
 
-**مدة الاحتفاظ.** تُحفظ النتائج حتى تاريخ الحذف الذي حدده المدرب للصف (3 أو 6 أو 12 شهراً)، ثم تُحذف تلقائياً. أما النتائج المرسلة برمز الصف المشترك القديم فتُحذف بعد 12 شهراً، وسجلات التدقيق بعد 24 شهراً.
+**مدة الاحتفاظ.** تُحفظ النتائج حتى تاريخ الحذف الذي حدده المدرب للصف (3 أو 6 أو 12 شهراً)، ثم تُحذف تلقائياً. أما النتائج المرسلة برمز الصف المشترك القديم فتُحذف بعد 12 شهراً، وسجلات التدقيق بعد 24 شهراً. يحتفظ الخادم بنسخة احتياطية يومية لمدة 7 أيام، لذا قد تبقى النتائج المحذوفة في نسخة احتياطية حتى 7 أيام قبل أن تُحذف نهائياً.
 
 **خيارات المتدرب:**
 - الانضمام اختياري ولا يغيّر التدريب على الهاتف.

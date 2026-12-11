@@ -26,6 +26,20 @@ export const cors = (origin: string | null, methods = "GET, POST, OPTIONS") => (
 });
 
 export const store = () => (globalThis as any).__testStore || getStore({ name: "march-results", consistency: "strong" });
+export const backups = () => (globalThis as any).__testBackupStore || getStore({ name: "march-backups", consistency: "strong" });
+export const BACKUP_DAYS = 7;
+
+// Reads a JSON body, refusing anything larger than `max` bytes (declared or actual).
+export async function body(req: Request, max: number): Promise<any> {
+  const n = Number(req.headers.get("content-length") || 0);
+  if (n > max) throw Object.assign(new Error("too large"), { status: 413 });
+  const t = await req.text();
+  if (t.length > max) throw Object.assign(new Error("too large"), { status: 413 });
+  try { return JSON.parse(t); } catch { throw Object.assign(new Error("bad json"), { status: 400 }); }
+}
+
+// An admin key shorter than 20 characters is flagged to the administrator on sign-in.
+export const weakAdminKey = () => (Netlify.env.get("INSTRUCTOR_KEY") || "").length < 20;
 export const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0, 1
@@ -119,3 +133,22 @@ export async function allClasses() {
 }
 
 export const pubClass = (c: any, n?: number) => ({ id: c.id, name: c.name, owner: c.owner, ownerName: c.ownerName, ids: c.ids, created: c.created, until: c.until, join: c.join, n });
+
+// ---------- backups ----------
+// A daily snapshot of the whole store, kept BACKUP_DAYS days. Short on purpose: deleted results must not
+// live on in backups for long (see PRIVACY.md).
+export async function snapshot(now = Date.now()) {
+  const keys = await keysWith(""), data: Record<string, unknown> = {};
+  const s = store();
+  for (let i = 0; i < keys.length; i += 25) {
+    const part = await Promise.all(keys.slice(i, i + 25).map((k) => s.get(k, { type: "json" })));
+    part.forEach((v: any, j: number) => { if (v != null) data[keys[i + j]] = v; });
+  }
+  const key = "snap/" + new Date(now).toISOString().slice(0, 10);
+  const classes = keys.filter((k) => k.startsWith("cls/")).length, results = keys.filter((k) => k.startsWith("r/")).length;
+  await backups().setJSON(key, { at: now, classes, results, data });
+  const { blobs } = await backups().list({ prefix: "snap/" });
+  const cut = new Date(now - BACKUP_DAYS * DAY).toISOString().slice(0, 10);
+  for (const b of blobs || []) if (b.key.slice(5) < cut) await backups().delete(b.key);
+  return { key, classes, results };
+}

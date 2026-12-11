@@ -1,5 +1,7 @@
 import type { Config, Context } from "@netlify/functions";
-import { ALLOWED, CONSENT_VERSION, audit, auth, canSee, classById, classByJoin, cors, delAll, getAll, keysWith, sha, store } from "../../lib/acct.mts";
+import { ALLOWED, CONSENT_VERSION, audit, auth, body as readBody, canSee, classById, classByJoin, cors, delAll, getAll, keysWith, sha, store } from "../../lib/acct.mts";
+
+const MAX_BODY = 256 * 1024, MAX_PER_CLASS = 5000;
 
 // Class results for the MARCH simulator's instructor dashboard.
 //
@@ -48,7 +50,7 @@ export default async (req: Request, context: Context) => {
 
   if (req.method === "POST") {
     let body: any;
-    try { body = await req.json(); } catch { return J({ error: "bad json" }, 400); }
+    try { body = await readBody(req, MAX_BODY); } catch (e: any) { return J({ error: e.message }, e.status || 400); }
 
     // ---- class join code (accounts) ----
     if (body?.join != null) {
@@ -67,6 +69,7 @@ export default async (req: Request, context: Context) => {
       if (body?.consent !== CONSENT_VERSION) return J({ error: "consent" }, 400);
       if (!delOk(body?.del)) return J({ error: "bad" }, 400);
       const list = (Array.isArray(body?.entries) ? body.entries : []).slice(0, 50).map(clean).filter((e: any) => e.id && devOk(e.dev));
+      if ((await keysWith(`r/${c.id}/`)).length + list.length > MAX_PER_CLASS) return J({ error: "class full" }, 413);
       for (const d of new Set(list.map((e: any) => e.dev))) {
         const rec = await s.get(`dev/${c.id}/${d}`, { type: "json" });
         if (!rec) await s.setJSON(`dev/${c.id}/${d}`, { delHash: sha(body.del), consent: CONSENT_VERSION, at: Date.now() });

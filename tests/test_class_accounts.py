@@ -2,7 +2,7 @@
 admin adds an instructor, the instructor creates a class, trainees join with consent and send runs,
 a trainee deletes their own results, the instructor deletes a trainee, and the audit log shows it all (in Arabic).
 Needs the functions built first: cd tests/server && npm install && npm run build."""
-import json, pathlib, subprocess, time, urllib.request
+import json, pathlib, subprocess, time, urllib.request, urllib.error
 import pytest
 from conftest import free_port, wait_up, run_guided
 
@@ -91,4 +91,38 @@ def test_accounts_classes_consent_and_deletion(app_factory, class_server):
         assert ar in log, ar
     keys = json.loads(urllib.request.urlopen(srv + "/dump").read())
     assert not any(k.startswith("r/") for k in keys), "all results were deleted"
+    assert not adm.errors, adm.errors[:3]
+
+
+def _post(srv, path, body, key=None):
+    req = urllib.request.Request(srv + path, data=json.dumps(body).encode(), headers={"content-type": "application/json", "origin": "http://127.0.0.1", **({"x-instructor-key": key} if key else {})})
+    try: return json.loads(urllib.request.urlopen(req).read())
+    except urllib.error.HTTPError as e: return {"status": e.code}
+
+
+def test_hostile_trainee_name_is_harmless_and_backup_restores(app_factory, class_server):
+    srv = class_server
+    cls = _post(srv, "/api/manage", {"op": "createClass", "name": "Night course", "ids": "name", "days": 90}, "admin-key-123")["class"]
+    evil = '<img src=x onerror="window.__x=1">'
+    r = _post(srv, "/api/results", {"join": cls["join"], "consent": "c1", "del": "evilevilevilevil1",
+                                    "entries": [{"id": "1", "dev": "devx", "who": evil, "k": "arm", "score": 50, "ph": {"M": .5}, "errs": [], "t": int(time.time() * 1000)}]})
+    assert r.get("ok") == 1
+    adm = _open(app_factory, srv); _sign_in(adm, "admin-key-123")
+    adm.pg.locator(f"[data-db=open][data-id='{cls['id']}']").click(); adm.pg.wait_for_timeout(800)
+    adm.click("[data-db=tab][data-v=tr]"); adm.pg.wait_for_timeout(200)
+    adm.pg.locator(".tcard >> nth=0").click(); adm.pg.wait_for_timeout(200)
+    adm.click("[data-db=delw]"); adm.click("[data-db=delw]"); adm.pg.wait_for_timeout(800)
+    assert "Deleted 1 result" in adm.pg.inner_text("#dashBody")
+    assert adm.js("window.__x") is None, "trainee-supplied text must never run as code"
+    # backup, delete the class, restore it from the Backups view
+    adm.click("[data-db=all]"); adm.pg.wait_for_timeout(400)
+    _post(srv, "/api/results", {"join": cls["join"], "consent": "c1", "del": "goodgoodgoodgood1", "entries": [{"id": "2", "dev": "devy", "who": "Noor", "k": "arm", "score": 90, "ph": {"M": 1}, "errs": [], "t": int(time.time() * 1000)}]})
+    adm.click("[data-db=view][data-v=backup]"); adm.pg.wait_for_timeout(400)
+    adm.click("[data-db=bnow]"); adm.pg.wait_for_timeout(700)
+    assert "Backup made" in adm.pg.inner_text("#dashBody")
+    _post(srv, "/api/manage", {"op": "deleteClass", "id": cls["id"]}, "admin-key-123")
+    adm.click("[data-db=view][data-v=classes]"); adm.pg.wait_for_timeout(300); adm.click("[data-db=view][data-v=backup]"); adm.pg.wait_for_timeout(600)
+    assert "Night course" in adm.pg.inner_text("#dashBody")
+    adm.pg.locator(f"[data-db=brs][data-c='{cls['id']}']").first.click(); adm.pg.wait_for_timeout(800)
+    assert "Restored Night course with 1 result" in adm.pg.inner_text("#dashBody")
     assert not adm.errors, adm.errors[:3]

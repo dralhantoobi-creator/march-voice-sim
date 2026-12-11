@@ -35,5 +35,12 @@ This is the first numbered release. Clinical content follows the CoTCCC TCCC Gui
 - Research kit: consent, parallel pre/post knowledge tests, a confidence scale, the System Usability Scale, and export.
 - Clinical content check in CI. Tutor evaluation set (62 questions). Automated browser and server tests on every change.
 
+**Security and backups**
+- **Escaping fix:** a trainee's name shown in an instructor's confirmation message is now escaped. Before, a crafted name could run code in the instructor's dashboard.
+- **Request limits:** request size is capped, and each class holds at most 5000 results.
+- **Tutor access:** the AI tutor now refuses requests unless the shared tutor code or an open class code is given, so it can no longer run open by mistake.
+- **Admin key warning:** the administrator is warned if the admin key is weak.
+- **Backups:** a daily backup is kept for 7 days. The administrator can back up now, download a backup, and restore a deleted class.
+
 **Fixes in this release**
 - Unguided Helicopter handover: the tension pneumothorax was timed after the 40-minute limit and never appeared. It now develops after the casualty is loaded for evacuation.

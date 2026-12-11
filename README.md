@@ -349,12 +349,14 @@ Nothing is sent before you agree. Results are queued on the phone when there is 
 - **Access:** an instructor sees only their own classes. Keys are compared as hashes in constant time, and a revoked key stops working at once.
 - **Retention:** a class and its results are deleted on its deletion date, both by a daily clean-up and whenever the class is next opened. Results from the old shared class code are kept for 12 months, and audit entries for 24 months.
 - **Audit log:** class views, deletions, code changes, deletion-date changes, and instructor additions and revocations are recorded. Each entry says who did what, and when.
+- **Hardening:** request sizes are capped and a class holds at most 5000 results. Trainee-supplied text is escaped everywhere it is shown. The administrator is warned if the admin key is shorter than 20 characters. The AI tutor answers only with the shared tutor code or the code of an open class, and refuses when neither is set.
 - **Transport:** HTTPS only. Only the app's address may call the server, and each address is limited to 30 requests a minute. The server sends no cache headers.
 
 **Server** (`tutor-server/`, stored in Netlify Blobs):
 - `functions/results.mts`: trainees send results and delete their own; instructors read a class.
 - `functions/manage.mts`: accounts, classes and the audit log.
 - `functions/purge.mts`: the daily clean-up.
+- `functions/backup.mts`: a daily backup of every class, kept 7 days. The administrator can restore a class deleted by mistake, or download a backup, from **Backups** in the dashboard.
 - `lib/acct.mts`: shared helpers.
 
 Setup: keep `INSTRUCTOR_KEY` as a Netlify secret available to Functions, then sign in with it to add instructors. `TUTOR_CODE` is still accepted, so phones that joined before accounts existed can send results they have queued; those results appear under **Older classes**. Tests: `tests/server/accounts.test.mjs` and `tests/test_class_accounts.py`.

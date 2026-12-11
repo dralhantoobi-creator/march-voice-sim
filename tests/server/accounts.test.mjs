@@ -48,5 +48,26 @@ const lk=[...mem.keys()].find(k=>k.startsWith('ALPHA-1/'));const le=JSON.parse(m
 const r2=await purge();ok('purge old legacy',r2.legacy===1);
 [s,j]=await m({op:'audit'},'admin-key-123');ok('audit log has rows',j.rows.length>=8);console.log(j.rows.slice(0,4).map(x=>x.actor+': '+x.action).join(' | '));
 [s,j]=await m({op:'deleteClass',id:cA.id},tA);ok('delete class',s===200&&![...mem.keys()].some(k=>k.startsWith('r/'+cA.id)));
+// ---------- security and backups ----------
+const T=(await import('./.build/tutor.mjs')).default;
+[s,j]=await m({op:'me'},'admin-key-123');ok('short admin key is flagged',j.weakKey===true);
+[s,j]=await call(R,'/api/results','POST',{join:'AAAA-BBBB',pad:'x'.repeat(300000)});ok('oversized body refused',s===413);
+[s,j]=await call(M,'/api/manage','POST',{op:'me',pad:'x'.repeat(20000)},'admin-key-123');ok('oversized manage body refused',s===413);
+[s,j]=await m({op:'createClass',name:'Backup test',ids:'name',days:90},'admin-key-123');const cK=j.class;
+await call(R,'/api/results','POST',{join:cK.join,consent:'c1',del:'bkbkbkbkbkbkbkbk1',entries:[ent(1,'Bo','dev7'),ent(2,'Bo','dev7')]});
+[s,j]=await m({op:'backupNow'},'admin-key-123');ok('backup made',s===200&&j.results>=2&&mem.backups.size===1);
+[s,j]=await m({op:'backupNow'},tA);ok('instructor cannot back up',s===403||s===401);
+[s,j]=await m({op:'deleteClass',id:cK.id},'admin-key-123');
+[s,j]=await m({op:'backups'},'admin-key-123');const bk=j.backups[0];ok('deleted class listed as restorable',bk.restorable.some(c=>c.id===cK.id&&c.n===2));
+[s,j]=await m({op:'restoreClass',key:bk.key,id:cK.id},'admin-key-123');ok('class restored with its results',s===200&&j.class.n===2);
+[s,j]=await m({op:'restoreClass',key:bk.key,id:cK.id},'admin-key-123');ok('restore refused when class exists',s===409);
+[s,j]=await m({op:'download',key:bk.key},'admin-key-123');ok('backup download',s===200&&j.data&&Object.keys(j.data).some(k=>k.startsWith('r/')));
+// old snapshots pruned after 7 days
+mem.backups.set('snap/2000-01-01',JSON.stringify({at:0,data:{}}));await m({op:'backupNow'},'admin-key-123');ok('old backups pruned',!mem.backups.has('snap/2000-01-01'));
+// tutor access: fail closed
+const tq=(b)=>call(T,'/api/tutor','POST',{messages:[{role:'user',content:'hi'}],...b});
+[s,j]=await tq({code:'nope'});ok('tutor: wrong code refused',s===401);
+[s,j]=await tq({join:cK.join});ok('tutor: open class code accepted (then needs API key)',s===503);
+delete globalThis.__env.TUTOR_CODE;[s,j]=await tq({});ok('tutor: no code configured and none given refused',s===401);
 console.log('stored keys:',[...mem.keys()].filter(k=>!k.startsWith('audit/')));
 console.log(fail?fail+' FAILED':'ALL PASS');process.exit(fail?1:0);

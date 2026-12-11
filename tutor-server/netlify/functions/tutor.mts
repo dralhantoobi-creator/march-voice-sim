@@ -1,5 +1,6 @@
 import type { Config, Context } from "@netlify/functions";
 import { SYSTEM, contextLine } from "../../lib/prompt.mts";
+import { body as readBody, classByJoin } from "../../lib/acct.mts";
 
 // The browser app is on GitHub Pages, so this endpoint must answer cross-origin requests from it.
 const ALLOWED = ["https://dralhantoobi-creator.github.io", "http://localhost:8766"];
@@ -21,11 +22,14 @@ export default async (req: Request, context: Context) => {
   if (origin && !ALLOWED.includes(origin)) return Response.json({ error: "origin" }, { status: 403, headers: h });
 
   let body: any;
-  try { body = await req.json(); } catch { return Response.json({ error: "bad json" }, { status: 400, headers: h }); }
+  try { body = await readBody(req, 64 * 1024); } catch (e: any) { return Response.json({ error: e.message }, { status: e.status || 400, headers: h }); }
 
+  // Access: the shared tutor code (TUTOR_CODE), or the code of an open class the trainee has joined.
+  // With neither configured or matching, the tutor refuses, so it can never run open to the internet.
   const code = Netlify.env.get("TUTOR_CODE");
-  if (code && String(body?.code || "").trim().toUpperCase() !== code.trim().toUpperCase())
-    return Response.json({ error: "code" }, { status: 401, headers: h });
+  const codeOk = !!code && String(body?.code || "").trim().toUpperCase() === code.trim().toUpperCase();
+  const joinOk = !codeOk && body?.join ? !!(await classByJoin(body.join).catch(() => null)) : false;
+  if (!codeOk && !joinOk) return Response.json({ error: "code" }, { status: 401, headers: h });
 
   const key = Netlify.env.get("ANTHROPIC_API_KEY");
   if (!key) return Response.json({ error: "not configured" }, { status: 503, headers: h });
