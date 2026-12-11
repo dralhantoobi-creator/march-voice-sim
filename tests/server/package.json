@@ -1,0 +1,8 @@
+{
+  "name": "march-server-tests",
+  "private": true,
+  "type": "module",
+  "description": "Builds the Netlify functions and runs them locally with an in-memory store, for tests.",
+  "scripts": { "build": "node build.mjs", "test": "node build.mjs && node accounts.test.mjs" },
+  "devDependencies": { "@netlify/blobs": "^10.0.0", "esbuild": "^0.25.0" }
+}

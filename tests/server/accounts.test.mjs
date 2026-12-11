@@ -1,11 +1,8 @@
-// Server tests for instructor accounts, classes, consent, deletion, retention and the audit log.
-// Build the functions, then run from the build folder (it needs @netlify/blobs installed there):
-//   esbuild tutor-server/netlify/functions/{results,manage,purge}.mts --bundle --platform=node --format=esm --external:@netlify/blobs --outdir=<dir>
-//   cp tools/test_accounts.mjs <dir>/ && cd <dir> && node test_accounts.mjs
-const env={TUTOR_CODE:'TCCC-PMGL',INSTRUCTOR_KEY:'admin-key-123'};globalThis.Netlify={env:{get:k=>env[k]}};
-const mem=new Map();globalThis.__testStore={async setJSON(k,v){mem.set(k,JSON.stringify(v))},async get(k){return mem.has(k)?JSON.parse(mem.get(k)):null},async delete(k){mem.delete(k)},
- async list(o={}){if(o.directories){return {directories:[...new Set([...mem.keys()].map(k=>k.split('/')[0]))],blobs:[]}}return {blobs:[...mem.keys()].filter(k=>k.startsWith(o.prefix||'')).map(key=>({key}))}}};
-const R=(await import('./results.mjs')).default,M=(await import('./manage.mjs')).default,{purge}=await import('./purge.mjs');
+// Class-server tests: instructor accounts, classes, consent, deletion, retention and the audit log.
+// Run: cd tests/server && npm install && npm test
+import { install } from "./memstore.mjs";
+const mem = install();
+const R=(await import('./.build/results.mjs')).default,M=(await import('./.build/manage.mjs')).default,{purge}=await import('./.build/purge.mjs');
 const O='https://dralhantoobi-creator.github.io';let fail=0;
 const call=async(fn,path,method,body,key,q='')=>{const r=await fn(new Request('https://x'+path+q,{method,headers:{origin:O,'content-type':'application/json',...(key?{'x-instructor-key':key}:{})},body:body?JSON.stringify(body):undefined}),{});return [r.status,await r.json().catch(()=>null)]};
 const ok=(name,c)=>{console.log((c?'PASS ':'FAIL ')+name);if(!c)fail++};
@@ -52,4 +49,4 @@ const r2=await purge();ok('purge old legacy',r2.legacy===1);
 [s,j]=await m({op:'audit'},'admin-key-123');ok('audit log has rows',j.rows.length>=8);console.log(j.rows.slice(0,4).map(x=>x.actor+': '+x.action).join(' | '));
 [s,j]=await m({op:'deleteClass',id:cA.id},tA);ok('delete class',s===200&&![...mem.keys()].some(k=>k.startsWith('r/'+cA.id)));
 console.log('stored keys:',[...mem.keys()].filter(k=>!k.startsWith('audit/')));
-console.log(fail?fail+' FAILED':'ALL PASS');
+console.log(fail?fail+' FAILED':'ALL PASS');process.exit(fail?1:0);

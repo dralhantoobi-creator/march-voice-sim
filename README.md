@@ -351,7 +351,18 @@ Nothing is sent before you agree. Results are queued on the phone when there is 
 - `functions/purge.mts`: the daily clean-up.
 - `lib/acct.mts`: shared helpers.
 
-Setup: keep `INSTRUCTOR_KEY` as a Netlify secret available to Functions, then sign in with it to add instructors. `TUTOR_CODE` is still accepted, so phones that joined before accounts existed can send results they have queued; those results appear under **Older classes**. Tests: `tools/test_accounts.mjs`.
+Setup: keep `INSTRUCTOR_KEY` as a Netlify secret available to Functions, then sign in with it to add instructors. `TUTOR_CODE` is still accepted, so phones that joined before accounts existed can send results they have queued; those results appear under **Older classes**. Tests: `tests/server/accounts.test.mjs` and `tests/test_class_accounts.py`.
+
+## Automated tests
+`tests/` holds the automated test suite. It runs on every push (GitHub Actions → *tests*) and covers:
+- every case played guided three ways (tapping, English voice, Arabic voice);
+- unguided mode and the unguided assessment;
+- the dashboard;
+- phone layout in both languages;
+- the live instructor link;
+- class accounts end to end, plus the class server on its own.
+
+See `tests/README.md` to run it locally (about 4 minutes).
 
 ## AI tutor evaluation
 `tools/tutor_eval/` holds 62 test questions covering core content, Change 25-1, tier scope, Arabic, safety, follow-ups and debriefs. Each question has automatic checks, and the runner writes a report and a rating sheet for two expert raters. Run it from GitHub Actions (*tutor evaluation*) or with Node. See `tools/tutor_eval/README.md`. The tutor's prompt is in `tutor-server/lib/prompt.mts`, shared by the tutor and the evaluation.
