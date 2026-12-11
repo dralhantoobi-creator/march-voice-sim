@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def test_version_shown_and_recorded(app):
-    v = re.search(r"const APP_VERSION='([^']+)'", (ROOT / "index.html").read_text()).group(1)
+    v = re.search(r"const APP_VERSION='([^']+)'", (ROOT / "app.js").read_text()).group(1)
     assert f"## {v} " in (ROOT / "CHANGELOG.md").read_text()
     assert f"v{v}" in app.js("document.querySelector('#verLine').textContent")
     app.case("arm"); assert run_guided(app) == "end"

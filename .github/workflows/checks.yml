@@ -10,11 +10,14 @@ jobs:
       - name: JavaScript syntax
         run: |
           node -e "new (require('vm').Script)(require('fs').readFileSync('visual.js','utf8'))"
-          node -e "const s=require('fs').readFileSync('index.html','utf8');for(const x of s.match(/<script>([\s\S]*?)<\/script>/g))new (require('vm').Script)(x.replace(/<\/?script>/g,''));"
+          node -e "new (require('vm').Script)(require('fs').readFileSync('app.js','utf8'))"
+          node -e "const s=require('fs').readFileSync('index.html','utf8');for(const x of s.match(/<script>([\s\S]*?)<\/script>/g)||[])new (require('vm').Script)(x.replace(/<\/?script>/g,''));"
+      - name: app.js is built from src/js
+        run: node tools/build.mjs --check
       - name: Tutor evaluation files load
         run: node -e "import('./tools/tutor_eval/cases.mjs').then(m=>{if(m.CASES.length<60)throw new Error('cases');}).then(()=>import('./tools/tutor_eval/checks.mjs'))"
       - name: App version has a changelog entry
         run: |
-          V=$(grep -o "const APP_VERSION='[^']*'" index.html | cut -d"'" -f2)
+          V=$(grep -o "const APP_VERSION='[^']*'" app.js | cut -d"'" -f2)
           echo "APP_VERSION=$V"
           grep -q "^## $V " CHANGELOG.md || { echo "CHANGELOG.md has no section for $V"; exit 1; }

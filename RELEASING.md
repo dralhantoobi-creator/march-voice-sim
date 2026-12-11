@@ -3,10 +3,10 @@
 1. Make sure the *tests* and *checks* workflows pass on `main`.
 2. Choose the version number (see CHANGELOG.md). Any change to scoring or clinical content that makes results incomparable needs a new MAJOR number.
 3. Update, in the same commit:
-   - `APP_VERSION` near the top of the script in `index.html`;
+   - `APP_VERSION` in `src/js/00-version.js` (then run `node tools/build.mjs`);
    - `VERSION` in `sw.js` (e.g. `march-v1.1.0`), so phones fetch the new files;
    - a new section at the top of `CHANGELOG.md`;
-   - `reviewed:` in the `GL` source in `index.html`, if clinical content was reviewed.
+   - `reviewed:` in the `GL` source in `src/js/16-lesson.js`, if clinical content was reviewed.
 4. Commit, then tag it and publish the release:
    ```
    git tag -a v1.1.0 -m "MARCH simulator 1.1.0"

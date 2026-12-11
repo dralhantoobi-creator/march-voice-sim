@@ -8,7 +8,10 @@ A bilingual (English / Arabic) TCCC MARCH voice-assistant training simulator tha
 
 | File | Purpose |
 |---|---|
-| `index.html` | The whole app: simulator, prompt tree, cueing logic, error rules, AI-vs-card matrix, training scores |
+| `index.html` | The page markup; loads `app.css` and `app.js` |
+| `app.js` | The app's main script, **built** from `src/js/` by `node tools/build.mjs`. Do not edit it directly. |
+| `app.css` | Styles |
+| `src/js/` | The main script's source, in 29 ordered sections (see `src/README.md`) |
 | `manifest.webmanifest` | App name, icons and colours, so phones can install it |
 | `sw.js` | Offline support: caches the app after the first visit |
 | `icons/` | Home-screen icons (192, 512, maskable 512, Apple 180) |
@@ -424,7 +427,7 @@ See `tests/README.md` to run it locally (about 4 minutes).
 - Landscape phones get a compact one-row kit so the casualty stays in view.
 
 ## Clinical content governance (December 2026)
-- **One source for guideline version and drug regimens:** `GL` in `index.html` (version stamp, review date, antibiotic text). The lesson uses it, and the Tutorial shows "Content: TCCC Guidelines … · reviewed <date>".
+- **One source for guideline version and drug regimens:** `GL` in `src/js/16-lesson.js` (version stamp, review date, antibiotic text). The lesson uses it, and the Tutorial shows "Content: TCCC Guidelines … · reviewed <date>".
 - **TCCC Change 25-1 (Dec 2025) applied everywhere:** cefadroxil 1 g PO daily (or cephalexin 500 mg QID); ceftriaxone 2 g IV/IO/IM daily if unable to swallow. The lesson and the AI tutor's knowledge no longer teach moxifloxacin/ertapenem; penetrating eye injury follows the same regimen.
 - **`tools/content_check.py`** fails if a superseded regimen appears in the app or the tutor knowledge, or if the app and tutor review stamps disagree. It runs on every push (GitHub Actions, `.github/workflows/checks.yml`). When CoTCCC publishes a change: update `GL`, the cases and `tutor-server/lib/knowledge.mts`, add the replaced terms to `SUPERSEDED`, and bump `reviewed`.
 - The tutor knowledge change takes effect after the Netlify site redeploys.

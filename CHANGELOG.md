@@ -42,5 +42,8 @@ This is the first numbered release. Clinical content follows the CoTCCC TCCC Gui
 - **Admin key warning:** the administrator is warned if the admin key is weak.
 - **Backups:** a daily backup is kept for 7 days. The administrator can back up now, download a backup, and restore a deleted class.
 
+**Code**
+- The app is split into markup (`index.html`), styles (`app.css`) and a script built from 29 ordered source files in `src/js/`. The browser runs exactly the same script as before. CI checks that the built file matches its sources.
+
 **Fixes in this release**
 - Unguided Helicopter handover: the tension pneumothorax was timed after the 40-minute limit and never appeared. It now develops after the casualty is loaded for evacuation.
