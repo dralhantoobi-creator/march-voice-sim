@@ -192,8 +192,14 @@ Settings → **Stress**: *Off*, *Moderate* or *High*.
 
 **Browse cases** opens with up to three **Suggested next** cases for the trainee whose name is entered, and **Results** shows the same for the selected trainee:
 - **Review due**: a case scored under 85 comes back the next day; a case scored 85 or more comes back after 3, 7, 14, 30 and then 60 days while the scores stay high. Cards in the list are marked *review due*.
+- **Weakest step**: when one MARCH step averages under 80% over the trainee's recent runs (at least 3), a case that trains that step comes first. For example, weak R brings a chest case.
 - **Weak area**: a new case in the category with the lowest mean score.
 - **New**: the next case in a category not tried yet, at the trainee's level. Intermediate suggestions start after three basic cases scored 85 or more, advanced after three intermediate ones. Every case can still be chosen at any time.
+
+Below the cards, the **practice plan** shows:
+- a coaching tip for the weakest step;
+- any mistake repeated 2 or more times in the last 10 runs;
+- the date of the next spaced review, with **Add a reminder to my calendar**, which downloads a calendar event with an alert. Phones open it in their calendar app.
 
 ## Team mode (two medics, two phones)
 

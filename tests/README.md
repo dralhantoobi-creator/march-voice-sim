@@ -8,6 +8,7 @@ These run on every push and pull request (GitHub Actions → *tests*), and a fai
 | `test_unguided.py` | Unguided mode. A correct run scores 100 on all 31 supported cases, 30 random actions per case never crash, bad targets are handled, and unsupported cases fall back to guided. |
 | `test_assessment.py` | The five-station unguided assessment. The score stays hidden, a competency record is produced, and history is saved. |
 | `test_dashboard.py` | The instructor dashboard in English and Arabic: every tab, the drill-down, attention flags and phone width. |
+| `test_practice_plan.py` | The practice plan names the weakest MARCH step and suggests a case that trains it, names a repeated mistake, and exports the next review to the calendar. |
 | `test_layout.py` | Nothing runs off a 375 px phone screen, in English or Arabic, on the main page and the main panels. |
 | `test_instructor_link.py` | The live instructor link through the relay. The instructor sees the trainee's state, and a re-bleed, a message and a pause reach the trainee. |
 | `test_class_accounts.py` | The full class-account flow against the real server code: admin, instructor, class code, consent, sending, self-deletion, deleting a trainee and the Arabic audit log. |
