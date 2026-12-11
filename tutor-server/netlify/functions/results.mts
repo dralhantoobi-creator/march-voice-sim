@@ -32,6 +32,7 @@ function clean(e: any) {
     k: str(e?.k, 30), name: str(e?.name, 120), score: num(e?.score), dead: !!e?.dead, cause: str(e?.cause, 30),
     tier: str(e?.tier, 10), lang: str(e?.lang, 4), input: str(e?.input, 10), sim: num(e?.sim), seed: num(e?.seed), assess: !!e?.assess,
     guide: str(e?.guide, 8), nudges: num(e?.nudges),
+    app: str(e?.app, 12), cv: str(e?.cv, 12),
     ph, errs: Array.isArray(e?.errs) ? e.errs.slice(0, 20).map((x: any) => str(x, 40)) : [], tqT: num(e?.tqT), txaT: num(e?.txaT),
     pass: e?.type === "assess" ? !!e?.pass : undefined, set: str(e?.set, 10) || undefined, res,
   };

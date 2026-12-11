@@ -1,0 +1,39 @@
+# Changelog
+
+Version numbers follow `MAJOR.MINOR.PATCH`:
+- **MAJOR:** scoring or content changes that make results incomparable with earlier versions.
+- **MINOR:** new features or cases.
+- **PATCH:** fixes.
+
+Each scored run, assessment and export records the app version (`app`) and the clinical content review date (`cv`). Research data can then say exactly which version each trainee used. How to make a release: [RELEASING.md](RELEASING.md).
+
+## 1.0.0 (11 December 2026)
+
+This is the first numbered release. Clinical content follows the CoTCCC TCCC Guidelines (25 January 2024) with Change 24-1 (airway) and Change 25-1 (antibiotics), reviewed 7 December 2026.
+
+**Simulator**
+- **App:** a bilingual (English and Arabic) phone and tablet app that works offline. You control it by voice (hands-free or push-to-talk), by tapping, or with an on-body kit.
+- **Casualty:** a rigged 3D casualty, and physiology that changes in real time: bleeding, shock, tension pneumothorax, airway and hypothermia.
+- **Phases and tiers:** all three TCCC phases, and four tiers, each with its own kit and scope of practice.
+- **Cases:** 59, covering bleeding, airway and breathing, circulation, head and spine, environmental and special situations, evacuation, prolonged care, multiple casualties, children and extra casualties. Run-to-run variation is optional.
+- **Unguided mode:** the trainee works out the care with no prompts and asks for findings, and the run is scored afterwards. 31 cases are supported.
+- **Stress inoculation:** a battlefield soundscape, a decision timer, radio interruptions and night view.
+
+**Teaching and assessment**
+- A narrated seven-chapter TCCC lesson, an AI tutor, and an "Ask the tutor why" debrief for each run.
+- After-action report with a timeline, missed items and flagged errors.
+- Assessment mode: stations, a pass rule and a printable competency record, plus an unguided assessment.
+- Spaced-repetition suggestions and a practice plan: the weakest MARCH step, repeated mistakes, and a calendar reminder for the next review.
+- Team mode (two medics on two phones), a live instructor link, and a case editor for custom cases.
+
+**Classes and data protection**
+- Class results with an instructor dashboard.
+- Instructor accounts with personal keys, a code for each class, trainee consent, deletion dates, deletion by the trainee or the instructor, and an audit log.
+- Privacy notice in English and Arabic.
+
+**Research and quality**
+- Research kit: consent, parallel pre/post knowledge tests, a confidence scale, the System Usability Scale, and export.
+- Clinical content check in CI. Tutor evaluation set (62 questions). Automated browser and server tests on every change.
+
+**Fixes in this release**
+- Unguided Helicopter handover: the tension pneumothorax was timed after the 40-minute limit and never appeared. It now develops after the casualty is loaded for evacuation.

@@ -301,6 +301,7 @@ body.assess #sbar label:first-child,body.assess #pickBtn,body.assess #tutBtn,bod
 <section class="sgrp"><h3 id="sgMo"></h3><div class="ctl"><label><input type="checkbox" id="vis3d" checked> <span data-t="l3d"></span></label><label hidden><input type="checkbox" id="showVit"> <span data-t="lShowVit"></span></label><label><span id="lSceneSnd"></span> <select id="sceneSnd"><option value="off"></option><option value="on"></option><option value="loud"></option></select></label><label><span id="lMonSnd"></span> <select id="monSnd"><option value="off"></option><option value="alarm"></option><option value="pulse"></option></select></label><label><span data-t="lNoise"></span> <input type="range" id="noise" min="60" max="140" value="95" aria-label="Noise dB"><span id="nz"></span></label></div><p class="sgn" id="sgMoN"></p></section>
 <section class="sgrp"><h3 id="sgTo"></h3><div class="ctl"><button class="btn" id="asBtn" type="button" data-tool="1"></button><button class="btn" id="clsBtn" type="button" data-tool="1"></button><button class="btn" id="dashBtn" type="button" data-tool="1"></button><button class="btn" data-tool="1" id="resBtn" type="button"></button><button class="btn" data-tool="1" id="linkBtn" type="button"></button><button class="btn" data-tool="1" id="studyBtn" type="button"></button><button class="btn" data-tool="1" id="editBtn" type="button"></button><button class="btn" data-tool="1" id="teamBtn" type="button"></button><button class="btn" data-tool="1" id="pchkBtn" type="button"></button></div></section>
 <section class="sgrp"><h3 id="sgPin"></h3><p class="sgn" id="pinTxt"></p><div class="ctl"><input id="pinSet" inputmode="numeric" type="password" maxlength="8" class="pin"><button class="btn" id="pinSave"></button><button class="btn" id="pinDel"></button><button class="btn" id="pinLock"></button></div></section>
+<p class="note" id="verLine" style="margin:14px 4px 4px"></p>
 </div></div></div>
 <div class="pk" id="clsP" hidden role="dialog"><div class="wrap" id="clsBody"></div></div>
 <div class="pk" id="actP" hidden role="dialog" aria-labelledby="actH"><div class="wrap" id="actBody"></div></div><div class="pk" id="dashP" hidden role="dialog"><div class="wrap" id="dashBody"></div></div>
@@ -393,6 +394,8 @@ body.assess #sbar label:first-child,body.assess #pickBtn,body.assess #tutBtn,bod
 </div></main>
 
 <script>
+// App release (see CHANGELOG.md). Recorded with every run, assessment and export, so research data names the exact version used.
+const APP_VERSION='1.0.0';
 {
 const $=s=>document.querySelector(s);
 const K=(e,a)=>[e,a];
@@ -1219,7 +1222,7 @@ const codeNum=c=>c.charCodeAt(0)*100+parseInt(c.slice(1));
 let RES=[];try{RES=JSON.parse(localStorage.getItem('march-results')||'[]')}catch(e){}
 const saveRes=()=>{try{localStorage.setItem('march-results',JSON.stringify(RES.slice(-3000)))}catch(e){}};
 const who=()=>{try{return localStorage.getItem('march-trainee')||''}catch(e){return ''}};
-function recordResult(r){if(!S||!r)return;const e={id:S.id,t:Date.now(),who:who(),k:S.k,code:codeOf(S.k),score:r.total,dead:!!(S.ph&&S.ph.dead),lang:LANG,input:($('#inmode')||{}).value||'',tier:S.tierAt||'',sim:Math.round(S.t-S.sc.t0),seed:S.seed||null,assess:!!(AS&&AS.on)};
+function recordResult(r){if(!S||!r)return;const e={id:S.id,t:Date.now(),app:APP_VERSION,cv:GL.reviewed,who:who(),k:S.k,code:codeOf(S.k),score:r.total,dead:!!(S.ph&&S.ph.dead),lang:LANG,input:($('#inmode')||{}).value||'',tier:S.tierAt||'',sim:Math.round(S.t-S.sc.t0),seed:S.seed||null,assess:!!(AS&&AS.on)};
  let re=null;try{re=runEntry(r);Object.assign(e,{ph:re.ph,errs:re.errs,tqT:re.tqT,txaT:re.txaT,cause:re.cause})}catch(err){}
  const i=RES.findIndex(x=>x.id===S.id);if(i>=0)RES[i]=e;else RES.push(e);saveRes();try{if(!S.lesson&&re)clQueue(re)}catch(err){}try{AAR[S.id]=snapRun(r);saveAAR()}catch(err){}}
 const best=(k,w)=>{const xs=RES.filter(x=>x.k===k&&(!w||x.who===w)).map(x=>x.score);return xs.length?Math.max(...xs):null};
@@ -1244,8 +1247,8 @@ function renderPicker(){const el=$('#picker'),w=who(),q=PK.q.trim().toLowerCase(
 function openPicker(){renderPicker();$('#picker').hidden=false;document.body.style.overflow='hidden'}
 function closePk(id){$(id).hidden=true;if(![...document.querySelectorAll('.pk')].some(e=>!e.hidden))document.body.style.overflow=''}
 const csvCell=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-function resultsCSV(){const head=['date','trainee','case_code','case','score','outcome','language','input','tier','sim_seconds'];
- return [head.join(',')].concat(RES.map(x=>[new Date(x.t).toISOString(),x.who,x.code,(SCN[x.k]||{name:[x.k]}).name[0],x.score,x.dead?'died':'handed over',x.lang,x.input,x.tier,x.sim].map(csvCell).join(','))).join('\n')}
+function resultsCSV(){const head=['date','trainee','case_code','case','score','outcome','language','input','tier','sim_seconds','app_version','content_reviewed'];
+ return [head.join(',')].concat(RES.map(x=>[new Date(x.t).toISOString(),x.who,x.code,(SCN[x.k]||{name:[x.k]}).name[0],x.score,x.dead?'died':'handed over',x.lang,x.input,x.tier,x.sim,x.app||'',x.cv||''].map(csvCell).join(','))).join('\n')}
 const RV={who:null,clr:0};
 function renderResults(){const el=$('#results'),people=[...new Set(RES.map(x=>x.who||''))];if(RV.who==null)RV.who=who();
  const rows=RES.filter(x=>RV.who==='*'||x.who===RV.who),n=rows.length,mean=n?Math.round(rows.reduce((a,x)=>a+x.score,0)/n):0,cases=new Set(rows.map(x=>x.k)).size,died=rows.filter(x=>x.dead).length;
@@ -1357,7 +1360,7 @@ const pinGet=()=>{try{return localStorage.getItem('march-pin')||''}catch(e){retu
 async function pinHash(x){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('march:'+x));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+x}}
 function setTexts(){const T=(id,k)=>{const e=$(id);if(e)e.textContent=tr(k)};
  T('#setBtn',K('⚙ Settings','⚙ الإعدادات'));T('#setT',K('Settings','الإعدادات'));T('#setX',K('Close','إغلاق'));
- T('#sgTr',K('Training','التدريب'));T('#sgVo',K('Voice and input','الصوت والإدخال'));T('#sgMo',K('Monitor and display','جهاز المراقبة والعرض'));T('#sgTo',K('Tools','الأدوات'));T('#sgPin',K('Instructor lock','قفل المدرب'));
+ T('#sgTr',K('Training','التدريب'));{const v=$('#verLine');if(v)v.textContent=tr(K(`MARCH simulator v${APP_VERSION} · content reviewed ${GL.reviewed}`,`محاكي MARCH الإصدار ${APP_VERSION} · مراجعة المحتوى ${GL.reviewed}`))}T('#sgVo',K('Voice and input','الصوت والإدخال'));T('#sgMo',K('Monitor and display','جهاز المراقبة والعرض'));T('#sgTo',K('Tools','الأدوات'));T('#sgPin',K('Instructor lock','قفل المدرب'));
  T('#lMonSnd',K('Monitor sound','صوت جهاز المراقبة'));T('#lSceneSnd',K('Scene sound','أصوات المشهد'));{const ss=$('#sceneSnd');if(ss)[K('Off','إيقاف'),K('On','تشغيل'),K('Loud','عالٍ')].forEach((l,i)=>ss.options[i].textContent=tr(l))}const ms=$('#monSnd');if(ms)[K('Off','إيقاف'),K('Alarms','الإنذارات'),K('Pulse tone + alarms','نغمة النبض + الإنذارات')].forEach((l,i)=>ms.options[i].textContent=tr(l));
  T('#sgMoN',K('Alarms sound when HR is above 130 or below 50, systolic below 90, SpO2 below 90, RR above 30 or below 8, EtCO2 below 25, or temperature below 35°. The pulse tone drops in pitch as saturation falls. Alarms only cover what is connected.','تُطلق الإنذارات عندما يزيد النبض عن 130 أو يقل عن 50، أو الانقباضي أقل من 90، أو التشبع أقل من 90، أو التنفس أكثر من 30 أو أقل من 8، أو ثاني أكسيد الكربون أقل من 25، أو الحرارة أقل من 35°. تنخفض نغمة النبض كلما انخفض التشبع. تشمل الإنذارات ما هو موصول فقط.'));
  const on=!!pinGet();T('#pinTxt',on?K('A PIN is set. Trainees can choose cases, start and reset, but need the PIN to open Settings.','تم تعيين رمز. يستطيع المتدرب اختيار الحالات والبدء وإعادة التعيين، لكنه يحتاج الرمز لفتح الإعدادات.'):K('Set a PIN so trainees cannot change the settings during a session.','عيّن رمزاً حتى لا يغيّر المتدربون الإعدادات أثناء الجلسة.'));
@@ -1541,7 +1544,7 @@ function statsOf(xs){const n=xs.length;if(!n)return null;const m=xs.reduce((a,b)
 const f1=x=>x==null?'–':(Math.round(x*10)/10).toString();
 function studyRows(){return Object.entries(STUDY.participants).map(([id,pt])=>{const pre=pt.pre||{},post=pt.post||{},rs=runsFor(id);
  return {id,group:pt.group||'',consent:pt.consentAt?new Date(pt.consentAt).toISOString():'',form_order:pt.formOrder||'AB',pre_at:pre.at?new Date(pre.at).toISOString():'',pre_knowledge:pre.score??'',post_at:post.at?new Date(post.at).toISOString():'',post_knowledge:post.score??'',
-  pre_confidence:pre.conf?pre.conf.reduce((a,b)=>a+b+1,0):'',post_confidence:post.conf?post.conf.reduce((a,b)=>a+b+1,0):'',sus:post.sus?susScore(post.sus):'',sim_runs:rs.length,sim_mean:rs.length?Math.round(rs.reduce((a,x)=>a+x.score,0)/rs.length):'',sim_cases:new Set(rs.map(x=>x.k)).size,
+  pre_confidence:pre.conf?pre.conf.reduce((a,b)=>a+b+1,0):'',post_confidence:post.conf?post.conf.reduce((a,b)=>a+b+1,0):'',sus:post.sus?susScore(post.sus):'',sim_runs:rs.length,sim_mean:rs.length?Math.round(rs.reduce((a,x)=>a+x.score,0)/rs.length):'',sim_cases:new Set(rs.map(x=>x.k)).size,app_versions:[...new Set(rs.map(x=>x.app).filter(Boolean))].join(' '),export_app_version:APP_VERSION,content_reviewed:GL.reviewed,
   pre_form:pre.form||'',pre_items:(pre.ans||[]).map(v=>v==null?'-':'ABCD'[v]).join(''),post_form:post.form||'',post_items:(post.ans||[]).map(v=>v==null?'-':'ABCD'[v]).join(''),pre_conf_items:(pre.conf||[]).map(v=>v+1).join(' '),post_conf_items:(post.conf||[]).map(v=>v+1).join(' '),sus_items:(post.sus||[]).map(v=>v+1).join(' ')}})}
 function studyCSV(){const rows=studyRows();if(!rows.length)return '';const head=Object.keys(rows[0]);return [head.join(',')].concat(rows.map(r=>head.map(k=>csvCell(r[k])).join(','))).join('\n')}
 function dl(name,txt,type){const blob=new Blob([txt],{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
@@ -2008,11 +2011,11 @@ function asStationDone(){if(!AS.on||!S||S.lesson||AS.res.length>AS.i)return;if(!
  const crit=asCrit(),dead=!!(S.ph&&S.ph.dead),pass=!dead&&!crit.length&&r.total>=80;
  AS.res.push({k:S.k,name:S.sc.name,score:r.total,dead,cause:dead?S.ph.dead.cause:null,crit,pass,seed:S.seed||null,t:Math.round(S.t-S.sc.t0)});asSave();renderAsBar();
  speak(AS.i<AS.list.length-1?K('Station complete. Press next station when ready.','اكتملت المحطة. اضغط المحطة التالية عند الاستعداد.'):K('Assessment complete.','اكتمل التقييم.'),1)}
-function asFinish(){const rec={name:AS.name,tier:AS.tier,set:AS.set,start:AS.start,end:Date.now(),res:AS.res,pass:AS.res.length===AS.list.length&&AS.res.every(x=>x.pass)};
- const h=asHist();h.push(rec);try{clQueue({type:'assess',id:String(rec.start),dev:devId(),t:rec.end,who:rec.name,tier:rec.tier,pass:rec.pass,set:rec.set,res:rec.res.map(x=>({k:x.k,score:x.score,pass:x.pass,dead:x.dead,crit:x.crit}))})}catch(err){}try{localStorage.setItem('march-assess-hist',JSON.stringify(h.slice(-50)))}catch(e){}AS={on:false};asSave();renderAsBar();document.body.classList.remove('assess');newRun();asRecord(rec)}
+function asFinish(){const rec={name:AS.name,tier:AS.tier,set:AS.set,start:AS.start,end:Date.now(),app:APP_VERSION,cv:GL.reviewed,res:AS.res,pass:AS.res.length===AS.list.length&&AS.res.every(x=>x.pass)};
+ const h=asHist();h.push(rec);try{clQueue({type:'assess',id:String(rec.start),dev:devId(),t:rec.end,app:APP_VERSION,cv:GL.reviewed,who:rec.name,tier:rec.tier,pass:rec.pass,set:rec.set,res:rec.res.map(x=>({k:x.k,score:x.score,pass:x.pass,dead:x.dead,crit:x.crit}))})}catch(err){}try{localStorage.setItem('march-assess-hist',JSON.stringify(h.slice(-50)))}catch(e){}AS={on:false};asSave();renderAsBar();document.body.classList.remove('assess');newRun();asRecord(rec)}
 function asRecord(a){const tot=Math.round(a.res.reduce((s,x)=>s+x.score,0)/Math.max(1,a.res.length));
  $('#asBody').innerHTML=`<div class="top"><h2>${tr(K('Competency record','سجل الكفاءة'))} <span><button class="btn" data-as="print">${tr(K('Print','اطبع'))}</button> <button class="btn" data-x="close">${tr(K('Close','إغلاق'))}</button></span></h2></div>
- <div class="asrec"><p><b>${esc(a.name)}</b> · ${tr(tierName(a.tier))} · ${tr(AS_SETS[a.set].n)}<br>${new Date(a.end).toLocaleString(LANG==='ar'?'ar-AE':'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})} · MARCH TCCC simulator</p>
+ <div class="asrec"><p><b>${esc(a.name)}</b> · ${tr(tierName(a.tier))} · ${tr(AS_SETS[a.set].n)}<br>${new Date(a.end).toLocaleString(LANG==='ar'?'ar-AE':'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})} · MARCH TCCC simulator v${esc(a.app||'')}${a.cv?' · '+tr(K('content reviewed','مراجعة المحتوى'))+' '+esc(a.cv):''}</p>
  <p class="asov ${a.pass?'ok':'bad'}">${a.pass?tr(K('COMPETENT: all stations passed','كفء: اجتاز جميع المحطات')):tr(K('NOT YET COMPETENT','لم يصل للكفاءة بعد'))} · ${tr(K('mean score','متوسط الدرجة'))} ${tot}</p>
  <table><tr><th>${tr(K('Station','المحطة'))}</th><th>${tr(K('Score','الدرجة'))}</th><th>${tr(K('Result','النتيجة'))}</th></tr>
  ${a.res.map((x,i)=>`<tr><td>${i+1}. ${esc(tr(x.name))}${x.crit.length||x.dead?`<br><small class="ascrit">${x.dead?tr(K('Casualty died','توفي المصاب'))+(CAUSE[x.cause]?': '+esc(tr(CAUSE[x.cause])):'')+(x.crit.length?' · ':''):''}${x.crit.map(id=>esc(tr(SHORT[id]||(RULES[id]&&RULES[id].say)||K(id,id)).replace(/[.。]\s*$/,''))).join('; ')}</small>`:''}</td><td>${x.score}</td><td class="${x.pass?'asok':'asno'}">${x.pass?'✓ '+tr(K('Pass','ناجح')):'✗ '+tr(K('Fail','راسب'))}</td></tr>`).join('')}</table>
@@ -2038,7 +2041,7 @@ const CL={get:()=>{try{return JSON.parse(localStorage.getItem('march-class')||'n
  out:()=>{try{return JSON.parse(localStorage.getItem('march-outbox')||'[]')}catch(e){return []}},setOut:v=>{try{localStorage.setItem('march-outbox',JSON.stringify(v.slice(-500)))}catch(e){}},st:'',busy:false,pend:null,msg:null,arm:0};
 const devId=()=>{try{let d=localStorage.getItem('march-dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('march-dev',d)}return d}catch(e){return 'nodev'}};
 function runEntry(r){const ph={};for(const [k,m] of PH)ph[k]=m?Math.round(r.ph[k]/m*1000)/1000:null;const t0=S.sc.t0;
- return {type:'run',id:String(S.id),dev:devId(),t:Date.now(),who:who(),k:S.k,name:S.sc.name[0],score:r.total,dead:!!(S.ph&&S.ph.dead),cause:S.ph&&S.ph.dead?S.ph.dead.cause:'',tier:S.tierAt||tier(),lang:LANG,input:($('#inmode')||{}).value||'',sim:Math.round(S.t-t0),seed:S.seed||null,assess:!!(AS&&AS.on),guide:S.free||'guided',nudges:S.nudges||0,
+ return {type:'run',id:String(S.id),dev:devId(),t:Date.now(),app:APP_VERSION,cv:GL.reviewed,who:who(),k:S.k,name:S.sc.name[0],score:r.total,dead:!!(S.ph&&S.ph.dead),cause:S.ph&&S.ph.dead?S.ph.dead.cause:'',tier:S.tierAt||tier(),lang:LANG,input:($('#inmode')||{}).value||'',sim:Math.round(S.t-t0),seed:S.seed||null,assess:!!(AS&&AS.on),guide:S.free||'guided',nudges:S.nudges||0,
   ph,errs:[...new Set(S.errs.map(e=>e.id))].slice(0,20),tqT:S.first&&S.first.allTq!=null?Math.round(S.first.allTq-t0):(S.first&&S.first.tq!=null?Math.round(S.first.tq-t0):null),txaT:S.txa!=null?Math.round(S.txa-t0):null}}
 function clQueue(e){if(!CL.get())return;const o=CL.out().filter(x=>!(x.id===e.id&&x.type===e.type));o.push(e);CL.setOut(o);clFlush()}
 async function clFlush(){const c=CL.get(),o=CL.out();if(!c||!o.length||CL.busy||!navigator.onLine)return;CL.busy=true;
@@ -2235,7 +2238,7 @@ async function dbAct(a,b){const id=b&&b.dataset.id;DB.msg=null;
   if(a==='ni'){const name=$('#niName').value.trim();if(!name){DB.msg=['bad',K('Enter the instructor\'s name.','أدخل اسم المدرب.')];return renderDash()}DB.tok=await man('addInstructor',{name});return dbView('inst')}
   if(a==='rev'){if(!dbArm('rev'+id))return;await man('revoke',{iid:id});DB.msg=['ok',K('Key revoked. Their classes stay, and you can still open them.','أُلغي المفتاح. تبقى صفوفه ويمكنك فتحها.')];return dbView('inst')}
  }catch(e){DB.err=dbErrT(e);renderDash()}}
-function dashCSV(){const d=DB.data||[],cols=['type','who','t','k','name','score','dead','cause','tier','lang','input','sim','seed','assess','tqT','txaT','errs','pass'];
+function dashCSV(){const d=DB.data||[],cols=['type','who','t','k','name','score','dead','cause','tier','lang','input','sim','seed','assess','tqT','txaT','errs','pass','app','cv'];
  const q=v=>{v=Array.isArray(v)?v.join(' '):v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const csv=[cols.join(',')].concat(d.map(x=>cols.map(c=>q(c==='t'&&x.t?new Date(x.t).toISOString():x[c])).join(','))).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`march-class-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
