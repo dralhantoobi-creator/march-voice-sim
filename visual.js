@@ -762,7 +762,7 @@ let tab='all',selected=null;
 const TLV={npa:2,needle:2,cwmp:2,cefadroxil:2,splint:2,suction:3,cric:3,ivio:3,txa:3,blood:3,calcium:3,pulseox:3,binder:3,ketamine:3,ceftriaxone:3,fluids:3,oxygen:3,ecg:3};
 const inKit=id=>(TLV[id]||1)<=(M.tierLv?M.tierLv():3);
 function renderBag(){
- $('#bagtabs').innerHTML=TABS.map(([k,n,f])=>`<button class="bagtab" role="tab" data-tab="${k}" aria-pressed="${k===tab}" aria-selected="${k===tab}" title="${M.esc(tr(f))}" aria-label="${M.esc(tr(f))}">${tr(n)}</button>`).join('');
+ $('#bagtabs').innerHTML=TABS.map(([k,n,f])=>`<button class="bagtab" role="tab" data-tab="${k}" aria-selected="${k===tab}" title="${M.esc(tr(f))}" aria-label="${M.esc(tr(n)+': '+tr(f))}">${tr(n)}</button>`).join('');
  if(selected&&!inKit(selected))selected=null;const kit=M.TIERS&&M.tierCode?M.TIERS[M.tierCode()].kit:null;
  $('#kitlbl').textContent=kit?tr(kit):'';
  $('#bag').classList.toggle('min',bagMin);$('#bagMin').textContent=bagMin?tr(K('▴ Show kit','▴ إظهار الحقيبة')):tr(K('▾ Hide','▾ إخفاء'));$('#bagMin').setAttribute('aria-expanded',String(!bagMin));

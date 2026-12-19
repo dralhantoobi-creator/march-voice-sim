@@ -37,7 +37,7 @@ function renderCls(){const c=CL.get(),n=CL.out().length,ST={ok:K('Sent.','أُر
  else if(CL.pend)body=msg+consentHTML(CL.pend.info)+`<div class="ctl"><button class="btn" data-cl="back">${tr(K('Back','رجوع'))}</button><button class="btn go" data-cl="join">${tr(K('Join','انضم'))}</button></div>`;
  else body=`<p>${tr(K('Join your instructor\'s class to send your scored runs and assessments to the class dashboard. You will see exactly what is sent, and agree to it, before anything leaves this phone.','انضم إلى صف مدربك لإرسال تمارينك المقيّمة وتقييماتك إلى لوحة الصف. سترى بالضبط ما يُرسل وتوافق عليه قبل أن يغادر أي شيء هذا الهاتف.'))}</p>${msg}
  <div class="ctl" style="flex-direction:column;align-items:stretch"><label>${tr(K('Class code (from your instructor)','رمز الصف (من مدربك)'))} <input id="clJoin" placeholder="ABCD-EFGH" maxlength="9" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.08em"></label><button class="btn go" data-cl="check">${tr(K('Next','التالي'))}</button></div>`;
- $('#clsBody').innerHTML=`<div class="top"><h2>${tr(K('Class','الصف'))} <button class="btn" data-x="close">${tr(K('Close','إغلاق'))}</button></h2></div>${body}`;
+ $('#clsBody').innerHTML=`<div class="top"><h2 id="clsH">${tr(K('Class','الصف'))} <button class="btn" data-x="close">${tr(K('Close','إغلاق'))}</button></h2></div>${body}`;
  $('#clsP').hidden=false;document.body.style.overflow='hidden'}
 async function clCheck(){const j=joinFmt($('#clJoin').value);if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(j)){CL.msg=['bad',K('Enter the 8-character class code, for example ABCD-EFGH.','أدخل رمز الصف المكوّن من 8 خانات، مثل ABCD-EFGH.')];return renderCls()}
  CL.msg=['ok',K('Checking…','جارٍ التحقق…')];renderCls();

@@ -7,6 +7,18 @@ Version numbers follow `MAJOR.MINOR.PATCH`:
 
 Each scored run, assessment and export records the app version (`app`) and the clinical content review date (`cv`). Research data can then say exactly which version each trainee used. How to make a release: [RELEASING.md](RELEASING.md).
 
+## 1.0.1 (19 December 2026)
+
+Accessibility fixes found by a full audit (axe-core, English and Arabic, light and dark mode). Scoring and clinical content are unchanged, so results are comparable with 1.0.0.
+- **Light mode:** panel headings, form labels and the voice status text were drawn in dark-mode colours, and some labels were almost invisible on the light background. They now adapt to the phone's light or dark setting, while the simulator screen stays dark.
+- **Chart legend:** the vital-signs legend colours meet contrast standards in both modes. The kit phase strip's inactive steps are easier to read.
+- **Screen readers:**
+  - the kit tabs and the tutor's Lesson/Ask tabs use proper tab roles;
+  - the kit tabs' spoken names now include their visible label;
+  - the Assessment, Class, Dashboard and Tutorial panels are named;
+  - the instructor PIN and trainee-code boxes have labels.
+- **New automated accessibility test** (`tests/test_accessibility.py`) runs on every change.
+
 ## 1.0.0 (11 December 2026)
 
 This is the first numbered release. Clinical content follows the CoTCCC TCCC Guidelines (25 January 2024) with Change 24-1 (airway) and Change 25-1 (antibiotics), reviewed 7 December 2026.

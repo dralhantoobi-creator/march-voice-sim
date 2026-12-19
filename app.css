@@ -58,11 +58,11 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 @media(max-width:900px){.con{grid-template-columns:minmax(0,1fr)}}
 .dev{background:var(--dev);border-radius:24px;padding:14px;box-shadow:0 14px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08),inset 0 -3px 0 rgba(0,0,0,.4)}
 .scr{background:var(--scr);color:var(--sk);border-radius:14px;padding:16px;min-height:460px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 0 0 1px #2c3320}
-.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 15px var(--cond);color:#9aa37c}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 15px var(--cond);color:light-dark(#4a5223,#9aa37c)}
 .top b{color:var(--sk);font-size:22px;font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
 .ph{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.6fr) minmax(0,1.6fr);gap:4px;direction:ltr}
 [dir=rtl] .ph{direction:rtl}
-.ph span{font:700 16px var(--cond);text-align:center;padding:6px 0;border-radius:6px;background:#1c2214;color:#6f775a}
+.ph span{font:700 16px var(--cond);text-align:center;padding:6px 0;border-radius:6px;background:#1c2214;color:#8c9573}
 .ph .done{background:#38461f;color:#d5e3a3}.ph .on{background:#c8102e;color:#fff}
 .say{font:600 clamp(23px,3.2vw,31px)/1.14 var(--cond)}
 [lang=ar] .say{line-height:1.45;font-size:clamp(21px,2.8vw,27px)}
@@ -74,7 +74,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .pad small{display:block;font:500 13px var(--body);color:#9aa37c}.pad.crit{border-color:#c8102e}
 .pad kbd{float:inline-end;font:600 13px var(--body);color:#6f775a}
 body.blind .pad small{display:none}
-.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;color:#c9ccb7;font-size:14px;align-items:center}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;color:light-dark(#3d3f33,#c9ccb7);font-size:14px;align-items:center}
 .ctl label{display:flex;gap:6px;align-items:center}
 select,.btn{font:500 16px var(--body);min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:0 10px}
 .dev select{background:#151910;color:#e8efd0;border-color:#3a4229}
@@ -134,7 +134,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 .tag{position:absolute;inset-inline-start:10px;bottom:10px;font:600 12px var(--body);color:#c6d190;background:rgba(13,16,9,.75);padding:5px 9px;border-radius:8px}
 .bag{background:#151910;padding:10px 12px 12px}
 .bagtabs{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}
-.bagtab[aria-pressed=true]{background:#c8102e;border-color:#c8102e}
+.bagtab[aria-selected=true]{background:#c8102e;border-color:#c8102e}
 .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;max-height:164px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}.tools.all .tool{touch-action:pan-y}
 .bagh{display:flex;align-items:center;gap:8px;margin-bottom:6px;min-height:24px}.bagh .kitlbl{margin:0;padding:0;flex:1;overflow:hidden;text-overflow:ellipsis}
 .bagmin{flex:none;font:600 12px var(--body);min-height:28px;padding:0 10px;border-radius:8px;border:1px solid #3a4229;background:transparent;color:#c9ccb7;cursor:pointer}
@@ -160,7 +160,9 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .mic i{flex:none;width:22px;height:22px;border-radius:50%;background:#55604a;box-shadow:0 0 0 4px rgba(85,96,74,.25)}
 .mic.on{border-color:#c8102e}.mic.on i{background:#ff3048;box-shadow:0 0 0 6px rgba(255,48,72,.25)}
 @media(prefers-reduced-motion:no-preference){.mic.on i{animation:mp 1.1s ease-in-out infinite}@keyframes mp{50%{box-shadow:0 0 0 11px rgba(255,48,72,.05)}}}
-.heard{font-size:14px;color:#9aa37c;min-height:1.4em}
+.heard{font-size:14px;color:light-dark(#4a5223,#9aa37c);min-height:1.4em}
+/* the simulator device is always dark: keep its text in the dark-mode colours whatever the phone setting */
+.dev .top,.dev .heard{color:#9aa37c}.dev .ctl{color:#c9ccb7}
 .inst{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--pan);border:1px solid var(--line);font-size:14px}
 .scroll{overflow-x:auto}html{scroll-padding-top:72px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.vit{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -175,7 +177,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .vb b{font:700 22px var(--cond);font-variant-numeric:tabular-nums;text-align:end;min-width:3.5ch}
 .vb input{width:7ch;min-height:44px;font:700 18px var(--cond);text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink)}
 .vb input.dirty{border-color:var(--amb)}.vb .btn{min-width:44px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{min-height:40px;padding:0 12px;border:0;background:var(--pan);color:var(--ink);font:600 15px var(--body)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{min-height:40px;padding:0 12px;border:0;background:var(--pan);color:var(--ink);font:600 15px var(--body)}.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .hk{display:inline-block;min-width:1.6em;text-align:center;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 5px;font:600 14px var(--cond)}
 @media(min-width:1000px) and (orientation:landscape){#v-sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}#v-sim .stage{position:sticky;top:8px;margin:0}#v-sim #c3d{height:calc(100vh - 370px);min-height:330px}#v-sim .tools{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));max-height:170px}#v-sim .tool{min-height:70px;font-size:11px;padding:4px 3px}#v-sim .tool svg{width:28px;height:28px}#v-sim .con{grid-template-columns:minmax(0,1fr)}.vis-off #v-sim{display:block}}
 @media print{body.phelp>*:not(#helpP){display:none!important}body.phelp #helpP{position:static;overflow:visible}body.phelp #helpP .btn{display:none}}

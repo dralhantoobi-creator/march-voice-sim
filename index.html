@@ -24,13 +24,13 @@
 <section class="sgrp"><h3 id="sgVo"></h3><div class="ctl"><label><span data-t="lIn"></span> <select id="inmode"><option value="hands"></option><option value="ptt"></option><option value="tap"></option></select></label><label><input type="checkbox" id="voice" checked> <span data-t="lVoice"></span></label><label><span data-t="lVsel"></span> <select id="vsel" style="max-width:220px"></select></label><label><span data-t="lVrate"></span> <input type="range" id="vrate" min="0.7" max="1.3" step="0.05" aria-label="Speech rate"><span id="vrv"></span></label><button class="btn" id="vtest" data-t="vtest"></button><button class="btn" id="mcheck" data-t="mcheck"></button></div></section>
 <section class="sgrp"><h3 id="sgMo"></h3><div class="ctl"><label><input type="checkbox" id="vis3d" checked> <span data-t="l3d"></span></label><label hidden><input type="checkbox" id="showVit"> <span data-t="lShowVit"></span></label><label><span id="lSceneSnd"></span> <select id="sceneSnd"><option value="off"></option><option value="on"></option><option value="loud"></option></select></label><label><span id="lMonSnd"></span> <select id="monSnd"><option value="off"></option><option value="alarm"></option><option value="pulse"></option></select></label><label><span data-t="lNoise"></span> <input type="range" id="noise" min="60" max="140" value="95" aria-label="Noise dB"><span id="nz"></span></label></div><p class="sgn" id="sgMoN"></p></section>
 <section class="sgrp"><h3 id="sgTo"></h3><div class="ctl"><button class="btn" id="asBtn" type="button" data-tool="1"></button><button class="btn" id="clsBtn" type="button" data-tool="1"></button><button class="btn" id="dashBtn" type="button" data-tool="1"></button><button class="btn" data-tool="1" id="resBtn" type="button"></button><button class="btn" data-tool="1" id="linkBtn" type="button"></button><button class="btn" data-tool="1" id="studyBtn" type="button"></button><button class="btn" data-tool="1" id="editBtn" type="button"></button><button class="btn" data-tool="1" id="teamBtn" type="button"></button><button class="btn" data-tool="1" id="pchkBtn" type="button"></button></div></section>
-<section class="sgrp"><h3 id="sgPin"></h3><p class="sgn" id="pinTxt"></p><div class="ctl"><input id="pinSet" inputmode="numeric" type="password" maxlength="8" class="pin"><button class="btn" id="pinSave"></button><button class="btn" id="pinDel"></button><button class="btn" id="pinLock"></button></div></section>
+<section class="sgrp"><h3 id="sgPin"></h3><p class="sgn" id="pinTxt"></p><div class="ctl"><input id="pinSet" aria-labelledby="sgPin" inputmode="numeric" type="password" maxlength="8" class="pin"><button class="btn" id="pinSave"></button><button class="btn" id="pinDel"></button><button class="btn" id="pinLock"></button></div></section>
 <p class="note" id="verLine" style="margin:14px 4px 4px"></p>
 </div></div></div>
-<div class="pk" id="clsP" hidden role="dialog"><div class="wrap" id="clsBody"></div></div>
-<div class="pk" id="actP" hidden role="dialog" aria-labelledby="actH"><div class="wrap" id="actBody"></div></div><div class="pk" id="dashP" hidden role="dialog"><div class="wrap" id="dashBody"></div></div>
-<div class="pk" id="asP" hidden role="dialog"><div class="wrap" id="asBody"></div></div>
-<div class="pk" id="tutP" hidden role="dialog" data-tab="les"><div class="wrap" id="tutBody"></div></div>
+<div class="pk" id="clsP" hidden role="dialog" aria-labelledby="clsH"><div class="wrap" id="clsBody"></div></div>
+<div class="pk" id="actP" hidden role="dialog" aria-labelledby="actH"><div class="wrap" id="actBody"></div></div><div class="pk" id="dashP" hidden role="dialog" aria-labelledby="dashH"><div class="wrap" id="dashBody"></div></div>
+<div class="pk" id="asP" hidden role="dialog" aria-labelledby="asH"><div class="wrap" id="asBody"></div></div>
+<div class="pk" id="tutP" hidden role="dialog" aria-labelledby="tutH" data-tab="les"><div class="wrap" id="tutBody"></div></div>
 <div class="pk" id="helpP" hidden role="dialog"><div class="wrap" id="helpBody"></div></div>
 <main class="band"><div class="wrap">
 
@@ -57,7 +57,7 @@
    <div id="teamBar" class="coach" hidden></div><div id="radioBox" class="coach" hidden style="border-color:var(--amb)"></div><div id="stbar" hidden style="height:6px;border-radius:3px;background:var(--line);margin:4px 0 8px;overflow:hidden"><i style="display:block;height:100%;width:100%"></i></div><div class="say" id="say"></div>
    <div class="dyn" id="dyn"></div>
    <div class="pads" id="pads"></div><div class="freebox" id="freeBox"><p class="flast" id="freeLast"></p><div class="fbtns"><button class="btn go" id="actBtn" type="button"></button><button class="btn" id="mistBtn" type="button"></button></div></div>
-   <button class="mic" id="mic" hidden><i></i><span id="micTxt"></span></button><div class="heard" id="heard"></div><div class="heard" id="micTip" style="color:#6f775a"></div>
+   <button class="mic" id="mic" hidden><i></i><span id="micTxt"></span></button><div class="heard" id="heard"></div><div class="heard" id="micTip" style="color:#8c9573"></div>
   </div>
   <div class="ctl" id="sbar">
    <label><span data-t="lScn"></span> <select id="scn"></select></label>

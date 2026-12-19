@@ -134,7 +134,7 @@ function dbSrvHTML(){
  return bar+views+msg+(DB.err?`<p class="lfb bad">${esc(DB.err)}</p>`:'')+(DB.view==='inst'?dbInsHTML():DB.view==='backup'?dbBakHTML():DB.view==='audit'?dbAudHTML():DB.view==='legacy'?dbLegHTML():dbClassesHTML())}
 function renderDash(){
  const st=$('#dashP')?$('#dashP').scrollTop:0;
- $('#dashBody').innerHTML=`<div class="top"><h2>${tr(K('Class dashboard','لوحة الصف'))} <button class="btn" data-x="close">${tr(K('Close','إغلاق'))}</button></h2>
+ $('#dashBody').innerHTML=`<div class="top"><h2 id="dashH">${tr(K('Class dashboard','لوحة الصف'))} <button class="btn" data-x="close">${tr(K('Close','إغلاق'))}</button></h2>
  <div class="seg"><button data-db="src" data-v="srv" aria-pressed="${DB.src==='srv'}">${tr(K('Class server','خادم الصف'))}</button><button data-db="src" data-v="dev" aria-pressed="${DB.src==='dev'}">${tr(K('This device','هذا الجهاز'))}</button></div></div>
  ${DB.src==='srv'?dbSrvHTML():DB.loading?`<p class="note">${tr(K('Loading…','جارٍ التحميل…'))}</p>`:DB.data?dashHTML():''}`;
  $('#dashP').hidden=false;document.body.style.overflow='hidden';$('#dashP').scrollTop=st;
