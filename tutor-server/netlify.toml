@@ -1,9 +1,7 @@
 [build]
   publish = "public"
   command = ""
-  # Always build. Netlify otherwise skips a build when nothing in this folder changed,
-  # which left the server without a live deploy after linking the repository.
-  ignore = "exit 1"
+  # Netlify builds only when something in tutor-server/ changed: each production deploy uses plan credits.
 
 [functions]
   node_bundler = "esbuild"
