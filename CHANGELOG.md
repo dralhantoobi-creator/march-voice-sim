@@ -7,6 +7,20 @@ Version numbers follow `MAJOR.MINOR.PATCH`:
 
 Each scored run, assessment and export records the app version (`app`) and the clinical content review date (`cv`). Research data can then say exactly which version each trainee used. How to make a release: [RELEASING.md](RELEASING.md).
 
+## 1.0.2 (20 December 2026)
+
+AI tutor usability. Scoring and content are unchanged.
+- **Thinking indicator:** while waiting, the tutor shows "Thinking… (up to 45 s)" with animated dots. It used to show only "…", which looked as if nothing was happening.
+- **Error messages now name the cause:**
+  - API key missing on Netlify;
+  - server not found (deploy or base directory);
+  - Claude unreachable (key or account credit);
+  - code not accepted;
+  - no answer after 45 seconds;
+  - server unreachable.
+
+  The status code is shown too, to help fix it.
+
 ## 1.0.1 (19 December 2026)
 
 Accessibility fixes found by a full audit (axe-core, English and Arabic, light and dark mode). Scoring and clinical content are unchanged, so results are comparable with 1.0.0.

@@ -276,3 +276,5 @@ body.assess #sbar label:first-child,body.assess #pickBtn,body.assess #tutBtn,bod
 .dbt{width:100%;border-collapse:collapse;margin:6px 0 14px}.dbt th,.dbt td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:start;vertical-align:top;font-size:14px}
 .lnk{background:none;border:0;padding:0;font:600 15px var(--body);color:var(--ink);text-decoration:underline;cursor:pointer;min-height:32px}
 #clsBody input,#dashBody input{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:16px var(--body);background:var(--bg);color:var(--ink);width:100%}
+
+.thinking{font-style:italic}.thinking small{opacity:.7;font-style:normal}.dots i{animation:blink 1.2s infinite both;font-style:normal}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}@media (prefers-reduced-motion:reduce){.dots i{animation:none}}
