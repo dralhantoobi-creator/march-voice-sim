@@ -1,6 +1,9 @@
 [build]
   publish = "public"
   command = ""
+  # Always build. Netlify otherwise skips a build when nothing in this folder changed,
+  # which left the server without a live deploy after linking the repository.
+  ignore = "exit 1"
 
 [functions]
   node_bundler = "esbuild"
